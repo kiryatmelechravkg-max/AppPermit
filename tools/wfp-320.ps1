@@ -13,8 +13,19 @@ foreach ($proj in @('tests\ProbeApp\ProbeApp.csproj', 'tests\NetServer\NetServer
     & dotnet.exe build (Join-Path $root $proj) -nologo -v q
     if ($LASTEXITCODE -ne 0) { Write-Host "build failed ($proj) - nothing was created"; exit 1 }
 }
-& dotnet.exe run --no-build --project (Join-Path $PSScriptRoot 'MgWfp') -- s320
-$rc = $LASTEXITCODE
+$capBefore = (& netsh.exe wfp capture status 2>&1 | Out-String).Trim()
+Write-Host "capture status before: $capBefore"
+$rc = 1
+try { & dotnet.exe run --no-build --project (Join-Path $PSScriptRoot 'MgWfp') -- s320; $rc = $LASTEXITCODE }
+finally {
+    # only stop a capture if none was running before we started
+    if ($capBefore -match 'No capture is in progress') {
+        $now = (& netsh.exe wfp capture status 2>&1 | Out-String).Trim()
+        if ($now -notmatch 'No capture is in progress') { Write-Host 'finally: stopping capture we started'; & netsh.exe wfp capture stop }
+    }
+    Get-Process ProbeApp, NetServer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-ChildItem 'C:\' -Directory -Filter 'mg-test-wfp-*' -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+}
 Write-Host "`n== leftovers check (independent of the program)"
 Get-Process ProbeApp, NetServer -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "STILL RUNNING: $($_.Name) $($_.Id)" }
 Get-ChildItem 'C:\' -Directory -Filter 'mg-test-wfp-*' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "STILL EXISTS: $($_.FullName)" }

@@ -32,7 +32,8 @@ static partial class Program
         lock (TrackedProcs) TrackedProcs.Add(p);
         p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
         if (!p.WaitForExit(timeoutMs)) { try { p.Kill(true); } catch { } lock (sb) return (-1, sb.ToString(), true); }
-        p.WaitForExit();
+        // bounded drain: a detached descendant may hold the output pipes open forever
+        if (!p.WaitForExit(3000)) { lock (sb) sb.AppendLine("[output reader timed out after exit]"); }
         lock (sb) return (p.ExitCode, sb.ToString(), false);
     }
 
@@ -159,7 +160,7 @@ static partial class Program
         string local = "-", err = "";
         try { using var cl = new TcpClient(ip.AddressFamily); using var cts = new CancellationTokenSource(5000); cl.ConnectAsync(ip, port, cts.Token).AsTask().GetAwaiter().GetResult(); local = cl.Client.LocalEndPoint?.ToString() ?? "-"; Thread.Sleep(300); }
         catch (Exception e) { err = e.GetType().Name + ": " + e.Message; }
-        bool exited = c.P.WaitForExit(12000); if (!exited) { try { c.P.Kill(true); } catch { } } else c.P.WaitForExit();
+        bool exited = c.P.WaitForExit(12000); if (!exited) { try { c.P.Kill(true); } catch { } } else c.P.WaitForExit(3000);
         var j = LastJson(c.Text); string? ok = J(j, "success"), remote = J(j, "extra", "remote");
         bool pass = err == "" && exited && ok == "True" && remote == local;
         return (pass, $"{label}: listener {Path.GetFileName(Path.GetDirectoryName(exe))}\\{Path.GetFileName(exe)} on {ip}:{port}; client local={local} {err}; listener success={ok} saw remote={remote} -> {(pass ? "PASS" : "FAIL")}");
@@ -214,6 +215,7 @@ static partial class Program
     }
 
     // ---------- the stage ----------
+    static volatile bool Cancelled;
     static int Stage320()
     {
         if (!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)) { Console.WriteLine("Run from an elevated PowerShell."); return 2; }
@@ -230,7 +232,8 @@ static partial class Program
 
         var root = RepoRoot(); var drive = Path.GetPathRoot(Environment.SystemDirectory)!;
         var ws = Path.Combine(drive, "mg-test-wfp-" + Guid.NewGuid().ToString("N")[..8]);
-        var servers = new List<Srv>(); bool captureStarted = false, captureStopConfirmed = false;
+        var servers = new List<Srv>(); bool captureStarted = false, captureStopConfirmed = false, captureStartAttempted = false;
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; Cancelled = true; Console.WriteLine("Ctrl+C: stopping at the next step, cleanup will run"); };
         string[] etsBefore = Array.Empty<string>(); string[] optBefore = Array.Empty<string>();
         var captureDoc = new List<string>(); var matrixDoc = new List<string>(); var scanDoc = new List<string>(); var idDoc = new List<string>();
 
@@ -308,6 +311,7 @@ static partial class Program
             foreach (var (fam, ip, a, b) in new[] { ("IPv4", IPAddress.Loopback, s4a, s4b), ("IPv6", IPAddress.IPv6Loopback, s6a, s6b) })
             {
                 if (a == null || b == null) { Add($"matrix {fam}", false, "NOT-MEASURED (no server)"); continue; }
+                if (Cancelled) throw new Exception("cancelled by user in the matrix");
                 var rows = new List<(string, (bool ok, string detail))>
                 {
                     ($"{fam} outbound: blocked-copy -> server A", OutByExe(ws, $"{fam} out blocked->A", blockedExe, a, ip)),
@@ -324,9 +328,11 @@ static partial class Program
 
             // 5. netsh wfp capture mechanics (temporary trace; stopped and verified)
             var cab = Path.Combine(ws, "s320.cab");
+            if (Cancelled) throw new Exception("cancelled by user before capture start");
+            Console.WriteLine("starting netsh wfp capture (max 60 s)...");
+            captureStartAttempted = true;
             var start = RunExe("netsh.exe", new[] { "wfp", "capture", "start", "file=" + cab }, 60000, ws);
             captureDoc.Add($"capture start (file=...): exit={start.exit} timedOut={start.timedOut}: " + start.text.Replace("\r", "").Replace("\n", " | "));
-            if (start.exit != 0) { start = RunExe("netsh.exe", new[] { "wfp", "capture", "start" }, 60000, ws); captureDoc.Add($"capture start (no file arg): exit={start.exit}: " + start.text.Replace("\r", "").Replace("\n", " | ")); }
             captureStarted = start.exit == 0; Add("capture started", captureStarted, $"exit={start.exit}");
             if (captureStarted)
             {
@@ -369,7 +375,7 @@ static partial class Program
         finally
         {
             // Cleanup always runs: stop the capture we started, kill everything we started, remove the workspace.
-            if (captureStarted && !captureStopConfirmed) { var s = RunExe("netsh.exe", new[] { "wfp", "capture", "stop" }, 240000, ws); captureDoc.Add($"cleanup capture stop: exit={s.exit}"); }
+            if (captureStartAttempted && !captureStopConfirmed) { var s = RunExe("netsh.exe", new[] { "wfp", "capture", "stop" }, 240000, ws); captureDoc.Add($"cleanup capture stop: exit={s.exit}"); }
             lock (TrackedProcs) foreach (var p in TrackedProcs) { try { if (!p.HasExited) p.Kill(true); } catch { } }
             foreach (var p in TrackedProcs) { try { p.WaitForExit(5000); } catch { } }
             for (int i = 0; i < 10 && Directory.Exists(ws); i++) { try { Directory.Delete(ws, true); } catch { Thread.Sleep(500); } }
