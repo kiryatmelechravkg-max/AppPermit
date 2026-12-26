@@ -42,6 +42,7 @@ jobs:
       - name: Run stage
         shell: pwsh
         continue-on-error: true
+        timeout-minutes: 12
         run: |
           $log = "docs/findings/ci/${{ steps.stage.outputs.stage }}-console.txt"
           switch ('${{ steps.stage.outputs.stage }}') {
