@@ -1,0 +1,58 @@
+name: run-stage
+# Triggered by pushing a branch named run/<stage> (e.g. run/smoke, run/phase0), or manually.
+# Results are committed back to the same branch under docs/findings/ci/ so they can be read without Actions API access.
+on:
+  push:
+    branches: ['run/**']
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'smoke | phase0'
+        required: true
+        default: 'smoke'
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Stage
+        id: stage
+        shell: pwsh
+        run: |
+          $s = '${{ inputs.stage }}'
+          if (-not $s) { $s = '${{ github.ref_name }}' -replace '^run/','' }
+          "stage=$s" >> $env:GITHUB_OUTPUT
+      - name: Environment info
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force docs/findings/ci | Out-Null
+          $o = "docs/findings/ci/${{ steps.stage.outputs.stage }}-env.txt"
+          "commit: $(git rev-parse --short HEAD)" | Out-File $o
+          "os: " + (Get-CimInstance Win32_OperatingSystem | % { "$($_.Caption) $($_.BuildNumber)" }) | Out-File $o -Append
+          "admin: " + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrator') | Out-File $o -Append
+          dotnet --list-sdks | Out-File $o -Append
+      - name: Run stage
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $log = "docs/findings/ci/${{ steps.stage.outputs.stage }}-console.txt"
+          switch ('${{ steps.stage.outputs.stage }}') {
+            'smoke'  { ./build.ps1 2>&1 | Tee-Object $log }
+            'phase0' { ./build.ps1 -Test -Filter 'FullyQualifiedName~Baseline' 2>&1 | Tee-Object $log }
+            default  { "unknown stage" | Tee-Object $log; exit 1 }
+          }
+      - name: Commit results
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add docs/findings/ci
+          git commit -m "CI results: ${{ steps.stage.outputs.stage }}" 2>&1
+          git pull --rebase origin ${{ github.ref_name }} 2>&1
+          git push origin HEAD:${{ github.ref_name }} 2>&1
