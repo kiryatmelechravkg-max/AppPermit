@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'smoke | phase0 | appc | wfp31 | wfp31b | wfp320'
+        description: 'smoke | phase0 | appc | wfp31 | wfp31b | wfp320 | diag'
         required: true
         default: 'smoke'
 permissions:
@@ -50,6 +50,7 @@ jobs:
             'appc'   { ./build.ps1 -Test -Filter 'FullyQualifiedName~FileMatrix|FullyQualifiedName~AlternatePath|FullyQualifiedName~Subprocess|FullyQualifiedName~Identity|FullyQualifiedName~UpdateScenario' 2>&1 | Tee-Object $log }
             'wfp31'  { ./tools/wfp-31.ps1 2>&1 | Tee-Object $log }
             'wfp31b' { ./tools/wfp-31b.ps1 2>&1 | Tee-Object $log }
+            'diag'   { ./build.ps1 | Out-Null; ./tools/ci-diag.ps1 2>&1 | Tee-Object $log }
             'wfp320' { ./tools/wfp-320.ps1 2>&1 | Tee-Object $log }
             default  { "unknown stage" | Tee-Object $log; exit 1 }
           }
