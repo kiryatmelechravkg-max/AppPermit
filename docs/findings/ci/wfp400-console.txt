@@ -1,0 +1,49 @@
+EMERGENCY COMMAND: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.73
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.39
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.17
+capture status before: No capture is in progress.
+Phase 4: AppContainer (+internetClient) with ONE WFP Block filter on the same exe, remote = one external IPv4:443.
+EMERGENCY: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture ; powershell -File .\tools\cleanup-poc.ps1
+INFO (not a criterion): C0 info: container (no capability) -> 140.82.112.4:443: success=False errorName=AccessDenied exit=1 timedOut=False raw={"op":"net.connect","target":"140.82.112.4:443","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":18,"pid":7660}
+PASS  C0 pre: the container WITH internetClient reaches the external address: C0 pre: container+internetClient -> 140.82.112.4:443: success=True errorName= exit=0 timedOut=False raw={"op":"net.connect","target":"140.82.112.4:443","success":true,"elapsedMs":1019,"pid":1296,"extra":{"local":"10.1.0.10:58820","remote":"140.82.112.4:443"}}
+PASS  C0 pre: control copy (normal process) reaches it: C0 pre control: normal process control\ProbeApp -> 140.82.112.4:443: success=True errorName=
+PASS  independent view: exactly 1 filter of ours: provider=present sublayer=present filters=633 ours=1 keyhash=3C9F095DDCF78A8B
+PASS  capture started: exit=0
+PASS  W1: the container (with its allowed network) is now blocked by the WFP filter: W1: container+internetClient -> 140.82.112.4:443: success=False errorName=AccessDenied exit=1 timedOut=False raw={"op":"net.connect","target":"140.82.112.4:443","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":12,"pid":1516}
+PASS  C1: control copy (other path) still connects: C1: normal process control\ProbeApp -> 140.82.112.4:443: success=True errorName=
+PASS  C2: other process still connects: in-process client -> 140.82.112.4:443: connected
+PASS  C3: same container, other port (80) is not blocked: C3: container+internetClient -> 140.82.112.4:80: success=True errorName= exit=0 timedOut=False raw={"op":"net.connect","target":"140.82.112.4:80","success":true,"elapsedMs":1016,"pid":508,"extra":{"local":"10.1.0.10:58832","remote":"140.82.112.4:80"}}
+PASS  W2: a new container process is blocked again: W2 new process: container+internetClient -> 140.82.112.4:443: success=False errorName=AccessDenied exit=1 timedOut=False raw={"op":"net.connect","target":"140.82.112.4:443","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":12,"pid":6408}
+PASS  capture stopped: exit=0
+PASS  drop attribution: >= 1 CLASSIFY_DROP carries our filter id: drops=4 ours=2 withPackageSid=2
+delete sublayer: 0x00000000
+delete provider: 0x00000000
+after: filters_ours=0 provider=absent sublayer=absent clean=True
+PASS  removal: clean (independent view): independent view after removal: provider=absent sublayer=absent filters=632 ours=0 keyhash=A29F8F258A29CCE2 -> clean
+PASS  C5: the container connects again after the filter was removed: C5 after removal: container+internetClient -> 140.82.112.4:443: success=True errorName= exit=0 timedOut=False raw={"op":"net.connect","target":"140.82.112.4:443","success":true,"elapsedMs":1018,"pid":7220,"extra":{"local":"10.1.0.10:58834","remote":"140.82.112.4:443"}}
+PASS  no WFP capture ETW session left: checked
+PASS  WFP final state clean: FINAL independent WFP view: provider=absent sublayer=absent filters=632 ours=0 keyhash=A29F8F258A29CCE2 -> clean
+
+Verdict: PASS   Report: D:\a\AppPermit\AppPermit\artifacts\findings\w400-combo.md
+
+== leftovers check (independent of the program)
+-- logman query -ets (names only)
+-- netsh wfp capture status
+No capture is in progress.
+
