@@ -15,6 +15,10 @@ if (Test-Path $cab) {
   New-Item -ItemType Directory -Force "$w\x" | Out-Null
   Write-Host "-- expand -F:* (as the tool does)"; RunT "expand.exe" "-F:* $cab $w\x" 60
   Write-Host "-- expand cab dest (no -F)"; RunT "expand.exe" "$cab -F:* $w\x" 60
+  Write-Host "-- tar -tf"; RunT "tar.exe" "-tf $cab" 60
+  New-Item -ItemType Directory -Force "$w\t" | Out-Null
+  Write-Host "-- tar -xf"; RunT "tar.exe" "-xf $cab -C $w\t" 120
+  Get-ChildItem "$w\t" -Recurse | Format-Table FullName, Length | Out-String | Write-Host
   Get-ChildItem "$w\x" -Recurse | Format-Table FullName, Length | Out-String | Write-Host
 }
 Write-Host "== signing (as the tests do it)"
