@@ -711,6 +711,7 @@ static partial class Program
                 }
                 case "s330": return Stage330();
                 case "s400": return Stage400();
+                case "s500": return Stage500();
                 case "hold":
                 {
                     using var e = new Eng(true);
