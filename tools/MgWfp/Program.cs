@@ -651,6 +651,7 @@ static partial class Program
                 case "b-suite": return SuiteB();
                 case "s320": return Stage320();
                 case "s321": return Stage321();
+                case "s322": return Stage322();
                 case "analyze":
                 {
                     int i = Array.IndexOf(args, "--old"); var lines = Analyze(i >= 0 && i + 1 < args.Length ? args[i + 1] : null);
