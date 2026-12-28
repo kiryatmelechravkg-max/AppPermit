@@ -133,6 +133,18 @@ static partial class Program
             var rb = ReadBackBlock(eng.H, fid, NtPathOf(blockedExe), (ushort)a4.Port, out var rbOk); doc.Add("Read back from the engine: " + rb);
             Add("filter read back from the engine is exactly what was meant", rbOk, rb);
             var stIn = ChildState(out var sn); doc.Add("Independent view with the filter: " + (stIn == null ? "n/a " + sn : Describe(stIn)));
+            if (stIn == null || stIn.Ours.Count != 1)
+            {
+                try
+                {
+                    var df = Path.Combine(ws, "dump-with-filter.xml"); DumpTo(df); var dd = new XmlDocument(); dd.Load(df);
+                    var item = dd.SelectSingleNode($"//*[local-name()='filterKey' and contains(translate(text(),'ABCDEF','abcdef'),'{Block321Key}')]/parent::*");
+                    doc.Add("DIAG: engine-side id " + fid + "; dump item for our filter key: " + (item == null ? "NOT FOUND in `netsh wfp show filters`" : item.OuterXml.Replace("\r", " ").Replace("\n", " ")));
+                    var idNode = dd.SelectSingleNode($"//*[local-name()='filterId' and text()='{fid}']/parent::*");
+                    doc.Add("DIAG: dump item by filterId " + fid + ": " + (idNode == null ? "NOT FOUND" : idNode.OuterXml.Replace("\r", " ").Replace("\n", " ")));
+                }
+                catch (Exception e) { doc.Add("DIAG failed: " + e.Message); }
+            }
             Add("independent process sees exactly 1 filter of ours with the same id", stIn != null && stIn.Ours.Count == 1 && stIn.Ours[0] == fid, stIn == null ? "not measurable" : $"ours={string.Join(",", stIn.Ours)} total={stIn.Total} (baseline {Baseline.Total}; the global count drifts by itself on this kind of machine, so only 'ours' is a criterion)");
 
             // capture window around the attempts
