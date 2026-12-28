@@ -349,7 +349,7 @@ static partial class Program
                 if (cabFile != null)
                 {
                     var ex = Path.Combine(ws, "cap"); Directory.CreateDirectory(ex);
-                    var exr = RunExe("expand.exe", new[] { "-F:*", cabFile, ex }, 120000); captureDoc.Add($"expand: exit={exr.exit}");
+                    var exr = RunExe("expand.exe", new[] { "-F:*.xml", cabFile, ex }, 120000); captureDoc.Add($"expand (xml only; the .etl entry is stored with an absolute path and fails with 0x800700a1): exit={exr.exit} {exr.text.Replace("\r", "").Replace("\n", " | ")}");
                     var keep = Path.Combine(root, "artifacts", "wfp"); Directory.CreateDirectory(keep); File.Copy(cabFile, Path.Combine(keep, "s320-capture.cab"), true);
                     foreach (var f in Directory.GetFiles(ex)) captureDoc.Add($"extracted: {Path.GetFileName(f)} {new FileInfo(f).Length} bytes");
                     var xml = Directory.GetFiles(ex, "*.xml").FirstOrDefault();

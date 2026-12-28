@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+      - name: Let Windows PowerShell 5.1 load its own modules
+        shell: pwsh
+        run: |
+          "PSModulePath=$env:ProgramFiles\WindowsPowerShell\Modules;$env:SystemRoot\system32\WindowsPowerShell\v1.0\Modules" >> $env:GITHUB_ENV
       - name: Stage
         id: stage
         shell: pwsh
@@ -47,7 +51,7 @@ jobs:
           $log = "docs/findings/ci/${{ steps.stage.outputs.stage }}-console.txt"
           switch ('${{ steps.stage.outputs.stage }}') {
             'smoke'  { ./build.ps1 2>&1 | Tee-Object $log }
-            'phase0' { ./build.ps1 -Test -Filter 'FullyQualifiedName~Baseline' 2>&1 | Tee-Object $log }
+            'phase0' { ./build.ps1 -Test -Filter 'FullyQualifiedName~Baseline.Tests' 2>&1 | Tee-Object $log }
             'appc'   { ./build.ps1 -Test -Filter 'FullyQualifiedName~FileMatrix|FullyQualifiedName~AlternatePath|FullyQualifiedName~Subprocess|FullyQualifiedName~Identity|FullyQualifiedName~UpdateScenario' 2>&1 | Tee-Object $log }
             'wfp31'  { ./tools/wfp-31.ps1 2>&1 | Tee-Object $log }
             'wfp31b' { ./tools/wfp-31b.ps1 2>&1 | Tee-Object $log }
