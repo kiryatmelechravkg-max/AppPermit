@@ -45,16 +45,22 @@ static partial class Program
             {
                 var exe = c.Candidates.FirstOrDefault(p => !string.IsNullOrEmpty(p) && File.Exists(p));
                 if (exe == null) { missing++; rows.Add($"| {c.Name} | NOT-INSTALLED | - | candidates: {string.Join("; ", c.Candidates.Where(x => x != ""))} |"); Console.WriteLine($"NOT-INSTALLED  {c.Name}"); continue; }
-                var sw = Stopwatch.StartNew(); string res, detail;
+                var sw = Stopwatch.StartNew(); string res, detail; AclGrant? tg = null; string grantNote = "";
+                if (exe.Contains("hostedtoolcache", StringComparison.OrdinalIgnoreCase))
+                {
+                    var gd = Path.GetFileName(Path.GetDirectoryName(exe)) == "bin" ? Path.GetDirectoryName(Path.GetDirectoryName(exe))! : Path.GetDirectoryName(exe)!;
+                    try { tg = AclGrant.Apply(gd, prof.Sid, Rights.Read); grantNote = $" [read grant on {gd}]"; } catch (Exception ge) { grantNote = $" [read grant on {gd} REFUSED: {ge.GetType().Name}: {ge.Message}]"; }
+                }
                 try
                 {
-                    var r = prof.Run(exe, c.Args, new Dictionary<string, string> { ["TEMP"] = out1, ["TMP"] = out1 }, 60000, out1);
-                    sw.Stop(); var o = r.Output.Trim().Replace("\r", "").Replace("\n", " | "); if (o.Length > 220) o = o[..220];
+                    var r = prof.Run(exe, c.Args, new Dictionary<string, string> { ["TEMP"] = out1, ["TMP"] = out1 }, 45000, out1);
+                    sw.Stop(); var full = r.Output.Trim().Replace("\r", "").Replace("\n", " | "); var o = full.Length > 220 ? full[..220] : full;
                     bool wroteOk = !c.Writes || c.Name.StartsWith("Firefox") || File.Exists(Path.Combine(out1, "w.txt")) || Directory.Exists(Path.Combine(out1, "repo", ".git")) || File.Exists(Path.Combine(out1, "ff.png"));
-                    bool pass = !r.TimedOut && wroteOk && (c.Expect == "" ? r.ExitCode == 0 : o.Contains(c.Expect, StringComparison.OrdinalIgnoreCase));
-                    res = pass ? "WORKS" : "FAILS"; detail = $"exit={r.ExitCode} timedOut={r.TimedOut} wrote={wroteOk} out='{o}'";
+                    bool pass = !r.TimedOut && wroteOk && (c.Expect == "" ? r.ExitCode == 0 : full.Contains(c.Expect, StringComparison.OrdinalIgnoreCase));
+                    res = pass ? "WORKS" : "FAILS"; detail = $"exit={r.ExitCode} (0x{r.ExitCode:X8}) timedOut={r.TimedOut} wroteOk={wroteOk} out='{o}'{grantNote}";
                 }
-                catch (Exception e) { sw.Stop(); res = "FAILS"; detail = "could not start in the container: " + e.Message; }
+                catch (Exception e) { sw.Stop(); res = "FAILS"; detail = "could not start in the container: " + e.Message + grantNote; }
+                finally { try { tg?.Dispose(); } catch { } }
                 if (res == "WORKS") works++; else fails++;
                 rows.Add($"| {c.Name} | {res} | {sw.ElapsedMilliseconds} ms | {exe} - {detail.Replace("|", "/")} |"); Console.WriteLine($"{res,-14} {c.Name}: {detail}");
             }
