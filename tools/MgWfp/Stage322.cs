@@ -18,7 +18,7 @@ static partial class Program
     static readonly Guid CondLocalPort = Guid.Parse("0c1ba1af-5765-453f-af22-a8f791ac775b");
 
     // Block filter scoped to: app id of a ProbeApp copy under mg-test-wfp-*, remote address = loopback, one port condition (remote port for outbound, local port for inbound).
-    static ulong AddBlockFilterEx(IntPtr h, Guid filterKey, Guid layer, string name, string exeDos, bool v6, Guid portCond, ushort port)
+    static ulong AddBlockFilterEx(IntPtr h, Guid filterKey, Guid layer, string name, string exeDos, bool v6, Guid portCond, ushort port, uint flags = 0, Guid? provider = null, Guid? sublayer = null)
     {
         if (!exeDos.Contains("mg-test-wfp-", StringComparison.OrdinalIgnoreCase) || !exeDos.EndsWith("ProbeApp.exe", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("refusing: block filter must target a ProbeApp copy under mg-test-wfp-*");
         if (port == 0) throw new InvalidOperationException("refusing: concrete port required");
@@ -35,9 +35,9 @@ static partial class Program
             Marshal.StructureToPtr(new FilterCondition0 { fieldKey = CondAppId, matchType = 0, conditionValue = new FwpValue0 { type = 12, value = (ulong)(long)blobPtr } }, conds, false);
             Marshal.StructureToPtr(new FilterCondition0 { fieldKey = CondRemoteAddr, matchType = 0, conditionValue = addr }, conds + csz, false);
             Marshal.StructureToPtr(new FilterCondition0 { fieldKey = portCond, matchType = 0, conditionValue = new FwpValue0 { type = 2, value = port } }, conds + 2 * csz, false);
-            var pk = Marshal.AllocHGlobal(16); frees.Add(pk); Marshal.Copy(ProviderKey.ToByteArray(), 0, pk, 16);
+            var pk = Marshal.AllocHGlobal(16); frees.Add(pk); Marshal.Copy((provider ?? ProviderKey).ToByteArray(), 0, pk, 16);
             var nm = Marshal.StringToHGlobalUni(name); frees.Add(nm);
-            var f = new Filter0 { filterKey = filterKey, displayData = new DisplayData0 { name = nm }, flags = 0, providerKey = pk, layerKey = layer, subLayerKey = SublayerKey, weight = new FwpValue0 { type = 0 }, numFilterConditions = 3, filterCondition = conds, action = new Action0 { type = ActionBlock } };
+            var f = new Filter0 { filterKey = filterKey, displayData = new DisplayData0 { name = nm }, flags = flags, providerKey = pk, layerKey = layer, subLayerKey = sublayer ?? SublayerKey, weight = new FwpValue0 { type = 0 }, numFilterConditions = 3, filterCondition = conds, action = new Action0 { type = ActionBlock } };
             Check(Fwp.FwpmFilterAdd0(h, ref f, IntPtr.Zero, out var id), "FwpmFilterAdd0(block " + name + ")");
             return id;
         }

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: 'smoke | phase0 | appc | wfp31 | wfp31b | wfp320 | wfp321 | wfp322 | diag'
+        description: 'smoke | phase0 | appc | wfp31 | wfp31b | wfp320 | wfp321 | wfp322 | wfp330 | diag'
         required: true
         default: 'smoke'
 permissions:
@@ -58,6 +58,7 @@ jobs:
             'wfp31'  { ./tools/wfp-31.ps1 2>&1 | Tee-Object $log }
             'wfp31b' { ./tools/wfp-31b.ps1 2>&1 | Tee-Object $log }
             'diag'   { ./build.ps1 *>&1 | Out-Null; ./tools/ci-diag.ps1 *>&1 | Tee-Object $log }
+            'wfp330' { ./tools/wfp-330.ps1 *>&1 | Tee-Object $log }
             'wfp322' { ./tools/wfp-322.ps1 *>&1 | Tee-Object $log }
             'wfp321' { ./tools/wfp-321.ps1 *>&1 | Tee-Object $log }
             'wfp320' { ./tools/wfp-320.ps1 2>&1 | Tee-Object $log }

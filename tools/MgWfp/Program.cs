@@ -676,6 +676,40 @@ static partial class Program
                     Console.WriteLine($"canary_ok={all && d.Ours.Count > 0}");
                     return 0;
                 }
+                case "hold-block": // 3.3: dynamic session, one BLOCK filter on a test EXE copy; args: exe port. Dies with the process.
+                {
+                    using var e = new Eng(true);
+                    Check(Fwp.FwpmTransactionBegin0(e.H, 0), "begin"); CreateObjects(e.H);
+                    var id = AddBlockFilterEx(e.H, Guid.Parse("b1a3c0de-3300-4330-9a33-0000000330a1"), LayerConnectV4, "MG POC 3.3 BLOCK (dynamic, hold)", args[1], false, CondRemotePort, ushort.Parse(args[2]));
+                    Check(Fwp.FwpmTransactionCommit0(e.H), "commit");
+                    Console.WriteLine($"READY pid={Environment.ProcessId} id={id}"); Console.Out.Flush();
+                    Thread.Sleep(120000);
+                    return 0;
+                }
+                case "persist-add": // 3.3 W6: PERSISTENT provider/sublayer/filter created by a process that then EXITS. args: exe port
+                {
+                    using var e = new Eng(false);
+                    Check(Fwp.FwpmTransactionBegin0(e.H, 0), "begin");
+                    IntPtr pn = Marshal.StringToHGlobalUni("MagenGuard POC persistent provider"), sn = Marshal.StringToHGlobalUni("MagenGuard POC persistent sublayer"), pk = Marshal.AllocHGlobal(16);
+                    Marshal.Copy(PProv.ToByteArray(), 0, pk, 16);
+                    var prov = new Provider0 { providerKey = PProv, displayData = new DisplayData0 { name = pn }, flags = 1 };
+                    Check(Fwp.FwpmProviderAdd0(e.H, ref prov, IntPtr.Zero), "provider add (persistent)");
+                    var sub = new SubLayer0 { subLayerKey = PSub, displayData = new DisplayData0 { name = sn }, flags = 1, providerKey = pk, weight = 0x1000 };
+                    Check(Fwp.FwpmSubLayerAdd0(e.H, ref sub, IntPtr.Zero), "sublayer add (persistent)");
+                    var id = AddBlockFilterEx(e.H, PFilt, LayerConnectV4, "MG POC 3.3 BLOCK (PERSISTENT)", args[1], false, CondRemotePort, ushort.Parse(args[2]), 1, PProv, PSub);
+                    Check(Fwp.FwpmTransactionCommit0(e.H), "commit");
+                    Console.WriteLine($"DONE id={id}"); return 0;
+                }
+                case "persist-del": // delete persistent objects by key (filter by id read from the dump), tolerant
+                {
+                    using var e = new Eng(false);
+                    var tmp = Path.Combine(Path.GetTempPath(), $"mgp-{Guid.NewGuid():N}.xml"); DumpTo(tmp); var d = new XmlDocument(); d.Load(tmp); File.Delete(tmp);
+                    foreach (XmlNode it in d.SelectNodes($"//*[local-name()='filterKey' and contains(translate(text(),'ABCDEF','abcdef'),'{PFilt}')]/parent::*")!)
+                    { var idn = it.SelectSingleNode("*[local-name()='filterId']")?.InnerText; if (idn != null) Console.WriteLine($"delete persistent filter {idn}: 0x{Fwp.FwpmFilterDeleteById0(e.H, ulong.Parse(idn)):X8}"); }
+                    var s1 = PSub; var p1 = PProv; Console.WriteLine($"delete persistent sublayer: 0x{Fwp.FwpmSubLayerDeleteByKey0(e.H, ref s1):X8}"); Console.WriteLine($"delete persistent provider: 0x{Fwp.FwpmProviderDeleteByKey0(e.H, ref p1):X8}");
+                    return 0;
+                }
+                case "s330": return Stage330();
                 case "hold":
                 {
                     using var e = new Eng(true);
