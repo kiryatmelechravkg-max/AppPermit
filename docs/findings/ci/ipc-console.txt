@@ -1,0 +1,63 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.95
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.32
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.64
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.22
+PASS  baseline: WFP has none of our objects: provider=absent sublayer=absent ours=0 total=632
+PASS  test user is a STANDARD user (not in Administrators): member of Administrators: False
+PASS  service installed as LocalSystem and its pipe is up:  SERVICE_NAME: AppPermitPoc TYPE : 10 WIN32_OWN_PROCESS STATE : 4 RUNNING (STOPPABLE, NOT_PAUSABLE, ACCEPTS_SHUTDOWN) WIN32_EXIT_CODE : 0 (0x0) SERVICE_EXIT_CODE : 0 (0x0) CHECKPOINT : 0x0 WAIT_HINT : 0x0 
+pipe SDDL: unreadable: Method failed with unexpected error code 87.
+user smoke: runnervm8z2it\mgpoc_user Volume in drive C is Windows Volume Serial Number is 7091-F5DD Directory of C:\mg-ipc-svc 12/28/2026 11:09 AM 151,552 MgSvc.exe 1 File(s) 151,552 bytes 0 Dir(s) 25,087,389,696 bytes free 
+PASS  T1 admin ping: service sees an elevated administrator, service itself runs as SYSTEM: {"ok":true,"who":"runnervm8z2it\\runneradmin","sid":"S-1-5-21-1326781838-1725453237-3268527573-500","elevatedAdmin":true,"service":"NT AUTHORITY\\SYSTEM"}
+T2 raw: {"ok":true,"who":"runnervm8z2it\\mgpoc_user","sid":"S-1-5-21-1326781838-1725453237-3268527573-1003","elevatedAdmin":false,"service":"NT AUTHORITY\\SYSTEM"} (exit 0)
+PASS  T2 standard-user ping: allowed to connect, seen as NOT admin: raw: {"ok":true,"who":"runnervm8z2it\\mgpoc_user","sid":"S-1-5-21-1326781838-1725453237-3268527573-1003","elevatedAdmin":false,"service":"NT AUTHORITY\\SYSTEM"}
+PASS  T3 standard-user status: allowed: {"ok":true,"ruleActive":false,"rule":null}
+PASS  T4 standard-user set-rule is DENIED by the service: {"ok":false,"error":"not authorized: elevated administrator required"}
+PASS  T4b the denied request changed nothing in WFP: ours=0 provider=absent
+PASS  T5 a standard user cannot create WFP objects directly (no READY, nothing created): finished=True output: engine=FAILED begin failed 0x00000005 | provider after=absent
+PASS  T6 hostile input rejected: not json: {"ok":false,"error":"malformed json"}
+PASS  T6 hostile input rejected: oversize (6000 bytes): {"ok":false,"error":"request too large"}
+PASS  T6 hostile input rejected: missing op: {"ok":false,"error":"missing op"}
+PASS  T6 hostile input rejected: unknown op: {"ok":false,"error":"unknown op"}
+PASS  T6 hostile input rejected: op is not a string: {"ok":false,"error":"missing op"}
+PASS  T6 hostile input rejected: deeply nested json: {"ok":false,"error":"malformed json"}
+PASS  T6 hostile input rejected: non-canonical path (..): {"ok":false,"error":"exe must be canonical (no .. or alternate forms)"}
+PASS  T6 hostile input rejected: UNC path: {"ok":false,"error":"exe must be a local absolute path"}
+PASS  T6 hostile input rejected: outside the allow-list: {"ok":false,"error":"exe is outside the POC allow-list"}
+PASS  T6 hostile input rejected: port 0: {"ok":false,"error":"port out of range"}
+PASS  T6 hostile input rejected: port 70000: {"ok":false,"error":"port out of range"}
+PASS  T6 hostile input rejected: port is a string: {"ok":false,"error":"exe (string) and port (number) required"}
+PASS  T6b service still alive and answering after all hostile input: {"ok":true,"who":"runnervm8z2it\\runneradmin","sid":"S-1-5-21-1326781838-1725453237-3268527573-500","elevatedAdmin":true,"service":"NT AUTHORITY\\SYSTEM"}
+PASS  T6c hostile input created nothing in WFP: ours=0
+PASS  T7 pre: the test app connects to the local server: {"op":"net.connect","target":"127.0.0.1:63503","success":true,"elapsedMs":28,"pid":10044,"extra":{"local":"127.0.0.1:63516","remote":"127.0.0.1:63503","banner":"OK"}}
+PASS  T7 admin set-rule accepted and applied by the engine: {"ok":true,"rule":"block C:\\mg-test-wfp-ipc\\blocked\\ProbeApp.exe -> 127.0.0.1:63503","engine":"READY pid=7276 id=79505"}
+PASS  T7b independent WFP view: exactly 1 filter of ours: ours=1
+PASS  T7c the app is now blocked (end to end: client -> service -> WFP): ok=False err=AccessDenied
+PASS  T7d a standard user can SEE the rule status: {"ok":true,"ruleActive":true,"rule":"block C:\\mg-test-wfp-ipc\\blocked\\ProbeApp.exe -> 127.0.0.1:63503"}
+PASS  T7e a standard user cannot REMOVE the rule: reply: {"ok":false,"error":"not authorized: elevated administrator required"}; app still blocked: True
+PASS  T7f admin remove-rule: the app connects again: reply: {"ok":true}; connects: True
+PASS  T7g after removal WFP is clean (independent view): ours=0 provider=absent sublayer=absent
+PASS  T8 pre: rule active and the app is blocked: set-rule ok=True; app connects=False
+PASS  T8 MEASUREMENT: after the service is killed the dynamic rule is GONE (fail-open: the app is no longer blocked): app connects=True; ours=0; service:  SERVICE_NAME: AppPermitPoc TYPE : 10 WIN32_OWN_PROCESS STATE : 1 STOPPED WIN32_EXIT_CODE : 1067 (0x42b) SERVICE_EXIT_CODE : 0 (0x0) CHECKPOINT : 0x0 WAIT_HINT : 0x0 
+PASS  FINAL: WFP clean, service removed, test user removed, folders removed: provider=absent ours=0
+
+Verdict: PASS  Report: D:\a\AppPermit\AppPermit\artifacts\findings\w510-ipc.md
