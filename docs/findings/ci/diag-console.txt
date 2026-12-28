@@ -1,0 +1,153 @@
+== wfp capture cab
+netsh.exe wfp capture start file=D:\a\_temp\diag\c.cab exit=0
+
+netsh.exe wfp capture stop exit=0
+
+
+Name  Length
+----  ------
+c.cab 239233
+e.txt      0
+o.txt      2
+
+
+-- expand -D
+expand.exe -D D:\a\_temp\diag\c.cab exit=0
+Microsoft (R) File Expansion Utility
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+d:\a\_temp\diag\c.cab: c.etl
+d:\a\_temp\diag\c.cab: c.xml
+
+2 files total.
+-- expand -F:* (as the tool does)
+expand.exe -F:* D:\a\_temp\diag\c.cab D:\a\_temp\diag\x exit=1
+Microsoft (R) File Expansion Utility
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Adding D:\a\_temp\diag\x\D:\a\_temp\diag\c.etl to Extraction Queue
+
+Expanding File d:\a\_temp\diag\c.cab Incomplete, Error Code=0x800700a1
+Error Description: The specified path is invalid.
+
+
+
+-- expand cab dest (no -F)
+expand.exe D:\a\_temp\diag\c.cab -F:* D:\a\_temp\diag\x exit=1
+Microsoft (R) File Expansion Utility
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Adding D:\a\_temp\diag\x\D:\a\_temp\diag\c.etl to Extraction Queue
+
+Expanding File d:\a\_temp\diag\c.cab Incomplete, Error Code=0x800700a1
+Error Description: The specified path is invalid.
+
+
+
+-- tar -tf
+tar.exe -tf D:\a\_temp\diag\c.cab exit=0
+D:/a/_temp/diag/c.etl
+D:/a/_temp/diag/c.xml
+-- tar -xf
+tar.exe -xf D:\a\_temp\diag\c.cab -C D:\a\_temp\diag\t exit=0
+tar.exe: Removing leading drive letter from member names
+
+FullName                             Length
+--------                             ------
+D:\a\_temp\diag\t\a                  
+D:\a\_temp\diag\t\a\_temp            
+D:\a\_temp\diag\t\a\_temp\diag       
+D:\a\_temp\diag\t\a\_temp\diag\c.etl 327680
+D:\a\_temp\diag\t\a\_temp\diag\c.xml 4389802
+
+
+
+== signing (as the tests do it)
+powershell.exe -NoProfile -NonInteractive -Command "$c=Get-PfxCertificate -FilePath 'D:\a\_temp\diag\d.pfx'; $r=Set-AuthenticodeSignature -FilePath 'D:\a\_temp\diag\probe.exe' -Certificate $c -HashAlgorithm SHA256; $r.Status.ToString()+' | '+$r.StatusMessage" exit=1
+Get-PfxCertificate : The 'Get-PfxCertificate' command was found in the module 'Microsoft.PowerShell.Security', but the 
+module could not be loaded. For more information, run 'Import-Module Microsoft.PowerShell.Security'.
+At line:1 char:4
++ $c=Get-PfxCertificate -FilePath 'D:\a\_temp\diag\d.pfx'; $r=Set-Authe ...
++    ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Get-PfxCertificate:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CouldNotAutoloadMatchingModule
+ 
+Set-AuthenticodeSignature : The 'Set-AuthenticodeSignature' command was found in the module 
+'Microsoft.PowerShell.Security', but the module could not be loaded. For more information, run 'Import-Module 
+Microsoft.PowerShell.Security'.
+At line:1 char:61
++ ... ilePath 'D:\a\_temp\diag\d.pfx'; $r=Set-AuthenticodeSignature -FilePa ...
++                                         ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Set-AuthenticodeSignature:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CouldNotAutoloadMatchingModule
+ 
+You cannot call a method on a null-valued expression.
+At line:1 char:164
++ ... $c -HashAlgorithm SHA256; $r.Status.ToString()+' | '+$r.StatusMessage
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+signature after (pwsh): NotSigned signer=
+== why the Security module does not load in powershell.exe
+powershell.exe -NoProfile -NonInteractive -Command "$env:PSModulePath; Import-Module Microsoft.PowerShell.Security -ErrorAction Continue; $Error | Out-String; (Get-Module -ListAvailable Microsoft.PowerShell.Security | Out-String)" exit=0
+C:\Users\runneradmin\Documents\PowerShell\Modules;C:\Program Files\PowerShell\Modules;c:\program files\powershell\7\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\Windows\system32\WindowsPowerShell\v1.0\Modules
+Import-Module : The following error occurred while loading the extended type data file: Error in TypeData 
+"System.Security.AccessControl.ObjectSecurity": The member AuditToString is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member AccessToString is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Sddl is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Access is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Group is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Owner is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Path is already present.
+
+At line:1 char:20
++ ... ModulePath; Import-Module Microsoft.PowerShell.Security -ErrorAction  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Import-Module], RuntimeException
+    + FullyQualifiedErrorId : FormatXmlUpdateException,Microsoft.PowerShell.Commands.ImportModuleCommand
+ 
+
+
+
+    Directory: C:\program files\powershell\7\Modules
+
+
+ModuleType Version    Name                                ExportedCommands                                             
+---------- -------    ----                                ----------------                                             
+Manifest   7.0.0.0    Microsoft.PowerShell.Security       {Get-Acl, Set-Acl, Get-PfxCertificate, Get-Credential...}    
+
+
+    Directory: C:\Windows\system32\WindowsPowerShell\v1.0\Modules
+
+
+ModuleType Version    Name                                ExportedCommands                                             
+---------- -------    ----                                ----------------                                             
+Manifest   3.0.0.0    Microsoft.PowerShell.Security       {Get-Acl, Set-Acl, Get-PfxCertificate, Get-Credential...}    
+
+
+
+Import-Module : The following error occurred while loading the extended type data file: Error in TypeData 
+"System.Security.AccessControl.ObjectSecurity": The member AuditToString is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member AccessToString is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Sddl is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Access is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Group is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Owner is already present.
+Error in TypeData "System.Security.AccessControl.ObjectSecurity": The member Path is already present.
+At line:1 char:20
++ ... ModulePath; Import-Module Microsoft.PowerShell.Security -ErrorAction  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Import-Module], RuntimeException
+    + FullyQualifiedErrorId : FormatXmlUpdateException,Microsoft.PowerShell.Commands.ImportModuleCommand
+ 
+== ACL of runner temp
+D:\a\_temp BUILTIN\Administrators:(F)
+           BUILTIN\Administrators:(I)(OI)(CI)(F)
+           NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+           CREATOR OWNER:(I)(OI)(CI)(IO)(F)
+           BUILTIN\Users:(I)(OI)(CI)(RX)
+           BUILTIN\Users:(I)(CI)(AD)
+           BUILTIN\Users:(I)(CI)(WD)
+
+Successfully processed 1 files; Failed processing 0 files

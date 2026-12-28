@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored D:\a\AppPermit\AppPermit\tests\ProbeApp\ProbeApp.csproj (in 75 ms).
+  ProbeApp -> D:\a\AppPermit\AppPermit\tests\ProbeApp\bin\Debug\net8.0\ProbeApp.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:16.05
+  Determining projects to restore...
+  Restored D:\a\AppPermit\AppPermit\tests\NetServer\NetServer.csproj (in 3 ms).
+  NetServer -> D:\a\AppPermit\AppPermit\tests\NetServer\bin\Debug\net8.0\NetServer.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.43

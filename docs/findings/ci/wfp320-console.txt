@@ -1,0 +1,64 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.70
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.39
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.35
+3.2.0 preparation. NO FILTER (no Block, no Permit) is created in this stage.
+EMERGENCY: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture ; then powershell -File .\tools\cleanup-poc.ps1
+Baseline (stable over 5 s): provider=absent sublayer=absent filters=632 ours=0 keyhash=8013C2D1219819CC
+PASS  engine option 'collect net events' readable (before): option0=type3:1
+PASS  ProbeApp.exe and NetServer.exe found in build output: ProbeApp=D:\a\AppPermit\AppPermit\tests\ProbeApp\bin\Debug\net8.0 NetServer=D:\a\AppPermit\AppPermit\tests\NetServer\bin\Debug\net8.0
+PASS  two ProbeApp copies are the same bytes: sha256[..16] blocked=3A53BFABE3ADAD37 control=3A53BFABE3ADAD37
+PASS  blocked copy runs as its own image: process image path=C:\mg-test-wfp-caa487c0\blocked\ProbeApp.exe
+PASS  control copy runs as its own image: process image path=C:\mg-test-wfp-caa487c0\control\ProbeApp.exe
+PASS  app id of the test EXE: API form equals manual NT-path form: FwpmGetAppIdFromFileName0 rc=0x00000000 api='\device\harddiskvolume3\mg-test-wfp-caa487c0\blocked\probeapp.exe' manual='\device\harddiskvolume3\mg-test-wfp-caa487c0\blocked\probeapp.exe'
+PASS  read-only scan of existing ALE filters completed: 488 filters at the four layers, 53 non-permit (listed in the report)
+PASS  IPv6 loopback usable: listener on ::1 works
+PORTS (chosen at run time): IPv4 server A=50103, B=50104; IPv6 server A=50105, B=50106
+PASS  IPv4 outbound: blocked-copy -> server A: connected, server/listener confirmed the same endpoints
+PASS  IPv4 outbound: control-path copy -> server A: connected, server/listener confirmed the same endpoints
+PASS  IPv4 outbound: other process -> server A: connected, server/listener confirmed the same endpoints
+PASS  IPv4 outbound: blocked-copy -> server B (other port): connected, server/listener confirmed the same endpoints
+PASS  IPv4 inbound: blocked-copy listens: connected, server/listener confirmed the same endpoints
+PASS  IPv4 inbound: control-path copy listens: connected, server/listener confirmed the same endpoints
+PASS  IPv4 inbound: other process listens: connected, server/listener confirmed the same endpoints
+PASS  IPv4 inbound: blocked-copy listens (second port): connected, server/listener confirmed the same endpoints
+PASS  IPv6 outbound: blocked-copy -> server A: connected, server/listener confirmed the same endpoints
+PASS  IPv6 outbound: control-path copy -> server A: connected, server/listener confirmed the same endpoints
+PASS  IPv6 outbound: other process -> server A: connected, server/listener confirmed the same endpoints
+PASS  IPv6 outbound: blocked-copy -> server B (other port): connected, server/listener confirmed the same endpoints
+PASS  IPv6 inbound: blocked-copy listens: connected, server/listener confirmed the same endpoints
+PASS  IPv6 inbound: control-path copy listens: connected, server/listener confirmed the same endpoints
+PASS  IPv6 inbound: other process listens: connected, server/listener confirmed the same endpoints
+PASS  IPv6 inbound: blocked-copy listens (second port): connected, server/listener confirmed the same endpoints
+starting netsh wfp capture (max 60 s)...
+PASS  capture started: exit=0
+PASS  capture stopped: exit=0
+PASS  capture output file exists and is not empty: C:\mg-test-wfp-caa487c0\s320.cab 239191 bytes
+PASS  capture output parsed: 190 distinct element names
+PASS  no ETW session left after capture stop: identical to before
+PASS  no engine option left changed after capture stop: all options identical to before
+PASS  no ProbeApp/NetServer processes and no tracked process left: 0 left of 26 processes started
+PASS  workspace folder removed: C:\mg-test-wfp-caa487c0
+PASS  ETW sessions equal to the start of the stage: identical
+PASS  engine options equal to the start of the stage: identical
+   FINAL independent WFP view: provider=absent sublayer=absent filters=632 ours=0 keyhash=8013C2D1219819CC -> clean
+     (independent view settled after 0.3 s; exit=0)
+PASS  WFP final state clean (our objects absent, ours=0, count and hash = baseline): FINAL independent WFP view: provider=absent sublayer=absent filters=632 ours=0 keyhash=8013C2D1219819CC -> clean
+
+Verdict: PASS   Report: D:\a\AppPermit\AppPermit\artifacts\findings\w320-prep.md
+No capture is in progress.
+
