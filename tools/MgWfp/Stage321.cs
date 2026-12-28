@@ -133,7 +133,7 @@ static partial class Program
             var rb = ReadBackBlock(eng.H, fid, NtPathOf(blockedExe), (ushort)a4.Port, out var rbOk); doc.Add("Read back from the engine: " + rb);
             Add("filter read back from the engine is exactly what was meant", rbOk, rb);
             var stIn = ChildState(out var sn); doc.Add("Independent view with the filter: " + (stIn == null ? "n/a " + sn : Describe(stIn)));
-            if (stIn == null || stIn.Ours.Count != 1)
+            if (stIn == null || stIn.Ours.Count != 1 || stIn.Ours[0] != fid)
             {
                 try
                 {
