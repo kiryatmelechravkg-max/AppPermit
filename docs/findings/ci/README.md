@@ -13,6 +13,8 @@ name from different stages are the LAST run of that stage. These are NOT the use
 | wfp320 | PASS | no filters; matrix 16/16; capture works (cab entries have absolute paths: `expand.exe` fails with 0x800700a1, `tar -xf` works) |
 | wfp321 | PASS | one BLOCK filter: blocked (WSAEACCES 10013), server saw nothing, controls pass, 2 CLASSIFY_DROP carry our filter id, removal clean, connects again |
 | wfp322 | PASS | four BLOCK filters (out/in x v4/v6) in one transaction: all cells blocked, controls, external connection unaffected, per-filter drop attribution, clean removal |
+| wfp330 | PASS | W5a: aborted transaction leaves nothing; W5b: dynamic BLOCK filter vanishes when its holder is hard-killed (strict clean, app connects again); W6: PERSISTENT provider/sublayer/BLOCK filter survives its creator's exit, still blocks, is deleted from another process, state back to baseline. NOT tested: reboot, BFE restart, crash mid-commit |
+| wfp400 | PASS | AppContainer with internetClient reaches an external IP; one WFP BLOCK (app id = the container's exe, one external IP:443) blocks it; control copy, other process and the same container on port 80 unaffected; 2 drops carry our filter id AND the container package SID; removal restores access. Without the capability the container is denied by itself (10013) |
 
 Criteria that were changed after a first run (recorded here on purpose): (1) 3.2.1 id check now uses the independent `netsh wfp show filters` dump
 (the child process only reports counts); (2) 3.2.2: a foreign drop is a failure only if it relates to the test EXE or loopback (the runner showed drops by
