@@ -19,7 +19,7 @@ function BinDir($rel, $exe) { (Get-ChildItem (Join-Path $root $rel) -Recurse -Fi
 $probeDir = BinDir 'tests\ProbeApp' 'ProbeApp.exe'; $netDir = BinDir 'tests\NetServer' 'NetServer.exe'; $wfpDir = BinDir 'tools\MgWfp' 'MgWfp.exe'; $svcDir0 = BinDir 'tools\MgSvc' 'MgSvc.exe'
 $ws = 'C:\mg-test-wfp-ipc'; $svcDir = 'C:\mg-ipc-svc'; $outDir = 'C:\mg-ipc-out'; $user = 'mgpoc_user'; $pw = 'Pocw0rd!' + (Get-Random -Maximum 99999)
 $wfp = Join-Path $wfpDir 'MgWfp.exe'
-function WfpState { $t = (& $wfp state 2>&1 | Out-String); $o = @{}; foreach ($l in $t -split "`r?`n") { if ($l -match '^(\w+)=(.*)$') { $o[$Matches[1]] = $Matches[2].Trim() } }; $o }
+function WfpState { $t = (& $wfp state 2>&1 | Out-String); $o = @{}; foreach ($m in [regex]::Matches($t, '(\w+)=(\S*)')) { $o[$m.Groups[1].Value] = $m.Groups[2].Value }; $o }
 function Client($req, $asUser) {
     $f = Join-Path $outDir ('req-' + [guid]::NewGuid().ToString('N') + '.json'); [IO.File]::WriteAllText($f, $req)
     $cl = Join-Path $svcDir 'MgSvc.exe'
@@ -27,6 +27,7 @@ function Client($req, $asUser) {
     $of = Join-Path $outDir ('out-' + [guid]::NewGuid().ToString('N') + '.txt')
     $p = Start-Process cmd.exe -ArgumentList "/c `"$cl`" client @$f > `"$of`" 2>&1" -Credential $script:cred -LoadUserProfile -WindowStyle Hidden -WorkingDirectory 'C:\' -PassThru
     if (-not $p.WaitForExit(30000)) { try { $p.Kill() } catch {}; return 'TIMEOUT' }
+    $script:lastUserExit = $p.ExitCode
     if (Test-Path $of) { return ((Get-Content $of -Raw) + '').Trim() } else { return 'NO-OUTPUT' }
 }
 function J($s) { try { $s | ConvertFrom-Json } catch { $null } }
@@ -56,10 +57,13 @@ try {
     if (-not $up) { throw 'service did not come up' }
     try { $acl = (Get-Acl '\\.\pipe\AppPermitPoc').Sddl } catch { $acl = 'unreadable: ' + $_.Exception.Message }; Write-Host "pipe SDDL: $acl"
 
+    $wh = Join-Path $outDir 'who.txt'; $pw0 = Start-Process cmd.exe -ArgumentList "/c whoami > `"$wh`" 2>&1 & dir `"$svcDir\MgSvc.exe`" >> `"$wh`" 2>&1" -Credential $script:cred -LoadUserProfile -WindowStyle Hidden -WorkingDirectory 'C:\' -PassThru; [void]$pw0.WaitForExit(20000)
+    Write-Host ('user smoke: ' + ((Get-Content $wh -Raw -ErrorAction SilentlyContinue) -replace "\s+", ' '))
     $a = J (Client '{"op":"ping"}' $false)
     Rec 'T1 admin ping: service sees an elevated administrator, service itself runs as SYSTEM' ($a.ok -and $a.elevatedAdmin -and $a.service -eq 'NT AUTHORITY\SYSTEM') ($a | ConvertTo-Json -Compress)
-    $u = J (Client '{"op":"ping"}' $true)
-    Rec 'T2 standard-user ping: allowed to connect, seen as NOT admin' ($u.ok -and -not $u.elevatedAdmin -and $u.who -like "*$user") ($u | ConvertTo-Json -Compress)
+    $uraw = Client '{"op":"ping"}' $true; $u = J $uraw; Write-Host "T2 raw: $uraw (exit $script:lastUserExit)"
+
+    Rec 'T2 standard-user ping: allowed to connect, seen as NOT admin' ($u.ok -and -not $u.elevatedAdmin -and $u.who -like "*$user") ("raw: $uraw")
     $us = J (Client '{"op":"status"}' $true); Rec 'T3 standard-user status: allowed' ($us.ok) ($us | ConvertTo-Json -Compress)
     $ur = J (Client (@{ op = 'set-rule'; exe = $blockedExe; port = $port } | ConvertTo-Json -Compress) $true)
     Rec 'T4 standard-user set-rule is DENIED by the service' (-not $ur.ok -and $ur.error -like 'not authorized*') ($ur | ConvertTo-Json -Compress)
