@@ -1,0 +1,42 @@
+EMERGENCY COMMAND: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.78
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.43
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.49
+capture status before: No capture is in progress.
+WORKS          cmd: exit=0 (0x00000000) timedOut=False wroteOk=True out='hello-cmd'
+WORKS          cmd (write one file in the granted folder): exit=0 (0x00000000) timedOut=False wroteOk=True out=''
+WORKS          Windows PowerShell 5.1: exit=0 (0x00000000) timedOut=False wroteOk=True out='ps-2'
+WORKS          7-Zip: exit=0 (0x00000000) timedOut=False wroteOk=True out='7-Zip 26.06 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06 |  |  | Libs: |  0 : 26.06 : C:\Program Files\7-Zip\7z.dll |  | Formats: |  0 C...F..........c.a.m+.. w...0  7z       7z            7 z BC AF ' 1C |  0'
+FAILS          Git: exit=128 (0x00000080) timedOut=False wroteOk=True out='fatal: could not open '/dev/null' for reading and writing: Permission denied'
+FAILS          Git (init a repo in the granted folder): exit=128 (0x00000080) timedOut=False wroteOk=True out='fatal: could not open '/dev/null' for reading and writing: Permission denied'
+WORKS          Node.js: exit=0 (0x00000000) timedOut=False wroteOk=True out='node-2'
+WORKS          Python: exit=0 (0x00000000) timedOut=False wroteOk=True out='py-2' [read grant on C:\hostedtoolcache\windows\Python\3.12.10\x64]
+WORKS          dotnet: exit=0 (0x00000000) timedOut=False wroteOk=True out='Microsoft.AspNetCore.App 8.0.6 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App] | Microsoft.AspNetCore.App 8.0.22 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App] | Microsoft.AspNetCore.App 8.0.34 [C:\P'
+WORKS          Java: exit=0 (0x00000000) timedOut=False wroteOk=True out='openjdk version "17.0.21.1" 2026-11-17 | OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2) | OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)' [read grant on C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64]
+FAILS          Chrome (headless): exit=-2147483645 (0x80000003) timedOut=False wroteOk=True out='[1228/110547.603:FATAL:third_party\crashpad\crashpad\client\crashpad_client_win.cc:331] Check failed: . CreateNamedPipe: Access is denied. (0x5)'
+WORKS          Edge (headless): exit=0 (0x00000000) timedOut=False wroteOk=True out='[8444:5552:1228/110547.836:ERROR:components\optimization_guide\core\model_execution\performance_class.cc:115] Edge LLM: Not supported on non Desktop SKU | [8444:5552:1228/110549.662:ERROR:chrome\browser\task_manager\prov'
+WORKS          Firefox (headless, version): exit=0 (0x00000000) timedOut=False wroteOk=True out='Mozilla Firefox 162.0'
+FAILS          Firefox (headless, run): exit=57005 (0x0000DEAD) timedOut=True wroteOk=True out='*** You are running in headless mode.'
+
+WORKS=10 FAILS=4 NOT-INSTALLED=0   Report: D:\a\AppPermit\AppPermit\artifacts\findings\w500-compat.md
+
+== leftovers check (independent of the program)
+-- logman query -ets (names only)
+-- netsh wfp capture status
+No capture is in progress.
+
