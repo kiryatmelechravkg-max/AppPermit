@@ -25,7 +25,7 @@ function Client($req, $asUser) {
     $cl = Join-Path $svcDir 'MgSvc.exe'
     if (-not $asUser) { return ((& $cl client "@$f" 2>&1 | Out-String).Trim()) }
     $of = Join-Path $outDir ('out-' + [guid]::NewGuid().ToString('N') + '.txt')
-    $p = Start-Process cmd.exe -ArgumentList "/c `"$cl`" client @$f > `"$of`" 2>&1" -Credential $script:cred -LoadUserProfile -WindowStyle Hidden -WorkingDirectory 'C:\' -PassThru
+    $p = Start-Process cmd.exe -ArgumentList "/c `"`"$cl`" client @$f > `"$of`" 2>&1`"" -Credential $script:cred -LoadUserProfile -WindowStyle Hidden -WorkingDirectory 'C:\' -PassThru
     if (-not $p.WaitForExit(30000)) { try { $p.Kill() } catch {}; return 'TIMEOUT' }
     $script:lastUserExit = $p.ExitCode
     if (Test-Path $of) { return ((Get-Content $of -Raw) + '').Trim() } else { return 'NO-OUTPUT' }
@@ -70,7 +70,7 @@ try {
     $st = WfpState; Rec 'T4b the denied request changed nothing in WFP' ($st.filters_ours -eq '0' -and $st.provider -eq 'absent') "ours=$($st.filters_ours) provider=$($st.provider)"
     # direct WFP access by the standard user
     $of = Join-Path $outDir 'direct.txt'; Remove-Item $of -ErrorAction SilentlyContinue
-    $p = Start-Process cmd.exe -ArgumentList "/c `"$wfp`" hold > `"$of`" 2>&1" -Credential $script:cred -LoadUserProfile -WindowStyle Hidden -WorkingDirectory 'C:\' -PassThru
+    $p = Start-Process cmd.exe -ArgumentList "/c `"`"$wfp`" hold > `"$of`" 2>&1`"" -Credential $script:cred -LoadUserProfile -WindowStyle Hidden -WorkingDirectory 'C:\' -PassThru
     $done = $p.WaitForExit(20000); if (-not $done) { & taskkill.exe /F /T /PID $p.Id | Out-Null }; $txt = if (Test-Path $of) { (Get-Content $of -Raw) + '' } else { '' }
     $afterHold = WfpState
     Rec 'T5 a standard user cannot create WFP objects directly (no READY, nothing created)' ($txt -notmatch 'READY' -and $afterHold.provider -eq 'absent') ("finished=$done output: " + ($txt.Trim() -replace "\s+", ' ').Substring(0, [Math]::Min(300, ($txt.Trim() -replace "\s+", ' ').Length)) + " | provider after=$($afterHold.provider)")
