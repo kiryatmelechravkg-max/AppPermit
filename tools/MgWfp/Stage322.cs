@@ -204,7 +204,8 @@ static partial class Program
             P("C5 out v4 after removal: blocked copy connects", OutByExe(ws, "C5 out4 blocked->A", blockedExe, a4, lo4)); P("C5 out v6 after removal: blocked copy connects", OutByExe(ws, "C5 out6 blocked->A6", blockedExe, a6, lo6));
             { var r = ListenCell(ws, "C5 in4 blocked copy listens", blockedExe, lo4, in4, 9); P("C5 in v4 after removal: reachable again", (r.accepted, r.detail)); }
             { var r = ListenCell(ws, "C5 in6 blocked copy listens", blockedExe, lo6, in6, 10); P("C5 in v6 after removal: reachable again", (r.accepted, r.detail)); }
-            var etsAfter = EtwSessions(); Add("ETW sessions equal to the start", etsAfter.SequenceEqual(etsBefore), etsAfter.SequenceEqual(etsBefore) ? "identical" : "DIFFERENT: " + string.Join(";", etsAfter));
+            var etsAfter = EtwSessions(); { var added = etsAfter.Except(etsBefore).ToArray(); var gone = etsBefore.Except(etsAfter).ToArray(); bool noWfp = !etsAfter.Any(n => n.Contains("wfp", StringComparison.OrdinalIgnoreCase));
+                Add("no WFP capture ETW session left (the machine's other ETW sessions change by themselves, so the full list is reported, not required to be equal)", noWfp, $"no 'wfp' session={noWfp}; added since start=[{string.Join(";", added)}]; gone=[{string.Join(";", gone)}]"); }
             var optAfter = ReadEngineOptions(); Add("engine options equal to the start", optAfter.SequenceEqual(optBefore), optAfter.SequenceEqual(optBefore) ? "identical" : "DIFFERENT: " + string.Join(" ", optAfter));
         }
         catch (Exception ex) { Add("EXCEPTION", false, ex.Message); }

@@ -201,7 +201,8 @@ static partial class Program
             var fl = new List<string>(); bool strict = WaitClean(fl, "independent view after removal", 10, true); foreach (var l in fl) Console.WriteLine("   " + l);
             Add("removal: objects absent, ours=0, count and hash = baseline (independent view)", strict && clean, fl.FirstOrDefault() ?? "");
             var c5 = OutByExe(ws, "C5 after removal: blocked copy -> A", blockedExe, a4, lo4); ctlDoc.Add(c5.detail); Add("C5: the blocked copy connects again after removal", c5.ok, c5.detail);
-            var etsAfter = EtwSessions(); Add("ETW sessions equal to the start", etsAfter.SequenceEqual(etsBefore), etsAfter.SequenceEqual(etsBefore) ? "identical" : "DIFFERENT: " + string.Join(";", etsAfter));
+            var etsAfter = EtwSessions(); { var added = etsAfter.Except(etsBefore).ToArray(); var gone = etsBefore.Except(etsAfter).ToArray(); bool noWfp = !etsAfter.Any(n => n.Contains("wfp", StringComparison.OrdinalIgnoreCase));
+                Add("no WFP capture ETW session left (the machine's other ETW sessions change by themselves, so the full list is reported, not required to be equal)", noWfp, $"no 'wfp' session={noWfp}; added since start=[{string.Join(";", added)}]; gone=[{string.Join(";", gone)}]"); }
             var optAfter = ReadEngineOptions(); Add("engine options equal to the start", optAfter.SequenceEqual(optBefore), optAfter.SequenceEqual(optBefore) ? "identical" : "DIFFERENT: " + string.Join(" ", optAfter));
         }
         catch (Exception ex) { Add("EXCEPTION", false, ex.Message); }
