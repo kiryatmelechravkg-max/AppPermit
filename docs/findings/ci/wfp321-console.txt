@@ -1,0 +1,66 @@
+EMERGENCY COMMAND: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.75
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.41
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.91
+capture status before: No capture is in progress.
+3.2.1: ONE Block filter (CONNECT_V4, test EXE copy, 127.0.0.1, one server port). Dynamic session; watchdog 90 s.
+EMERGENCY: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture ; then powershell -File .\tools\cleanup-poc.ps1
+Baseline (stable over 5 s): provider=absent sublayer=absent filters=632 ours=0 keyhash=3F1970A27F9C7657
+Workspace C:\mg-test-wfp-9b8cacf2; server A (v4) port 50107; server B (v4) port 50108; server A6 (v6) port 50109
+PASS  C0 pre: blocked copy -> A: pre blocked->A: probe success=True error= banner=OK local=127.0.0.1:50110; server accepts +1, server saw remote=127.0.0.1:50110 -> PASS
+PASS  C0 pre: control copy -> A: pre control->A: probe success=True error= banner=OK local=127.0.0.1:50116; server accepts +1, server saw remote=127.0.0.1:50116 -> PASS
+PASS  C0 pre: other process -> A: pre other->A: in-process client (MgWfp.exe) banner=OK local=127.0.0.1:50117 ; server accepts +1 -> PASS
+PASS  C0 pre: blocked copy -> B: pre blocked->B: probe success=True error= banner=OK local=127.0.0.1:50118; server accepts +1, server saw remote=127.0.0.1:50118 -> PASS
+PASS  C0 pre: blocked copy -> A6 (IPv6): pre blocked->A6: probe success=True error= banner=OK local=[::1]:50119; server accepts +1, server saw remote=[::1]:50119 -> PASS
+Block filter installed: id=80088 (lifetime target <= 30 s)
+PASS  filter read back from the engine is exactly what was meant: id=80088 action=0x1001(block)=ok layer=CONNECT_V4=ok our sublayer=ok our provider=ok non-persistent=ok 3 conditions=ok remote=127.0.0.1=ok port=50107=ok appid=blocked copy=ok appid='\device\harddiskvolume3\mg-test-wfp-9b8cacf2\blocked\probeapp.exe'
+PASS  independent process sees exactly 1 filter of ours, and its filterId equals the id returned by FwpmFilterAdd0: ours count=1 dump filterId=80088 engine id=80088 total=633 (baseline 632; the global count can drift by itself, so only 'ours' is a criterion)
+starting netsh wfp capture (max 60 s)...
+PASS  capture started: exit=0
+PASS  W1: blocked copy cannot connect to A (program error AND server saw nothing): W1 blocked copy -> A (filtered cell): success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 121 ms; server accepts +0; raw={"op":"net.connect","target":"127.0.0.1:50107","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":15,"pid":7112} -> BLOCKED (as expected)
+PASS  C1 control copy (same bytes, other path) -> A: ctl control->A: probe success=True error= banner=OK local=127.0.0.1:50121; server accepts +1, server saw remote=127.0.0.1:50121 -> PASS
+PASS  C2 other process -> A: ctl other->A: in-process client (MgWfp.exe) banner=OK local=127.0.0.1:50122 ; server accepts +1 -> PASS
+PASS  C3 blocked copy -> B (other port): ctl blocked->B: probe success=True error= banner=OK local=127.0.0.1:50123; server accepts +1, server saw remote=127.0.0.1:50123 -> PASS
+PASS  C4 blocked copy over IPv6 -> A6 (v4-only filter): ctl blocked->A6: probe success=True error= banner=OK local=[::1]:50124; server accepts +1, server saw remote=[::1]:50124 -> PASS
+PASS  W2: a new process of the blocked copy is blocked again: W2 blocked copy, new process -> A: success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 124 ms; server accepts +0; raw={"op":"net.connect","target":"127.0.0.1:50107","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":14,"pid":7548} -> BLOCKED (as expected)
+PASS  capture stopped: exit=0
+PASS  capture file exists: 241794 bytes
+PASS  drop attribution: at least one CLASSIFY_DROP event carries OUR filter id: events=2 drops=2 ours=2
+PASS  no CLASSIFY_DROP attributed to a different filter during the window: drops=2 ours=2
+removing the filter...
+delete sublayer: 0x00000000
+delete provider: 0x00000000
+after: filters_ours=0 provider=absent sublayer=absent clean=True
+   independent view after removal: provider=absent sublayer=absent filters=632 ours=0 keyhash=3F1970A27F9C7657 -> clean
+     (independent view settled after 0.2 s; exit=0)
+PASS  removal: objects absent, ours=0, count and hash = baseline (independent view): independent view after removal: provider=absent sublayer=absent filters=632 ours=0 keyhash=3F1970A27F9C7657 -> clean
+PASS  C5: the blocked copy connects again after removal: C5 after removal: blocked copy -> A: probe success=True error= banner=OK local=127.0.0.1:49361; server accepts +1, server saw remote=127.0.0.1:49361 -> PASS
+PASS  no WFP capture ETW session left (the machine's other ETW sessions change by themselves, so the full list is reported, not required to be equal): no 'wfp' session=True; added since start=[]; gone=[]
+PASS  engine options equal to the start: identical
+PASS  no ProbeApp/NetServer left; workspace removed: clean
+   FINAL independent WFP view: provider=absent sublayer=absent filters=632 ours=0 keyhash=3F1970A27F9C7657 -> clean
+     (independent view settled after 0.3 s; exit=0)
+PASS  WFP final state clean: FINAL independent WFP view: provider=absent sublayer=absent filters=632 ours=0 keyhash=3F1970A27F9C7657 -> clean
+
+Verdict: PASS   Report: D:\a\AppPermit\AppPermit\artifacts\findings\w321-block.md
+
+== leftovers check (independent of the program)
+-- logman query -ets (names only)
+-- netsh wfp capture status
+No capture is in progress.
+
