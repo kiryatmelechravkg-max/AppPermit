@@ -48,6 +48,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 12
         run: |
+          # pwsh 7 pollutes PSModulePath, which breaks Windows PowerShell 5.1 (Security module fails to load)
+          $env:PSModulePath = "$env:ProgramFiles\WindowsPowerShell\Modules;$env:SystemRoot\system32\WindowsPowerShell\v1.0\Modules"
           $log = "docs/findings/ci/${{ steps.stage.outputs.stage }}-console.txt"
           switch ('${{ steps.stage.outputs.stage }}') {
             'smoke'  { ./build.ps1 2>&1 | Tee-Object $log }
