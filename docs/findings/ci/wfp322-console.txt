@@ -1,0 +1,85 @@
+EMERGENCY COMMAND: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.68
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.42
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.75
+capture status before: No capture is in progress.
+3.2.2: FOUR Block filters in one transaction (out v4/v6, in v4/v6), test EXE copy only, loopback, one port each. Watchdog 150 s.
+EMERGENCY: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture ; then powershell -File .\tools\cleanup-poc.ps1
+Baseline (stable over 5 s): provider=absent sublayer=absent filters=614 ours=0 keyhash=522B12E491674C7E
+PASS  C0 out v4: blocked copy -> A: pre out4 blocked->A: probe success=True error= banner=OK local=127.0.0.1:56009; server accepts +1, server saw remote=127.0.0.1:56009 -> PASS
+PASS  C0 out v6: blocked copy -> A6: pre out6 blocked->A6: probe success=True error= banner=OK local=[::1]:56010; server accepts +1, server saw remote=[::1]:56010 -> PASS
+PASS  C0 in v4: blocked copy listens, other process connects: pre in4 blocked listens: listener blocked\ProbeApp on 127.0.0.1:55999; client local=127.0.0.1:56011 client-result=connected after 302 ms; listener success=True error= saw remote=127.0.0.1:56011
+PASS  C0 in v6: blocked copy listens, other process connects: pre in6 blocked listens: listener blocked\ProbeApp on ::1:56000; client local=[::1]:56012 client-result=connected after 302 ms; listener success=True error= saw remote=[::1]:56012
+Installed in one transaction: out4=79507, out6=79508, in4=79509, in6=79510
+PASS  independent process sees exactly 4 filters of ours: ours=4 total=618 (baseline 614)
+PASS  dump: filter out4 id 79507 is a BLOCK on the expected layer: action=FWP_ACTION_BLOCK layer=FWPM_LAYER_ALE_AUTH_CONNECT_V4
+PASS  dump: filter out6 id 79508 is a BLOCK on the expected layer: action=FWP_ACTION_BLOCK layer=FWPM_LAYER_ALE_AUTH_CONNECT_V6
+PASS  dump: filter in4 id 79509 is a BLOCK on the expected layer: action=FWP_ACTION_BLOCK layer=FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4
+PASS  dump: filter in6 id 79510 is a BLOCK on the expected layer: action=FWP_ACTION_BLOCK layer=FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V6
+starting netsh wfp capture (max 60 s)...
+PASS  capture started: exit=0
+PASS  W1 out v4: blocked: W1 out v4 blocked copy -> A: success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 141 ms; server accepts +0; raw={"op":"net.connect","target":"127.0.0.1:55995","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":15,"pid":8268} -> BLOCKED (as expected)
+PASS  W1 out v6: blocked: W1 out v6 blocked copy -> A6: success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 121 ms; server accepts +0; raw={"op":"net.connect","target":"::1:55997","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":16,"pid":9448} -> BLOCKED (as expected)
+PASS  W1 in v4: inbound connection to the blocked copy is not accepted: W1 in v4 blocked copy listens: listener blocked\ProbeApp on 127.0.0.1:55999; client local=- client-result=OperationCanceledException: The operation was canceled. after 4002 ms; listener success=False error=Timeout saw remote=
+PASS  W1 in v6: inbound connection to the blocked copy is not accepted: W1 in v6 blocked copy listens: listener blocked\ProbeApp on ::1:56000; client local=- client-result=OperationCanceledException: The operation was canceled. after 4002 ms; listener success=False error=Timeout saw remote=
+PASS  C1 out v4: control copy -> A: ctl out4 control->A: probe success=True error= banner=OK local=127.0.0.1:56024; server accepts +1, server saw remote=127.0.0.1:56024 -> PASS
+PASS  C1 out v6: control copy -> A6: ctl out6 control->A6: probe success=True error= banner=OK local=[::1]:56025; server accepts +1, server saw remote=[::1]:56025 -> PASS
+PASS  C2 out v4: other process -> A: ctl out4 other->A: in-process client (MgWfp.exe) banner=OK local=127.0.0.1:56026 ; server accepts +1 -> PASS
+PASS  C2 out v6: other process -> A6: ctl out6 other->A6: in-process client (MgWfp.exe) banner=OK local=[::1]:56027 ; server accepts +1 -> PASS
+PASS  C3 out v4: blocked copy -> B (other port): ctl out4 blocked->B: probe success=True error= banner=OK local=127.0.0.1:56028; server accepts +1, server saw remote=127.0.0.1:56028 -> PASS
+PASS  C3 out v6: blocked copy -> B6 (other port): ctl out6 blocked->B6: probe success=True error= banner=OK local=[::1]:56029; server accepts +1, server saw remote=[::1]:56029 -> PASS
+PASS  C1 in v4: control copy listens on the same port: ctl in4 control copy listens on the filtered port: listener control\ProbeApp on 127.0.0.1:55999; client local=127.0.0.1:56031 client-result=connected after 302 ms; listener success=True error= saw remote=127.0.0.1:56031
+PASS  C1 in v6: control copy listens on the same port: ctl in6 control copy listens on the filtered port: listener control\ProbeApp on ::1:56000; client local=[::1]:56032 client-result=connected after 311 ms; listener success=True error= saw remote=[::1]:56032
+PASS  C2 in v4: other process listens on the same port: in-process listener on 127.0.0.1:55999: client local=127.0.0.1:56033 listener saw=127.0.0.1:56033 
+PASS  C2 in v6: other process listens on the same port: in-process listener on ::1:56000: client local=[::1]:56034 listener saw=[::1]:56034 
+PASS  C3 in v4: blocked copy listens on another port: ctl in4 blocked copy listens on another port: listener blocked\ProbeApp on 127.0.0.1:56001; client local=127.0.0.1:56035 client-result=connected after 301 ms; listener success=True error= saw remote=127.0.0.1:56035
+PASS  W2 out v4: new process still blocked: W2 out v4 blocked copy, new process -> A: success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 122 ms; server accepts +0; raw={"op":"net.connect","target":"127.0.0.1:55995","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":14,"pid":6372} -> BLOCKED (as expected)
+PASS  W2 in v6: new process still not reachable: W2 in v6 blocked copy listens, new process: listener blocked\ProbeApp on ::1:56000; client local=- client-result=OperationCanceledException: The operation was canceled. after 4000 ms; listener success=False error=Timeout saw remote=
+PASS  W3: ordinary external connection (in-process) unaffected while filters exist: before=True during=True
+PASS  W3: blocked copy's external connection unaffected (filters are loopback + one port only): before: success=True err=; during: success=True err=
+PASS  capture stopped: exit=0
+PASS  drop attribution: out4 has >= 1 CLASSIFY_DROP carrying its own filter id: 2 event(s), filter id 79507
+PASS  drop attribution: out6 has >= 1 CLASSIFY_DROP carrying its own filter id: 1 event(s), filter id 79508
+PASS  drop attribution: in4 has >= 1 CLASSIFY_DROP carrying its own filter id: 3 event(s), filter id 79509
+PASS  drop attribution: in6 has >= 1 CLASSIFY_DROP carrying its own filter id: 6 event(s), filter id 79510
+PASS  no foreign CLASSIFY_DROP related to the test EXE or loopback in the window: 6 foreign drop event(s) from filter id(s) 79379; related to test traffic=False (details in the Capture section)
+removing the filters...
+delete sublayer: 0x00000000
+delete provider: 0x00000000
+after: filters_ours=0 provider=absent sublayer=absent clean=True
+   independent view after removal: provider=absent sublayer=absent filters=614 ours=0 keyhash=522B12E491674C7E -> clean
+     (independent view settled after 0.3 s; exit=0)
+PASS  removal: objects absent, ours=0, count and hash = baseline (independent view): independent view after removal: provider=absent sublayer=absent filters=614 ours=0 keyhash=522B12E491674C7E -> clean
+PASS  C5 out v4 after removal: blocked copy connects: C5 out4 blocked->A: probe success=True error= banner=OK local=127.0.0.1:56045; server accepts +1, server saw remote=127.0.0.1:56045 -> PASS
+PASS  C5 out v6 after removal: blocked copy connects: C5 out6 blocked->A6: probe success=True error= banner=OK local=[::1]:56046; server accepts +1, server saw remote=[::1]:56046 -> PASS
+PASS  C5 in v4 after removal: reachable again: C5 in4 blocked copy listens: listener blocked\ProbeApp on 127.0.0.1:55999; client local=127.0.0.1:56048 client-result=connected after 302 ms; listener success=True error= saw remote=127.0.0.1:56048
+PASS  C5 in v6 after removal: reachable again: C5 in6 blocked copy listens: listener blocked\ProbeApp on ::1:56000; client local=[::1]:56049 client-result=connected after 312 ms; listener success=True error= saw remote=[::1]:56049
+PASS  no WFP capture ETW session left (the machine's other ETW sessions change by themselves, so the full list is reported, not required to be equal): no 'wfp' session=True; added since start=[]; gone=[Admin_PS_Provider;ECCB175F-1EB2-43DA-BFB5-A8D58A40A4D7]
+PASS  engine options equal to the start: identical
+PASS  no ProbeApp/NetServer left; workspace removed: clean
+   FINAL independent WFP view: provider=absent sublayer=absent filters=614 ours=0 keyhash=522B12E491674C7E -> clean
+     (independent view settled after 0.2 s; exit=0)
+PASS  WFP final state clean: FINAL independent WFP view: provider=absent sublayer=absent filters=614 ours=0 keyhash=522B12E491674C7E -> clean
+
+Verdict: PASS   Report: D:\a\AppPermit\AppPermit\artifacts\findings\w322-block4.md
+
+== leftovers check (independent of the program)
+-- logman query -ets (names only)
+-- netsh wfp capture status
+No capture is in progress.
+

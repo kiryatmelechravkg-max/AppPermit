@@ -1,0 +1,16 @@
+commit: f6d32dd
+os: Microsoft Windows Server 2025 Datacenter 26100
+user: runnervm8z2it\runneradmin  admin: True
+baseline filter count: 44
+8.0.134 [C:\Program Files\dotnet\sdk]
+8.0.206 [C:\Program Files\dotnet\sdk]
+8.0.319 [C:\Program Files\dotnet\sdk]
+8.0.428 [C:\Program Files\dotnet\sdk]
+9.0.124 [C:\Program Files\dotnet\sdk]
+9.0.205 [C:\Program Files\dotnet\sdk]
+9.0.321 [C:\Program Files\dotnet\sdk]
+10.0.116 [C:\Program Files\dotnet\sdk]
+10.0.204 [C:\Program Files\dotnet\sdk]
+10.0.303 [C:\Program Files\dotnet\sdk]
+10.0.405 [C:\Program Files\dotnet\sdk]
+11.0.101 [C:\Program Files\dotnet\sdk]
