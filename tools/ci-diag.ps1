@@ -1,7 +1,7 @@
 # Read-only diagnostics for CI. Creates no WFP filters.
 $ErrorActionPreference = 'Continue'
 $w = Join-Path $env:RUNNER_TEMP 'diag'; New-Item -ItemType Directory -Force $w | Out-Null
-Write-Host "== signing (as the tests do it)"
+Write-Host "== signing (as the tests do it)"; $ProgressPreference="SilentlyContinue"
 $exe = Join-Path $w 'a.exe'; Copy-Item (Get-Command dotnet).Source $exe  # unsigned copy placeholder
 $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=diag' -CertStoreLocation Cert:\CurrentUser\My
 $pfx = Join-Path $w 'd.pfx'; $pw = ConvertTo-SecureString 'x' -AsPlainText -Force
