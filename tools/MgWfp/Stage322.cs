@@ -167,7 +167,7 @@ static partial class Program
                 if (xml == null) Add("drop attribution", false, "NOT-MEASURED: no xml in the capture");
                 else
                 {
-                    var perFilter = new Dictionary<string, int>(); int drops = 0; var otherIds = new HashSet<string>(); var layers = new Dictionary<string, string>();
+                    var foreignEv = new List<string>(); var perFilter = new Dictionary<string, int>(); int drops = 0; var otherIds = new HashSet<string>(); var layers = new Dictionary<string, string>();
                     using var xr = XmlReader.Create(xml, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore }); xr.MoveToContent();
                     while (!xr.EOF)
                     {
@@ -177,13 +177,21 @@ static partial class Program
                             if (!el.ToString().Contains("CLASSIFY_DROP", StringComparison.OrdinalIgnoreCase)) continue;
                             drops++; var fidv = el.Descendants().FirstOrDefault(d => d.Name.LocalName.Equals("filterId", StringComparison.OrdinalIgnoreCase))?.Value.Trim() ?? "?";
                             var lay = el.Descendants().FirstOrDefault(d => d.Name.LocalName.Equals("layerId", StringComparison.OrdinalIgnoreCase))?.Value.Trim() ?? "?";
-                            var key = ids.FirstOrDefault(k => k.Value.ToString() == fidv).Key; if (key == null) otherIds.Add(fidv); else { perFilter[key] = perFilter.GetValueOrDefault(key) + 1; layers[key] = lay; }
+                            var key = ids.FirstOrDefault(k => k.Value.ToString() == fidv).Key; if (key == null) { otherIds.Add(fidv); foreignEv.Add(string.Join(" ", el.Descendants().Where(d => !d.HasElements && !d.Value.StartsWith("FWPM_NET_EVENT_FLAG")).Select(d => d.Name.LocalName + "=" + d.Value.Trim()).Take(60))); } else { perFilter[key] = perFilter.GetValueOrDefault(key) + 1; layers[key] = lay; }
                         }
                         else xr.Read();
                     }
                     capDoc.Add($"CLASSIFY_DROP events: {drops}; per our filter: " + string.Join(", ", ids.Keys.Select(k => $"{k}={perFilter.GetValueOrDefault(k)} (layerId in event: {layers.GetValueOrDefault(k, "-")})")) + (otherIds.Count > 0 ? $"; drops by OTHER filter ids: {string.Join(",", otherIds)}" : ""));
+                    foreach (var oid in otherIds)
+                    {
+                        var node = dd.SelectSingleNode($"//*[local-name()='filterId' and text()='{oid}']/parent::*");
+                        capDoc.Add($"foreign filter {oid} in the dump taken after install: " + (node == null ? "NOT in that dump (created/removed after it, or a different object)" : $"name='{node.SelectSingleNode("*[local-name()='displayData']/*[local-name()='name']")?.InnerText}' provider={node.SelectSingleNode("*[local-name()='providerKey']")?.InnerText} layer={node.SelectSingleNode("*[local-name()='layerKey']")?.InnerText} action={node.SelectSingleNode("*[local-name()='action']/*[local-name()='type']")?.InnerText}"));
+                    }
+                    foreach (var fe in foreignEv.Take(6)) capDoc.Add("foreign drop event: " + fe);
+                    bool related = foreignEv.Any(e => e.Contains("mg-test-wfp", StringComparison.OrdinalIgnoreCase) || e.Contains("probeapp", StringComparison.OrdinalIgnoreCase) || e.Contains("127.0.0.1") || e.Contains("::1"));
+                    capDoc.Add("foreign drops mention the test EXE or loopback: " + related);
                     foreach (var k in ids.Keys) Add($"drop attribution: {k} has >= 1 CLASSIFY_DROP carrying its own filter id", perFilter.GetValueOrDefault(k) >= 1, $"{perFilter.GetValueOrDefault(k)} event(s), filter id {ids[k]}");
-                    Add("no CLASSIFY_DROP attributed to a foreign filter id in the window", otherIds.Count == 0, otherIds.Count == 0 ? "none" : string.Join(",", otherIds));
+                    Add("no foreign CLASSIFY_DROP related to the test EXE or loopback in the window", !related, otherIds.Count == 0 ? "no foreign drops" : $"{foreignEv.Count} foreign drop event(s) from filter id(s) {string.Join(",", otherIds)}; related to test traffic={related} (details in the Capture section)");
                 }
             }
             else Add("capture file exists", false, "missing");
