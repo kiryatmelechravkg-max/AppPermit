@@ -1,0 +1,44 @@
+EMERGENCY COMMAND: powershell -File .\tools\wfp-rollback.ps1 -Execute -StopCapture
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.20
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.34
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.28
+capture status before: No capture is in progress.
+3.3: W5 (abort, crash cleanup) and W6 (persistent filter survives its creator). Block filters scoped to a test EXE copy + loopback + one port.
+EMERGENCY: powershell -File .\tools\wfp-rollback.ps1 -Execute ; dotnet run --project tools\MgWfp -- persist-del
+PASS  C0 pre: blocked copy connects: pre blocked->A: probe success=True error= banner=OK local=127.0.0.1:59772; server accepts +1, server saw remote=127.0.0.1:59772 -> PASS
+PASS  W5a: FwpmTransactionAbort0 returned success: 0x00000000
+PASS  W5a: after abort the blocked copy still connects: W5a after abort (engine handle still open): probe success=True error= banner=OK local=127.0.0.1:59773; server accepts +1, server saw remote=127.0.0.1:59773 -> PASS
+PASS  W5a: independent view clean (no provider, sublayer, filters; hash = baseline): W5a independent view after abort: provider=absent sublayer=absent filters=632 ours=0 keyhash=7D2036822DA32007 -> clean
+PASS  W5b: holder installed exactly 1 filter of ours (independent view): provider=present sublayer=present filters=633 ours=1 keyhash=01F89773E0C4D697
+PASS  W5b: cell is blocked while the holder lives: W5b blocked while holder alive: success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 86 ms; server accepts +0; raw={"op":"net.connect","target":"127.0.0.1:59771","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":11,"pid":6644} -> BLOCKED (as expected)
+PASS  W5b: all dynamic objects vanished with the holder (strict clean): W5b independent view after the holder was killed: provider=absent sublayer=absent filters=632 ours=0 keyhash=7D2036822DA32007 -> clean
+PASS  W5b: blocked copy connects again after the kill: W5b blocked copy after the kill: probe success=True error= banner=OK local=127.0.0.1:59775; server accepts +1, server saw remote=127.0.0.1:59775 -> PASS
+PASS  W6: creator process added persistent provider+sublayer+filter and exited: exit=0
+PASS  W6: after the creator exited, the filter is present in the engine as a PERSISTENT BLOCK: action=FWP_ACTION_BLOCK flags=FWPM_FILTER_FLAG_PERSISTENTFWPM_FILTER_FLAG_INDEXED
+PASS  W6: cell is blocked although the creator process is gone: W6 blocked by the persistent filter (creator gone): success=False errorName=AccessDenied errorCode= msg=An attempt was made to access a socket in a way forbidden by its access permissions. after 93 ms; server accepts +0; raw={"op":"net.connect","target":"127.0.0.1:59771","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":11,"pid":1760} -> BLOCKED (as expected)
+PASS  W6: after deletion by another process the state equals the baseline: W6 independent view after deleting the persistent objects: provider=absent sublayer=absent filters=632 ours=0 keyhash=7D2036822DA32007 -> clean
+PASS  W6: blocked copy connects again after the persistent filter was deleted: W6 after delete: probe success=True error= banner=OK local=127.0.0.1:59782; server accepts +1, server saw remote=127.0.0.1:59782 -> PASS
+PASS  WFP final state clean: FINAL independent WFP view: provider=absent sublayer=absent filters=632 ours=0 keyhash=7D2036822DA32007 -> clean
+
+Verdict: PASS   Report: D:\a\AppPermit\AppPermit\artifacts\findings\w330-w5w6.md
+
+== leftovers check (independent of the program)
+-- logman query -ets (names only)
+-- netsh wfp capture status
+No capture is in progress.
+

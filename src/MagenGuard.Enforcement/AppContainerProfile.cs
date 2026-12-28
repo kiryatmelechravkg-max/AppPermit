@@ -52,13 +52,15 @@ public sealed class AppContainerProfile : IDisposable
         IReadOnlyList<string> args,
         IReadOnlyDictionary<string, string>? environment = null,
         int timeoutMs = 30000,
-        string? workingDirectory = null)
+        string? workingDirectory = null,
+        IReadOnlyList<SecurityIdentifier>? capabilities = null)
     {
         var commandLine = new StringBuilder(Quote(exePath));
         foreach (var a in args) commandLine.Append(' ').Append(Quote(a));
 
         var outRead = IntPtr.Zero; var outWrite = IntPtr.Zero;
         var inRead = IntPtr.Zero; var inWrite = IntPtr.Zero;
+        var capAlloc = new List<IntPtr>();
         IntPtr attributeList = IntPtr.Zero, capsPtr = IntPtr.Zero, sidPtr = IntPtr.Zero, handlesPtr = IntPtr.Zero, envPtr = IntPtr.Zero;
         var attributeListInitialized = false;
         var pi = new NativeMethods.ProcessInformation();
@@ -82,7 +84,20 @@ public sealed class AppContainerProfile : IDisposable
             sidPtr = Marshal.AllocHGlobal(sidBytes.Length);
             Marshal.Copy(sidBytes, 0, sidPtr, sidBytes.Length);
 
+            // Optional capabilities (default: none). SID_AND_ATTRIBUTES array: { PSID Sid; DWORD Attributes = SE_GROUP_ENABLED (4) } x N
             var caps = new NativeMethods.SecurityCapabilities { AppContainerSid = sidPtr };
+            if (capabilities is { Count: > 0 })
+            {
+                int entry = IntPtr.Size == 8 ? 16 : 8;
+                var arr = Marshal.AllocHGlobal(entry * capabilities.Count); capAlloc.Add(arr);
+                for (int i = 0; i < capabilities.Count; i++)
+                {
+                    var b = new byte[capabilities[i].BinaryLength]; capabilities[i].GetBinaryForm(b, 0);
+                    var sp = Marshal.AllocHGlobal(b.Length); capAlloc.Add(sp); Marshal.Copy(b, 0, sp, b.Length);
+                    Marshal.WriteIntPtr(arr, i * entry, sp); Marshal.WriteInt32(arr, i * entry + IntPtr.Size, 4);
+                }
+                caps.Capabilities = arr; caps.CapabilityCount = capabilities.Count;
+            }
             capsPtr = Marshal.AllocHGlobal(Marshal.SizeOf<NativeMethods.SecurityCapabilities>());
             Marshal.StructureToPtr(caps, capsPtr, false);
 
@@ -142,6 +157,7 @@ public sealed class AppContainerProfile : IDisposable
         {
             if (attributeListInitialized) NativeMethods.DeleteProcThreadAttributeList(attributeList);
             if (attributeList != IntPtr.Zero) Marshal.FreeHGlobal(attributeList);
+            foreach (var c in capAlloc) Marshal.FreeHGlobal(c);
             if (capsPtr != IntPtr.Zero) Marshal.FreeHGlobal(capsPtr);
             if (sidPtr != IntPtr.Zero) Marshal.FreeHGlobal(sidPtr);
             if (handlesPtr != IntPtr.Zero) Marshal.FreeHGlobal(handlesPtr);

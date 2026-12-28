@@ -18,7 +18,7 @@ static partial class Program
     static readonly Guid CondLocalPort = Guid.Parse("0c1ba1af-5765-453f-af22-a8f791ac775b");
 
     // Block filter scoped to: app id of a ProbeApp copy under mg-test-wfp-*, remote address = loopback, one port condition (remote port for outbound, local port for inbound).
-    static ulong AddBlockFilterEx(IntPtr h, Guid filterKey, Guid layer, string name, string exeDos, bool v6, Guid portCond, ushort port, uint flags = 0, Guid? provider = null, Guid? sublayer = null)
+    static ulong AddBlockFilterEx(IntPtr h, Guid filterKey, Guid layer, string name, string exeDos, bool v6, Guid portCond, ushort port, uint flags = 0, Guid? provider = null, Guid? sublayer = null, IPAddress? remoteV4 = null)
     {
         if (!exeDos.Contains("mg-test-wfp-", StringComparison.OrdinalIgnoreCase) || !exeDos.EndsWith("ProbeApp.exe", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("refusing: block filter must target a ProbeApp copy under mg-test-wfp-*");
         if (port == 0) throw new InvalidOperationException("refusing: concrete port required");
@@ -30,7 +30,7 @@ static partial class Program
             var blobPtr = Marshal.AllocHGlobal(Marshal.SizeOf<ByteBlob0>()); frees.Add(blobPtr); Marshal.StructureToPtr(new ByteBlob0 { size = (uint)bytes.Length, data = data }, blobPtr, false);
             FwpValue0 addr;
             if (v6) { var a16 = Marshal.AllocHGlobal(16); frees.Add(a16); Marshal.Copy(IPAddress.IPv6Loopback.GetAddressBytes(), 0, a16, 16); addr = new FwpValue0 { type = 11, value = (ulong)(long)a16 }; }
-            else addr = new FwpValue0 { type = 3, value = 0x7F000001 };
+            else addr = new FwpValue0 { type = 3, value = remoteV4 == null ? 0x7F000001u : (uint)((remoteV4.GetAddressBytes()[0] << 24) | (remoteV4.GetAddressBytes()[1] << 16) | (remoteV4.GetAddressBytes()[2] << 8) | remoteV4.GetAddressBytes()[3]) };
             int csz = Marshal.SizeOf<FilterCondition0>(); var conds = Marshal.AllocHGlobal(csz * 3); frees.Add(conds);
             Marshal.StructureToPtr(new FilterCondition0 { fieldKey = CondAppId, matchType = 0, conditionValue = new FwpValue0 { type = 12, value = (ulong)(long)blobPtr } }, conds, false);
             Marshal.StructureToPtr(new FilterCondition0 { fieldKey = CondRemoteAddr, matchType = 0, conditionValue = addr }, conds + csz, false);

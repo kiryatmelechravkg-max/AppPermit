@@ -710,6 +710,7 @@ static partial class Program
                     return 0;
                 }
                 case "s330": return Stage330();
+                case "s400": return Stage400();
                 case "hold":
                 {
                     using var e = new Eng(true);
