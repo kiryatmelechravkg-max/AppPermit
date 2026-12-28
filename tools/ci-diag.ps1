@@ -33,5 +33,7 @@ $t = Join-Path $w 'probe.exe'; Copy-Item $exe0 $t
 $cmd = "`$c=Get-PfxCertificate -FilePath '$pfx'; `$r=Set-AuthenticodeSignature -FilePath '$t' -Certificate `$c -HashAlgorithm SHA256; `$r.Status.ToString()+' | '+`$r.StatusMessage"
 RunT 'powershell.exe' "-NoProfile -NonInteractive -Command `"$cmd`"" 90
 Write-Host ("signature after (pwsh): " + (Get-AuthenticodeSignature $t).Status + " signer=" + (Get-AuthenticodeSignature $t).SignerCertificate.Subject)
+Write-Host "== why the Security module does not load in powershell.exe"
+RunT 'powershell.exe' '-NoProfile -NonInteractive -Command "$env:PSModulePath; Import-Module Microsoft.PowerShell.Security -ErrorAction Continue; $Error | Out-String; (Get-Module -ListAvailable Microsoft.PowerShell.Security | Out-String)"' 60
 Write-Host "== ACL of runner temp"
 icacls $env:RUNNER_TEMP
