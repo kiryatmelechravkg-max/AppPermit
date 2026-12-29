@@ -191,6 +191,51 @@ public static class MgL {
   finally { schtasks /delete /tn $tn /f 2>&1 | Out-Null }
 }
 
+'launcher-ac' {
+  # SYSTEM task launches cmd.exe inside an AppContainer into the interactive session. Container SID is created by the (admin) user, ACL grants limited to one dir.
+  Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class MgProf {
+  [DllImport("userenv.dll", CharSet=CharSet.Unicode)] public static extern int CreateAppContainerProfile(string n, string d, string desc, IntPtr caps, uint cc, out IntPtr sid);
+  [DllImport("userenv.dll", CharSet=CharSet.Unicode)] public static extern int DeriveAppContainerSidFromAppContainerName(string n, out IntPtr sid);
+  [DllImport("userenv.dll", CharSet=CharSet.Unicode)] public static extern int DeleteAppContainerProfile(string n);
+  [DllImport("advapi32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern bool ConvertSidToStringSid(IntPtr sid, out string s);
+}
+'@
+  $sid = (Get-Process explorer -ErrorAction SilentlyContinue | Select-Object -First 1).SessionId
+  $name = 'mg.research.launcher'; $dir = "$root\ac"; $res = "$root\launcher-ac-result.txt"
+  Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory -Force "$dir\out", "$dir\denied" | Out-Null
+  [MgProf]::DeleteAppContainerProfile($name) | Out-Null
+  $p = [IntPtr]::Zero; $hr = [MgProf]::CreateAppContainerProfile($name, $name, $name, [IntPtr]::Zero, 0, [ref]$p)
+  if ($hr -ne 0) { [void][MgProf]::DeriveAppContainerSidFromAppContainerName($name, [ref]$p) }
+  $str = ''; [void][MgProf]::ConvertSidToStringSid($p, [ref]$str)
+  Say 'container-sid' 'INFO' "$str (create hr=$hr)"
+  try {
+    icacls "$dir\out" /grant "*${str}:(OI)(CI)M" | Out-Null
+    $cmdline = "cmd.exe /c ""(echo granted> $dir\out\ok.txt) 2> $dir\out\e1.txt & (echo denied> $dir\denied\no.txt) 2> $dir\out\e2.txt & whoami /groups > $dir\out\g.txt 2> $dir\out\e3.txt & ping -n 1 1.1.1.1 > $dir\out\net.txt 2>&1"""
+    $task = 'mg-research-ac'
+    $tr = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSScriptRoot\launcher-ac-sys.ps1 -Sid $str -Session $sid -Result $res -CmdLine '$($cmdline -replace "'", "''")'"
+    schtasks /create /tn $task /tr $tr /sc once /st 00:00 /ru SYSTEM /f 2>&1 | Out-Null
+    Remove-Item $res -Force -ErrorAction SilentlyContinue
+    schtasks /run /tn $task 2>&1 | Out-Null
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt 60 -and -not (Test-Path $res)) { Start-Sleep 2 }
+    Start-Sleep 3
+    Say 'system-task-output' 'INFO' (((Get-Content $res -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+', ' ')
+    Say 'granted-dir-write' $(if (Test-Path "$dir\out\ok.txt") { 'PASS' } else { 'FAIL' }) "ok.txt exists=$(Test-Path "$dir\out\ok.txt") err=[$(((Get-Content "$dir\out\e1.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim())]"
+    Say 'ungranted-dir-write-denied' $(if (-not (Test-Path "$dir\denied\no.txt")) { 'PASS' } else { 'FAIL' }) "no.txt exists=$(Test-Path "$dir\denied\no.txt") err=[$(((Get-Content "$dir\out\e2.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+',' ')]"
+    $g = (Get-Content "$dir\out\g.txt" -Raw -ErrorAction SilentlyContinue) + ''
+    Say 'token-is-appcontainer' $(if ($g -match [regex]::Escape($str) -or $g -match 'S-1-15-2-') { 'PASS' } else { 'FAIL' }) "groups mention container SID=$($g -match 'S-1-15-2-') (first 200: $(($g.Trim() -replace '\s+',' ').Substring(0,[Math]::Min(200,$g.Trim().Length))))"
+    Say 'no-capability-no-network' 'INFO' "ping output=[$(((Get-Content "$dir\out\net.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+',' ')] (ICMP, not TCP: indicative only)"
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally {
+    schtasks /delete /tn 'mg-research-ac' /f 2>&1 | Out-Null
+    [void][MgProf]::DeleteAppContainerProfile($name)
+    Say 'profile-deleted' 'INFO' 'DeleteAppContainerProfile called'
+  }
+}
+
 'cfa' {
   try {
     $m = Get-MpComputerStatus -ErrorAction Stop
