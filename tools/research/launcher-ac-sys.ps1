@@ -17,6 +17,15 @@ public static class MgAC {
   [DllImport("kernel32.dll", SetLastError=true)] public static extern bool InitializeProcThreadAttributeList(IntPtr l, int n, int f, ref IntPtr size);
   [DllImport("kernel32.dll", SetLastError=true)] public static extern bool UpdateProcThreadAttribute(IntPtr l, uint f, IntPtr a, IntPtr v, IntPtr sz, IntPtr pv, IntPtr rs);
   [DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool CreateProcessAsUser(IntPtr t, string app, string cmd, IntPtr pa, IntPtr ta, bool inh, uint fl, IntPtr env, string cwd, ref SIEX si, out PI pi);
+  [DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode, EntryPoint="CreateProcessAsUserW")] public static extern bool CreateProcessAsUserPlain(IntPtr t, string app, string cmd, IntPtr pa, IntPtr ta, bool inh, uint fl, IntPtr env, string cwd, ref SI si, out PI pi);
+  public static string Control(uint session, string cmd) {
+    IntPtr tok, dup, env;
+    if (!WTSQueryUserToken(session, out tok)) return "ctl WTSQueryUserToken failed " + Marshal.GetLastWin32Error();
+    DuplicateTokenEx(tok, 0xF01FF, IntPtr.Zero, 2, 1, out dup); CreateEnvironmentBlock(out env, dup, false);
+    SI si = new SI(); si.cb = Marshal.SizeOf(typeof(SI)); si.desk = "winsta0\\default"; PI pi;
+    if (!CreateProcessAsUserPlain(dup, null, cmd, IntPtr.Zero, IntPtr.Zero, false, 0x400, env, null, ref si, out pi)) return "ctl plain CreateProcessAsUser failed " + Marshal.GetLastWin32Error();
+    WaitForSingleObject(pi.hp, 15000); return "ctl plain ok pid " + pi.pid;
+  }
   [DllImport("kernel32.dll")] public static extern uint WaitForSingleObject(IntPtr h, uint ms);
   [DllImport("kernel32.dll")] public static extern bool GetExitCodeProcess(IntPtr h, out uint code);
   public static string Launch(uint session, string sidStr, string cmd) {
@@ -38,5 +47,6 @@ public static class MgAC {
   }
 }
 '@
+$ctl = try { [MgAC]::Control($Session, 'C:\Windows\System32\cmd.exe /c exit 0') } catch { "ctl exception: $($_.Exception.Message)" }
 $out = try { [MgAC]::Launch($Session, $Sid, $CmdLine) } catch { "exception: $($_.Exception.Message)" }
-"caller=$([Security.Principal.WindowsIdentity]::GetCurrent().Name) $out" | Out-File $Result -Encoding utf8
+"caller=$([Security.Principal.WindowsIdentity]::GetCurrent().Name) [$ctl] [$out] cmdExists=$(Test-Path C:\Windows\System32\cmd.exe)" | Out-File $Result -Encoding utf8
