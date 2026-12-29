@@ -303,8 +303,8 @@ try {
       $xr.Close() }
     $sx = "$root\xs-$name.xml"; [void](RunTO 'netsh.exe' "wfp show state file=`"$sx`"" 180000)
     if (Test-Path $sx) {
-      $set = New-Object Xml.XmlReaderSettings; $set.DtdProcessing = 'Ignore'; $xr = [Xml.XmlReader]::Create($sx, $set); [void]$xr.MoveToContent(); $o += '--- sublayers (name weight key) ---'
-      while (-not $xr.EOF) { if ($xr.NodeType -eq [Xml.XmlNodeType]::Element -and $xr.LocalName -eq 'item') { $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr); if ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'subLayerKey' }) { $nm = ($el.Descendants() | Where-Object { $_.Name.LocalName -eq 'name' } | Select-Object -First 1).Value; $w = ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'weight' } | Select-Object -First 1).Value; $k = ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'subLayerKey' } | Select-Object -First 1).Value; $o += "$nm | weight=$w | $k" } } else { [void]$xr.Read() } }
+      $set = New-Object Xml.XmlReaderSettings; $set.DtdProcessing = 'Ignore'; $set.ConformanceLevel = 'Fragment'; $xr = [Xml.XmlReader]::Create($sx, $set); [void]$xr.MoveToContent(); $o += '--- sublayers (name weight key) ---'
+      try { while (-not $xr.EOF) { if ($xr.NodeType -eq [Xml.XmlNodeType]::Element -and $xr.LocalName -eq 'item') { $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr); if ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'subLayerKey' }) { $nm = ($el.Descendants() | Where-Object { $_.Name.LocalName -eq 'name' } | Select-Object -First 1).Value; $w = ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'weight' } | Select-Object -First 1).Value; $k = ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'subLayerKey' } | Select-Object -First 1).Value; $o += "$nm | weight=$w | $k" } } else { [void]$xr.Read() } } } catch { $o += "state parse stopped: $($_.Exception.Message)" }
       $xr.Close() }
     $o | Out-File "$OutDir\raw\x-dump-$name.txt" -Encoding utf8
   }
