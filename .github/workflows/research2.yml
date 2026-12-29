@@ -28,7 +28,7 @@ jobs:
           $env:PSModulePath = "$env:ProgramFiles\WindowsPowerShell\Modules;$env:SystemRoot\system32\WindowsPowerShell\v1.0\Modules"
           $out = (New-Item -ItemType Directory -Force "docs/findings/research2/${{ matrix.os }}").FullName
           $jobs = @(
-            @{ n = 'wfp-ext';  a = "-NoProfile -ExecutionPolicy Bypass -File tools\research\wfp-ext.ps1 -OutDir `"$out`"" }
+            @{ n = 'ac-apps';  a = "-NoProfile -ExecutionPolicy Bypass -File tools\research\ac-apps.ps1 -OutDir `"$out`"" }
           )
           foreach ($j in $jobs) {
             Write-Host "=== $($j.n) ==="
