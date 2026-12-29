@@ -1,0 +1,9 @@
+﻿
+etw | trace-start | PASS | The command completed successfully.
+etw | events-captured | PASS | process-start events=5
+etw | sees-our-exe | PASS | ImageName mgtest.exe present
+etw | image-names-seen | INFO | logman.exe; \Device\HarddiskVolume4\mg-research\etw\mgtest.exe; \Device\HarddiskVolume4\Windows\System32\conhost.exe; \Device\HarddiskVolume4\Windows\System32\PING.EXE; PING.EXE; mgtest.exe; conhost.exe; \Device\HarddiskVolume4\Windows\System32\wsl.exe; wsl.exe; \Device\HarddiskVolume4\Windows\System32\logman.exe
+etw | ping-run | INFO | exit=0 out=Pinging 127.0.0.1 with 32 bytes of data: Reply from 127.0.0.1: bytes=32 time<1ms TTL=128 Ping statistics for 127.0.0.1: Packets: Sent = 1, Received = 1, Lost = 0 (0% loss), Approximate round trip times in milli-seconds: Minimum = 0ms, Maximum = 0ms, Average = 0ms
+etw | sees-child-ping | PASS | child of mgtest.exe present
+etw | parent-pid-present | PASS | ParentProcessID field
+etw | limits | INFO | ETW = detect after the fact. It cannot BLOCK process creation. Latency/overhead not measured.

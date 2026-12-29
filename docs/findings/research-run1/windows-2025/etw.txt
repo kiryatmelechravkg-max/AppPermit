@@ -1,0 +1,7 @@
+﻿
+etw | trace-start | PASS | The command completed successfully.
+etw | events-captured | PASS | process-start events=2
+etw | sees-our-exe | PASS | ImageName mgtest.exe present
+etw | sees-child-ping | FAIL | child of mgtest.exe present
+etw | parent-pid-present | PASS | ParentProcessID field
+etw | limits | INFO | ETW = detect after the fact. It cannot BLOCK process creation. Latency/overhead not measured.

@@ -1,0 +1,4 @@
+﻿
+job | no-limit-control | PASS | assign-rc=0 out=Pinging 127.0.0.1 with 32 bytes of data: Reply from 127.0.0.1: bytes=32 time<1ms TTL=128 Ping statistics for 127.0.0.1: Packets: Sent = 1, Received = 1, Lost = 0 (0% loss), Approximate round trip times in milli-seconds: Minimum = 0ms, Maximum = 0ms, Average = 0ms CHILD_OK
+job | active-process-limit-1 | PASS | assign-rc=0 out=CHILD_BLOCKED This command cannot be run due to the error: Not enough quota is available to process this command.
+job | ui-limits | INFO | JOB_OBJECT_UILIMIT_* (clipboard, desktop, handles) NOT TESTED: needs an interactive desktop

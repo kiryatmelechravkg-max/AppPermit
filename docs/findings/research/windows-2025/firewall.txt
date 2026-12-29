@@ -1,0 +1,9 @@
+﻿
+firewall | profiles | INFO | Domain=True Private=True Public=True ip=172.30.80.1
+firewall | baseline-connects | PASS | CONNECTED
+firewall | rule-created | INFO | 65 ms to create
+firewall | builtin-rule-blocks-by-path | PASS | FAILED Exception calling "Wait" with "1" argument(s): "One or more errors occurred."
+firewall | other-exe-unaffected | PASS | CONNECTED
+firewall | blocked-exe-to-own-ip | INFO | CONNECTED (local-address traffic; compare with the external result)
+firewall | loopback-same-exe | INFO | CONNECTED (our WFP rules blocked loopback in 3.2.x; compare)
+firewall | after-remove-connects | PASS | CONNECTED
