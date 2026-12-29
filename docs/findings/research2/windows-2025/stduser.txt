@@ -1,0 +1,7 @@
+﻿
+stduser | user-created | PASS | net user exit=0
+stduser | child-output | INFO | user=mgstd admin=False session=2 create-profile hr=0x00000000 container-sid=S-1-15-2-3263713603-1702697649-2759297186-2183798340-3593219093-2002764622-2347302187 launch: launched pid 7924 done
+stduser | is-standard-user | PASS | child token is not an administrator
+stduser | std-user-created-container-and-launched | PASS | CreateAppContainerProfile + CreateProcessW as a non-admin
+stduser | granted-write | PASS | ok.txt=True
+stduser | ungranted-write-denied | PASS | no.txt=False err=[Access is denied.]
