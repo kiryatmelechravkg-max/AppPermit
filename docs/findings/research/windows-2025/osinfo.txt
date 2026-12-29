@@ -1,0 +1,12 @@
+﻿
+osinfo | os | INFO | Microsoft Windows Server 2025 Datacenter build 26100 arch 64-bit
+osinfo | deviceguard | INFO | SecurityServicesRunning=0 (2 = HVCI) VBS=2
+osinfo | secureboot | INFO | Confirm-SecureBootUEFI=False
+osinfo | bcdedit | INFO |  Windows Boot Loader ------------------- identifier {current} device partition=C: path \Windows\system32\winload.efi description Windows Server locale en-US inherit {bootloadersettings} recoverysequence {2df51eb7-f411-11f1-b868-70a8a524a9b9} displaymessageoverride Recovery recoveryenabled No testsig
+osinfo | defender | INFO | AMServiceEnabled=True RealTime=False Tamper=False
+osinfo | service-AppIDSvc | INFO | Stopped / Manual
+osinfo | service-MpsSvc | INFO | Running / Automatic
+osinfo | service-BFE | INFO | Running / Automatic
+osinfo | service-WinDefend | INFO | Running / Automatic
+osinfo | session | INFO | SessionId=2 UserInteractive=True explorer=True
+osinfo | interactive-launcher | INFO | NOT TESTABLE on a CI runner: needs a real interactive logon session (listed as open in the design doc)
