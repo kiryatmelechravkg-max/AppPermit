@@ -115,7 +115,7 @@ function CapStop($c) {
         $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr)
         if ($el.ToString() -match 'CLASSIFY_DROP') {
           $leaf = @{}; foreach ($d in $el.Descendants()) { if (-not $d.HasElements) { $leaf[$d.Name.LocalName] = $d.Value.Trim() } }
-          $drops += [pscustomobject]@{ ts = $leaf['timeStamp']; filterId = $leaf['filterId']; layerId = $leaf['layerId']; remotePort = $leaf['remotePort']; localPort = $leaf['localPort']; origin = $leaf['filterOrigin']; flat = (($leaf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' ') }
+          $drops += [pscustomobject]@{ ts = $leaf['timeStamp']; filterId = $leaf['filterId']; layerId = $leaf['layerId']; remotePort = $leaf['remotePort']; localPort = $leaf['localPort']; origin = $leaf['filterOrigin']; pkg = $leaf['packageSid']; flat = (($leaf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' ') }
         }
       } else { [void]$xr.Read() }
     }
@@ -246,48 +246,6 @@ try {
 
   # ------------------------------------------------------------------ WFP: block/allow with AppPermit hold-block (dynamic session, 1 filter on the blocked exe copy)
   $blockedExe = "$wroot\blocked\ProbeApp.exe"; $allowedExe = "$wroot\allowed\ProbeApp.exe"; $CAPS = @($INET, $PRIV)
-  function WfpCycle($tag, $h, $port, $h2, $port2, $srv, $srv2) {
-    $b0 = Attempt 'AC' "$tag-pre-blockedcopy" $CAPS $blockedExe $h $port $srv
-    $b1 = Attempt 'AC' "$tag-pre-allowedcopy" $CAPS $allowedExe $h $port $srv
-    $b2 = Attempt 'AC' "$tag-pre-blockedcopy-otherport" $CAPS $blockedExe $h2 $port2 $srv2
-    if (-not ($b0.success -and $b1.success -and $b2.success)) { Say "W0 $tag baseline" 'NOT TESTED' "AC cannot reach target(s) before any rule: $(Obs $b0) / $(Obs $b1) / $(Obs $b2) -> WFP cycle skipped"; return }
-    Say "W0 $tag baseline (no AppPermit rule)" 'PASS' "blockedcopy AC ok; allowedcopy AC ok; other port ok; target=${h}:$port other=${h2}:$port2"
-    $out = "$root\holder-$tag.out"; $err = "$root\holder-$tag.err"
-    $script:holder = Start-Process $MgWfp -ArgumentList 'hold-block', "`"$blockedExe`"", "$port" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
-    $ready = ''; for ($i = 0; $i -lt 300; $i++) { Start-Sleep -Milliseconds 100; if (Test-Path $out) { $ready = (Get-Content $out -Raw -ErrorAction SilentlyContinue); if ($ready -match 'READY') { break } } }
-    $fid = [regex]::Match($ready, '(?<![a-z])id=(\d+)').Groups[1].Value
-    Say "W1 $tag AppPermit rule installed" $(if ($ready -match 'READY') { 'PASS' } else { 'FAIL' }) "holderPid=$($script:holder.Id) out=[$(($ready -replace '\s+', ' ').Trim())] stderr=[$((Get-Content $err -Raw -ErrorAction SilentlyContinue) -replace '\s+',' ')]"
-    if ($ready -notmatch 'READY') { return }
-    $stm = GetState; Say "W2 $tag independent state with rule" $(if ($stm.ours -eq 1) { 'PASS' } else { 'FAIL' }) $stm.text
-    $cap = CapStart "wfp-$tag"
-    $x = @{}
-    $x.bAC = Attempt 'AC' "$tag-rule-blockedcopy-AC" $CAPS $blockedExe $h $port $srv
-    $x.aAC = Attempt 'AC' "$tag-rule-allowedcopy-AC" $CAPS $allowedExe $h $port $srv
-    $x.bOP = Attempt 'AC' "$tag-rule-blockedcopy-AC-otherport" $CAPS $blockedExe $h2 $port2 $srv2
-    $x.bPL = Attempt 'PLAIN' "$tag-rule-blockedcopy-PLAIN" @() $blockedExe $h $port $srv
-    $x.aPL = Attempt 'PLAIN' "$tag-rule-allowedcopy-PLAIN" @() $allowedExe $h $port $srv
-    $x.bPO = Attempt 'PLAIN' "$tag-rule-blockedcopy-PLAIN-otherport" @() $blockedExe $h2 $port2 $srv2
-    Start-Sleep -Milliseconds 800; CapStop $cap
-    $own = ''
-    foreach ($k in 'bAC', 'bPL') { $c = Cause $x[$k]; $own += "$k=[$c] " }
-    Say "W3 $tag BLOCK: blocked exe in AC" $(if ($x.bAC.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bAC) cause=[$(Cause $x.bAC)] ourFilterId=$fid"
-    $attr = ($script:FMap[$fid]); $hit = @($script:Drops | Where-Object { $_.filterId -eq $fid -and ($_.remotePort -eq [string]$port -or $_.localPort -eq [string]$port) }).Count
-    Say "W4 $tag attribution: drop carries OUR filter id" $(if ($hit -ge 1) { 'PASS' } else { 'FAIL' }) "drops with our filterId=$fid on port ${port}: $hit; engine dump says: [$attr]"
-    Say "W5 $tag BLOCK: blocked exe outside AC" $(if ($x.bPL.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bPL) cause=[$(Cause $x.bPL)]"
-    Say "W6 $tag ALLOW: other exe in AC unaffected (no leakage)" $(if ($x.aAC.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aAC)"
-    Say "W7 $tag ALLOW: other exe outside AC unaffected" $(if ($x.aPL.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aPL)"
-    Say "W8 $tag ALLOW: blocked exe on another port in AC (port scoping)" $(if ($x.bOP.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bOP)"
-    Say "W9 $tag ALLOW: blocked exe on another port outside AC" $(if ($x.bPO.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bPO)"
-    try { $script:holder.Kill() } catch {}; $script:holder.WaitForExit(10000) | Out-Null
-    $cl = $false; for ($i = 0; $i -lt 30; $i++) { $stz = GetState; if ($stz.ours -eq 0) { $cl = $true; break }; Start-Sleep -Milliseconds 500 }
-    Say "W10 $tag rule removed after holder killed (independent state)" $(if ($cl) { 'PASS' } else { 'FAIL' }) $stz.text
-    $af = Attempt 'AC' "$tag-after-blockedcopy" $CAPS $blockedExe $h $port $srv
-    Say "W11 $tag blocked exe connects again after rule removal" $(if ($af.success -eq $true) { 'PASS' } else { 'FAIL' }) (Obs $af)
-  }
-  WfpCycle 'ext' '1.1.1.1' 443 '1.1.1.1' 80 $null $null
-  if ($ip4) { WfpCycle 'own4' $ip4 $servers.sA.port $ip4 $servers.sB.port $servers.sA $servers.sB }
-
-  # ------------------------------------------------------------------ X: why does/doesn't the AppPermit hold-block rule bite? (non-AC controls, different targets) + filter/sublayer dumps
   function StartHolder($tag, $exe, $port) {
     $out = "$root\hx-$tag.out"; $err = "$root\hx-$tag.err"
     $hp = Start-Process $MgWfp -ArgumentList 'hold-block', "`"$exe`"", "$port" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
@@ -308,6 +266,49 @@ try {
       $xr.Close() }
     $o | Out-File "$OutDir\raw\x-dump-$name.txt" -Encoding utf8
   }
+  function WfpCycle($tag, $h, $port, $h2, $port2, $srv, $srv2) {
+    $b0 = Attempt 'AC' "$tag-pre-blockedcopy" $CAPS $blockedExe $h $port $srv
+    $b1 = Attempt 'AC' "$tag-pre-allowedcopy" $CAPS $allowedExe $h $port $srv
+    $b2 = Attempt 'AC' "$tag-pre-blockedcopy-otherport" $CAPS $blockedExe $h2 $port2 $srv2
+    if (-not ($b0.success -and $b1.success -and $b2.success)) { Say "W0 $tag baseline" 'NOT TESTED' "AC cannot reach target(s) before any rule: $(Obs $b0) / $(Obs $b1) / $(Obs $b2) -> WFP cycle skipped"; return }
+    Say "W0 $tag baseline (no AppPermit rule)" 'PASS' "blockedcopy AC ok; allowedcopy AC ok; other port ok; target=${h}:$port other=${h2}:$port2"
+    $out = "$root\holder-$tag.out"; $err = "$root\holder-$tag.err"
+    $script:holder = Start-Process $MgWfp -ArgumentList 'hold-block-addr', "`"$blockedExe`"", "$h", "$port" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
+    $ready = ''; for ($i = 0; $i -lt 300; $i++) { Start-Sleep -Milliseconds 100; if (Test-Path $out) { $ready = (Get-Content $out -Raw -ErrorAction SilentlyContinue); if ($ready -match 'READY') { break } } }
+    $fid = [regex]::Match($ready, '(?<![a-z])id=(\d+)').Groups[1].Value
+    Say "W1 $tag AppPermit rule installed" $(if ($ready -match 'READY') { 'PASS' } else { 'FAIL' }) "holderPid=$($script:holder.Id) out=[$(($ready -replace '\s+', ' ').Trim())] stderr=[$((Get-Content $err -Raw -ErrorAction SilentlyContinue) -replace '\s+',' ')]"
+    if ($ready -notmatch 'READY') { return }
+    $stm = GetState; Say "W2 $tag independent state with rule" $(if ($stm.ours -eq 1) { 'PASS' } else { 'FAIL' }) $stm.text
+    XDump "cycle-$tag"
+    $cap = CapStart "wfp-$tag"
+    $x = @{}
+    $x.bAC = Attempt 'AC' "$tag-rule-blockedcopy-AC" $CAPS $blockedExe $h $port $srv
+    $x.aAC = Attempt 'AC' "$tag-rule-allowedcopy-AC" $CAPS $allowedExe $h $port $srv
+    $x.bOP = Attempt 'AC' "$tag-rule-blockedcopy-AC-otherport" $CAPS $blockedExe $h2 $port2 $srv2
+    $x.bPL = Attempt 'PLAIN' "$tag-rule-blockedcopy-PLAIN" @() $blockedExe $h $port $srv
+    $x.aPL = Attempt 'PLAIN' "$tag-rule-allowedcopy-PLAIN" @() $allowedExe $h $port $srv
+    $x.bPO = Attempt 'PLAIN' "$tag-rule-blockedcopy-PLAIN-otherport" @() $blockedExe $h2 $port2 $srv2
+    Start-Sleep -Milliseconds 800; CapStop $cap
+    $own = ''
+    foreach ($k in 'bAC', 'bPL') { $c = Cause $x[$k]; $own += "$k=[$c] " }
+    Say "W3 $tag BLOCK: blocked exe in AC" $(if ($x.bAC.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bAC) cause=[$(Cause $x.bAC)] ourFilterId=$fid"
+    $attr = ($script:FMap[$fid]); $hit = @($script:Drops | Where-Object { $_.filterId -eq $fid -and ($_.remotePort -eq [string]$port -or $_.localPort -eq [string]$port) }).Count
+    Say "W4 $tag attribution: drop carries OUR filter id" $(if ($hit -ge 1) { 'PASS' } else { 'FAIL' }) "drops with our filterId=$fid on port ${port}: $hit (carrying a package SID: $(@($script:Drops | Where-Object { $_.filterId -eq $fid -and $_.pkg }).Count)); engine dump says: [$attr]"
+    Say "W5 $tag BLOCK: blocked exe outside AC" $(if ($x.bPL.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bPL) cause=[$(Cause $x.bPL)]"
+    Say "W6 $tag ALLOW: other exe in AC unaffected (no leakage)" $(if ($x.aAC.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aAC)"
+    Say "W7 $tag ALLOW: other exe outside AC unaffected" $(if ($x.aPL.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aPL)"
+    Say "W8 $tag ALLOW: blocked exe on another port in AC (port scoping)" $(if ($x.bOP.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bOP)"
+    Say "W9 $tag ALLOW: blocked exe on another port outside AC" $(if ($x.bPO.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bPO)"
+    try { $script:holder.Kill() } catch {}; $script:holder.WaitForExit(10000) | Out-Null
+    $cl = $false; for ($i = 0; $i -lt 30; $i++) { $stz = GetState; if ($stz.ours -eq 0) { $cl = $true; break }; Start-Sleep -Milliseconds 500 }
+    Say "W10 $tag rule removed after holder killed (independent state)" $(if ($cl) { 'PASS' } else { 'FAIL' }) $stz.text
+    $af = Attempt 'AC' "$tag-after-blockedcopy" $CAPS $blockedExe $h $port $srv
+    Say "W11 $tag blocked exe connects again after rule removal" $(if ($af.success -eq $true) { 'PASS' } else { 'FAIL' }) (Obs $af)
+  }
+  WfpCycle 'ext' '1.1.1.1' 443 '1.1.1.1' 80 $null $null
+  if ($ip4) { WfpCycle 'own4' $ip4 $servers.sA.port $ip4 $servers.sB.port $servers.sA $servers.sB }
+
+  # ------------------------------------------------------------------ X: why does/doesn't the AppPermit hold-block rule bite? (non-AC controls, different targets) + filter/sublayer dumps
   $first = $true
   foreach ($x in @(@('ext80', '1.1.1.1', 80, $null), @('own4', $ip4, $servers.sA.port, $servers.sA), @('lo4', '127.0.0.1', $servers.s4.port, $servers.s4))) {
     if (-not $x[1]) { continue }
