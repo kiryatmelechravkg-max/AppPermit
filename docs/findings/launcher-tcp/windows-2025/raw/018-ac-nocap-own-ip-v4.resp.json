@@ -1,0 +1,15 @@
+﻿{
+    "id":  "018-ac-nocap-own-ip-v4",
+    "raw":  "ok|9220|2|1|0",
+    "startedUtc":  "2026-12-29T12:31:42.4230195Z",
+    "endedUtc":  "2026-12-29T12:31:46.5065277Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  9220,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

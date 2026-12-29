@@ -1,0 +1,15 @@
+﻿{
+    "id":  "008-token-inet",
+    "raw":  "ok|7488|2|0|0",
+    "startedUtc":  "2026-12-29T12:31:30.4395177Z",
+    "endedUtc":  "2026-12-29T12:31:30.5188663Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7488,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0
+}

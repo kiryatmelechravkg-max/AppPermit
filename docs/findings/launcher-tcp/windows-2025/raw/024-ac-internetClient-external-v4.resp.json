@@ -1,0 +1,15 @@
+﻿{
+    "id":  "024-ac-internetClient-external-v4",
+    "raw":  "ok|2960|2|0|0",
+    "startedUtc":  "2026-12-29T12:31:59.7593302Z",
+    "endedUtc":  "2026-12-29T12:32:00.8583420Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  2960,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0
+}

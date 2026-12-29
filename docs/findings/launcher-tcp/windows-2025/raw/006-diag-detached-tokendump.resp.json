@@ -1,0 +1,15 @@
+﻿{
+    "id":  "006-diag-detached-tokendump",
+    "raw":  "ok|5044|2|0|0",
+    "startedUtc":  "2026-12-29T12:31:30.0139722Z",
+    "endedUtc":  "2026-12-29T12:31:30.0841362Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  5044,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0
+}

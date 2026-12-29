@@ -1,0 +1,15 @@
+﻿{
+    "id":  "047-own4-pre-allowedcopy",
+    "raw":  "ok|1092|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:47.7310315Z",
+    "endedUtc":  "2026-12-29T12:32:51.8154548Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1092,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

@@ -1,0 +1,15 @@
+﻿{
+    "id":  "027-ac-privateNetwork-loopback-v6",
+    "raw":  "ok|6420|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:05.3588567Z",
+    "endedUtc":  "2026-12-29T12:32:09.4485707Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6420,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

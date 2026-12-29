@@ -1,0 +1,15 @@
+﻿{
+    "id":  "016-ac-nocap-loopback-v4",
+    "raw":  "ok|8656|2|1|0",
+    "startedUtc":  "2026-12-29T12:31:34.0114261Z",
+    "endedUtc":  "2026-12-29T12:31:38.1025431Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8656,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

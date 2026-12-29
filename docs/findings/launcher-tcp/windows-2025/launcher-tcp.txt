@@ -1,20 +1,77 @@
 ﻿
-launcher-tcp | env | INFO | os=Microsoft Windows Server 2025 Datacenter build=26100 user=runnervm8z2it\runneradmin sid=S-1-5-21-1326781838-1725453237-3268527573-500 elevated=False orchestratorSession=2 explorerSession=2
+launcher-tcp | env | INFO | os=Microsoft Windows Server 2025 Datacenter build=26100 user=runnervm8z2it\runneradmin sid=S-1-5-21-1326781838-1725453237-3268527573-500 elevated=True orchestratorSession=2 explorerSession=2
 launcher-tcp | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=341 loopbackExempt=[List Loopback Exempted AppContainers OK.]
 launcher-tcp | container-profile | INFO | name=mg.launcher.tcp sid=S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694 createHr=0x0
-launcher-tcp | L0 launcher-start | PASS | sysTask=[systemCaller=NT AUTHORITY\SYSTEM session=2 started pid 3428] launcher=[started pid=3428 user=runnervm8z2it\runneradmin session=2 interactive=True]
+launcher-tcp | L0 launcher-start | PASS | sysTask=[systemCaller=NT AUTHORITY\SYSTEM session=2 started pid 9040] launcher=[started pid=9040 user=runnervm8z2it\runneradmin session=2 interactive=True]
 launcher-tcp | L1 launcher-runs-as-interactive-user | PASS | owner=runnervm8z2it\runneradmin session=2 explorerSession=2 (launcher was started by a SYSTEM task)
-launcher-tcp | L2 launcher-creates-AppContainer-process | FAIL | launchRaw=[ok|4240|2|1|0] childPid=4240 exit=1
-launcher-tcp | L3 token-is-AppContainer-with-our-SID | FAIL | isAppContainer= appContainerSid= expected=S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694 appContainerNumber= integrity= tokenType= elevated=
-launcher-tcp | L4 token-capabilities-match-request | FAIL | none=[] inet=[] inet+priv=[]
-launcher-tcp | L5 interactive-user-context | FAIL | childUserSid= expected=S-1-5-21-1326781838-1725453237-3268527573-500 userName= tokenSession= processSession= launcherReportedChildSession=2 explorerSession=2 userInteractive= launcherInteractive=True
-launcher-tcp | L6 parent-chain | FAIL | tokenDump.parentPid= cmd.pid(created by launcher pid 3428)=4240
+launcher-tcp | D cmd-builtin | INFO | via=cmd launch=[ok|8764|2|1|0] exit=1 out=[Access is denied.]
+launcher-tcp | D cmd-whoami | INFO | via=cmd launch=[ok|3428|2|1|0] exit=1 out=[Access is denied.]
+launcher-tcp | D cmd-tokendump | INFO | via=cmd launch=[ok|6720|2|1|0] exit=1 out=[Access is denied.]
+launcher-tcp | D direct-whoami | INFO | via=direct launch=[ok|8292|2|0|0] exit=0 out=[USER INFORMATION ---------------- User Name SID ========================= ============================================= runnervm8z2it\runneradmin S-1-5-21-13267]
+launcher-tcp | D direct-tokendump | INFO | via=direct launch=[ok|5792|2|0|0] exit=0 out=[{"ok":true,"pid":5792,"parentPid":9040,"image":"C:\\mg-lt\\bin\\TokenDump.exe","userName":"runneradmin","userInteractive":true,"userSid":"S-1-5-21-1326781838-17]
+launcher-tcp | D detached-tokendump | INFO | via=detached launch=[ok|5044|2|0|0] exit=0 out=[{"ok":true,"pid":5044,"parentPid":9040,"image":"C:\\mg-lt\\bin\\TokenDump.exe","userName":"runneradmin","userInteractive":true,"userSid":"S-1-5-21-1326781838-17]
+launcher-tcp | D acl | INFO | C:\mg-lt\bin\TokenDump.exe S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694:(I)(RX) NT AUTHORITY\Authenticated Users:(I)(M) NT AUTHORITY\SYSTEM:(I)(F) BUILTIN\Administrators:(I)(F) BUILTIN\Users:(I)(RX) Successfully processed 1 files; Failed processing 0 files 
+launcher-tcp | L2 launcher-creates-AppContainer-process | PASS | launchRaw=[ok|5892|2|0|0] childPid=5892 exit=0
+launcher-tcp | L3 token-is-AppContainer-with-our-SID | PASS | isAppContainer=1 appContainerSid=S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694 expected=S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694 appContainerNumber=9 integrity=S-1-16-4096 tokenType=1 elevated=1
+launcher-tcp | L4 token-capabilities-match-request | PASS | none=[] inet=[S-1-15-3-1] inet+priv=[S-1-15-3-1,S-1-15-3-3]
+launcher-tcp | L5 interactive-user-context | PASS | childUserSid=S-1-5-21-1326781838-1725453237-3268527573-500 expected=S-1-5-21-1326781838-1725453237-3268527573-500 userName=runneradmin tokenSession=2 processSession=2 launcherReportedChildSession=2 explorerSession=2 userInteractive=True launcherInteractive=True
+launcher-tcp | L6 parent-chain | FAIL | tokenDump.parentPid=9040 cmd.pid(created by launcher pid 9040)=5892
 launcher-tcp | L7 control-plain-process-token | INFO | isAppContainer=0 integrity=S-1-16-12288 elevated=1 session=2 user=runneradmin
-launcher-tcp | L8 AC-group-attributes | INFO | :
-launcher-tcp | servers | INFO | s4=127.0.0.1:55488 s6=[::1]:55489 sA=0.0.0.0:55490 sB=0.0.0.0:55491 own4=172.31.96.1 own6= s6o=
-launcher-tcp | T0 control-outside-AC loopback-v4 | PASS | obs=CONNECTED win32= name= ms=49 srvAcceptDelta=1 target=127.0.0.1:55488
-launcher-tcp | T0 control-outside-AC loopback-v6 | PASS | obs=CONNECTED win32= name= ms=62 srvAcceptDelta=1 target=::1:55489
-launcher-tcp | T0 control-outside-AC own-ip-v4 | PASS | obs=CONNECTED win32= name= ms=58 srvAcceptDelta=1 target=172.31.96.1:55490
-launcher-tcp | T0 control-outside-AC external-v4 | PASS | obs=CONNECTED win32= name= ms=1037 srvAcceptDelta= target=1.1.1.1:443
-launcher-tcp | T0 control-outside-AC external-v6 | INFO | obs=FAILED win32=10051 name=NetworkUnreachable ms=17 srvAcceptDelta= target=2606:4700:4700::1111:443 (target unreachable even without AppContainer -> AC results for it are not meaningful)
-launcher-tcp | TIMEOUT | FAIL | killed after 1500s
+launcher-tcp | L8 AC-group-attributes | INFO | S-1-5-21-1326781838-1725453237-3268527573-513:0x7 S-1-1-0:0x7 S-1-5-114:0x7 S-1-5-32-544:0xF S-1-5-32-545:0x7 S-1-5-4:0x7 S-1-2-1:0x7 S-1-5-11:0x7 S-1-5-15:0x7 S-1-5-113:0x7 S-1-5-5-0-1785740:0xC0000007 S-1-2-0:0x7 S-1-5-64-10:0x7 S-1-16-4096:0x60
+launcher-tcp | servers | INFO | s4=127.0.0.1:50203 s6=[::1]:50204 sA=0.0.0.0:50205 sB=0.0.0.0:50206 own4=10.1.0.71 own6= s6o=
+launcher-tcp | T0 control-outside-AC loopback-v4 | PASS | obs=CONNECTED win32= name= ms=28 srvAcceptDelta=1 target=127.0.0.1:50203
+launcher-tcp | T0 control-outside-AC loopback-v6 | PASS | obs=CONNECTED win32= name= ms=30 srvAcceptDelta=1 target=::1:50204
+launcher-tcp | T0 control-outside-AC own-ip-v4 | PASS | obs=CONNECTED win32= name= ms=28 srvAcceptDelta=1 target=10.1.0.71:50205
+launcher-tcp | T0 control-outside-AC external-v4 | PASS | obs=CONNECTED win32= name= ms=1019 srvAcceptDelta= target=1.1.1.1:443
+launcher-tcp | T0 control-outside-AC external-v6 | INFO | obs=FAILED win32=10051 name=NetworkUnreachable ms=10 srvAcceptDelta= target=2606:4700:4700::1111:443 (target unreachable even without AppContainer -> AC results for it are not meaningful)
+launcher-tcp | capture-start-matrix | INFO | 
+launcher-tcp | capture-stop-matrix | INFO | 
+launcher-tcp | capture-parse-matrix | INFO | drops=42 distinctFilterIds=78865,78873,78877,78879,79359
+launcher-tcp | T1 AC[nocap] -> loopback-v4 | PASS | expected=block obs=FAILED win32= name=Timeout ms=4013 srvAcceptDelta=0 target=127.0.0.1:50203 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[nocap] -> loopback-v6 | PASS | expected=block obs=FAILED win32= name=Timeout ms=4009 srvAcceptDelta=0 target=::1:50204 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[nocap] -> own-ip-v4 | PASS | expected=block obs=FAILED win32= name=Timeout ms=4007 srvAcceptDelta=0 target=10.1.0.71:50205 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[nocap] -> external-v4 | PASS | expected=block obs=FAILED win32=10013 name=AccessDenied ms=9 srvAcceptDelta= target=1.1.1.1:443 cause=[WFP CLASSIFY_DROP filterId=78879 layerId=48 [name=Default Outbound key={e90103b6-4579-4bbd-ac68-f2c3dd23e0a2} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_PERMIT]] reachableOutsideAC=True
+launcher-tcp | T1 AC[nocap] -> external-v6 | PASS | expected=block obs=FAILED win32=10051 name=NetworkUnreachable ms=9 srvAcceptDelta= target=2606:4700:4700::1111:443 cause=[WFP CLASSIFY_DROP filterId=78879 layerId=48 [name=Default Outbound key={e90103b6-4579-4bbd-ac68-f2c3dd23e0a2} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_PERMIT]] reachableOutsideAC=False
+launcher-tcp | T1 AC[internetClient] -> loopback-v4 | PASS | expected=block obs=FAILED win32= name=Timeout ms=4011 srvAcceptDelta=0 target=127.0.0.1:50203 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[internetClient] -> loopback-v6 | PASS | expected=block obs=FAILED win32= name=Timeout ms=4008 srvAcceptDelta=0 target=::1:50204 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[internetClient] -> own-ip-v4 | PASS | expected=block obs=FAILED win32= name=Timeout ms=4022 srvAcceptDelta=0 target=10.1.0.71:50205 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[internetClient] -> external-v4 | PASS | expected=allow obs=CONNECTED win32= name= ms=1022 srvAcceptDelta= target=1.1.1.1:443 cause=[] reachableOutsideAC=True
+launcher-tcp | T1 AC[internetClient] -> external-v6 | NOT TESTED | expected=allow obs=FAILED win32=10051 name=NetworkUnreachable ms=9 srvAcceptDelta= target=2606:4700:4700::1111:443 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=False
+launcher-tcp | T1 AC[privateNetwork] -> loopback-v4 | INFO | expected=? obs=FAILED win32= name=Timeout ms=4009 srvAcceptDelta=0 target=127.0.0.1:50203 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[privateNetwork] -> loopback-v6 | INFO | expected=? obs=FAILED win32= name=Timeout ms=4015 srvAcceptDelta=0 target=::1:50204 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[privateNetwork] -> own-ip-v4 | INFO | expected=? obs=FAILED win32= name=Timeout ms=4012 srvAcceptDelta=0 target=10.1.0.71:50205 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[privateNetwork] -> external-v4 | PASS | expected=block obs=FAILED win32=10013 name=AccessDenied ms=9 srvAcceptDelta= target=1.1.1.1:443 cause=[WFP CLASSIFY_DROP filterId=78879 layerId=48 [name=Default Outbound key={e90103b6-4579-4bbd-ac68-f2c3dd23e0a2} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_PERMIT]] reachableOutsideAC=True
+launcher-tcp | T1 AC[privateNetwork] -> external-v6 | PASS | expected=block obs=FAILED win32=10051 name=NetworkUnreachable ms=9 srvAcceptDelta= target=2606:4700:4700::1111:443 cause=[WFP CLASSIFY_DROP filterId=78879 layerId=48 [name=Default Outbound key={e90103b6-4579-4bbd-ac68-f2c3dd23e0a2} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_PERMIT]] reachableOutsideAC=False
+launcher-tcp | T1 AC[inet+private] -> loopback-v4 | INFO | expected=? obs=FAILED win32= name=Timeout ms=4008 srvAcceptDelta=0 target=127.0.0.1:50203 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[inet+private] -> loopback-v6 | INFO | expected=? obs=FAILED win32= name=Timeout ms=4009 srvAcceptDelta=0 target=::1:50204 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[inet+private] -> own-ip-v4 | INFO | expected=? obs=FAILED win32= name=Timeout ms=4016 srvAcceptDelta=0 target=10.1.0.71:50205 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=True
+launcher-tcp | T1 AC[inet+private] -> external-v4 | PASS | expected=allow obs=CONNECTED win32= name= ms=1031 srvAcceptDelta= target=1.1.1.1:443 cause=[] reachableOutsideAC=True
+launcher-tcp | T1 AC[inet+private] -> external-v6 | NOT TESTED | expected=allow obs=FAILED win32=10051 name=NetworkUnreachable ms=9 srvAcceptDelta= target=2606:4700:4700::1111:443 cause=[no CLASSIFY_DROP in capture window (cause not attributed)] reachableOutsideAC=False
+launcher-tcp | T1b loopback-exemption | NOT TESTED | by design: CheckNetIsolation LoopbackExempt is a persistent system-wide change (task rule 4); not applied
+launcher-tcp | W0 ext baseline (no AppPermit rule) | PASS | blockedcopy AC ok; allowedcopy AC ok; other port ok; target=1.1.1.1:443 other=1.1.1.1:80
+launcher-tcp | W1 ext AppPermit rule installed | PASS | holderPid=6060 out=[READY pid=6060 id=79855] stderr=[]
+launcher-tcp | W2 ext independent state with rule | PASS | engine=open provider=present sublayer=present filters_total=633 filters_with_id=633 filters_ours=1 keyhash=E147D24D951B5C89 clean=False
+launcher-tcp | capture-start-wfp-ext | INFO | 
+launcher-tcp | capture-stop-wfp-ext | INFO | 
+launcher-tcp | capture-parse-wfp-ext | INFO | drops=0 distinctFilterIds=
+launcher-tcp | W3 ext BLOCK: blocked exe in AC | FAIL | obs=CONNECTED win32= name= ms=1020 srvAcceptDelta= cause=[] ourFilterId=6060
+launcher-tcp | W4 ext attribution: drop carries OUR filter id | FAIL | drops with our filterId=6060 on port 443: 0; engine dump says: []
+launcher-tcp | W5 ext BLOCK: blocked exe outside AC | FAIL | obs=CONNECTED win32= name= ms=1020 srvAcceptDelta= cause=[]
+launcher-tcp | W6 ext ALLOW: other exe in AC unaffected (no leakage) | PASS | obs=CONNECTED win32= name= ms=1031 srvAcceptDelta=
+launcher-tcp | W7 ext ALLOW: other exe outside AC unaffected | PASS | obs=CONNECTED win32= name= ms=1017 srvAcceptDelta=
+launcher-tcp | W8 ext ALLOW: blocked exe on another port in AC (port scoping) | PASS | obs=CONNECTED win32= name= ms=1032 srvAcceptDelta=
+launcher-tcp | W9 ext ALLOW: blocked exe on another port outside AC | PASS | obs=CONNECTED win32= name= ms=1024 srvAcceptDelta=
+launcher-tcp | W10 ext rule removed after holder killed (independent state) | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=799F7525A09BF570 clean=True
+launcher-tcp | W11 ext blocked exe connects again after rule removal | PASS | obs=CONNECTED win32= name= ms=1018 srvAcceptDelta=
+launcher-tcp | W0 own4 baseline | NOT TESTED | AC cannot reach target(s) before any rule: obs=FAILED win32= name=Timeout ms=4008 srvAcceptDelta=0 / obs=FAILED win32= name=Timeout ms=4008 srvAcceptDelta=0 / obs=FAILED win32= name=Timeout ms=4007 srvAcceptDelta=0 -> WFP cycle skipped
+launcher-tcp | W12 IPv6 block | NOT TESTED | MgWfp hold-block installs the ALE_AUTH_CONNECT_V4 layer only; no V6 filter exists in the tool (not modified: task rule 2)
+launcher-tcp | W13 explicit PERMIT-action filter | NOT TESTED | AppPermit POC creates BLOCK filters only; "allow" is measured as the absence of a matching block
+launcher-tcp | S1 launcher-stopped-cleanly | PASS | launcher.stopped marker=True
+launcher-tcp | S2 AppPermit WFP objects | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=799F7525A09BF570 clean=True
+launcher-tcp | S3 no WFP capture ETW session left | PASS | before=0 after=0
+launcher-tcp | S4 loopback exemptions unchanged | PASS | unchanged=True
+launcher-tcp | S5 firewall rule count unchanged | PASS | before=341 after=341
+launcher-tcp | S6 scheduled task removed | PASS | MgLtStart
+launcher-tcp | S7 AppContainer profile removed | PASS | registry mapping present=False
+launcher-tcp | S8 temp dirs removed | PASS | root=False wroot=False
+launcher-tcp | S9 no leftover test processes | PASS | left=0

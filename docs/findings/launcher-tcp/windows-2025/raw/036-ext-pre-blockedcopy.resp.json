@@ -1,0 +1,15 @@
+﻿{
+    "id":  "036-ext-pre-blockedcopy",
+    "raw":  "ok|9188|2|0|0",
+    "startedUtc":  "2026-12-29T12:32:29.7361972Z",
+    "endedUtc":  "2026-12-29T12:32:30.8425521Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  9188,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0
+}

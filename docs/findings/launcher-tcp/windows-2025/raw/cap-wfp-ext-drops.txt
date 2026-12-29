@@ -1,0 +1,2 @@
+﻿capture wfp-ext: CLASSIFY_DROP events = 0; distinct filter ids = 
+

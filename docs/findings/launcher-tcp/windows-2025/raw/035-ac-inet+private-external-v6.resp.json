@@ -1,0 +1,15 @@
+﻿{
+    "id":  "035-ac-inet+private-external-v6",
+    "raw":  "ok|8616|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:28.0054569Z",
+    "endedUtc":  "2026-12-29T12:32:28.0868891Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8616,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

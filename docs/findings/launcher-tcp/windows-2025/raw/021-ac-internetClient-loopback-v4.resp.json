@@ -1,0 +1,15 @@
+﻿{
+    "id":  "021-ac-internetClient-loopback-v4",
+    "raw":  "ok|8072|2|1|0",
+    "startedUtc":  "2026-12-29T12:31:47.1439105Z",
+    "endedUtc":  "2026-12-29T12:31:51.2481948Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8072,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

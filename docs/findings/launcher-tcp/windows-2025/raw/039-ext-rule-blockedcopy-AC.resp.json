@@ -1,0 +1,15 @@
+﻿{
+    "id":  "039-ext-rule-blockedcopy-AC",
+    "raw":  "ok|9180|2|0|0",
+    "startedUtc":  "2026-12-29T12:32:33.8233237Z",
+    "endedUtc":  "2026-12-29T12:32:34.9280238Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  9180,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0
+}

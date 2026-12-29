@@ -1,0 +1,15 @@
+﻿{
+    "id":  "002-diag-cmd-whoami",
+    "raw":  "ok|3428|2|1|0",
+    "startedUtc":  "2026-12-29T12:31:29.0590828Z",
+    "endedUtc":  "2026-12-29T12:31:29.0671806Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  3428,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

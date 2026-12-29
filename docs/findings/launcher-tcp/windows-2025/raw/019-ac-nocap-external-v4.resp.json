@@ -1,0 +1,15 @@
+﻿{
+    "id":  "019-ac-nocap-external-v4",
+    "raw":  "ok|8068|2|1|0",
+    "startedUtc":  "2026-12-29T12:31:46.6236975Z",
+    "endedUtc":  "2026-12-29T12:31:46.7065555Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8068,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

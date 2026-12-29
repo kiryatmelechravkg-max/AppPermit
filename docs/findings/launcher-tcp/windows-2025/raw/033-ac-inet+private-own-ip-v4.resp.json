@@ -1,0 +1,15 @@
+﻿{
+    "id":  "033-ac-inet+private-own-ip-v4",
+    "raw":  "ok|1120|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:22.5725167Z",
+    "endedUtc":  "2026-12-29T12:32:26.6649298Z",
+    "launcherPid":  9040,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1120,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}
