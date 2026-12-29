@@ -1,0 +1,224 @@
+# AppPermit research probes (no drivers). Windows PowerShell 5.1. Every probe cleans up after itself.
+# Output lines: <probe> | <check> | PASS/FAIL/INFO | detail. A PASS means "measured as expected", never "assumed".
+param([Parameter(Mandatory)][string]$Probe, [Parameter(Mandatory)][string]$OutDir)
+$ErrorActionPreference = 'Continue'
+$root = 'C:\mg-research'
+New-Item -ItemType Directory -Force $root, $OutDir | Out-Null
+$script:Report = Join-Path $OutDir "$Probe.txt"
+'' | Out-File $script:Report -Encoding utf8
+function Say($check, $status, $detail) {
+  $line = "$Probe | $check | $status | $detail"
+  Write-Host $line
+  Add-Content -Path $script:Report -Value $line -Encoding utf8
+}
+function RunExe([string]$File, [string]$Arguments, [int]$TimeoutSec = 30) {
+  $so = Join-Path $root ('o-' + [guid]::NewGuid().ToString('N') + '.txt'); $se = $so + '.err'
+  try {
+    $p = Start-Process -FilePath $File -ArgumentList $Arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $so -RedirectStandardError $se
+    if (-not $p.WaitForExit($TimeoutSec * 1000)) { try { $p.Kill() } catch {}; return @{ Exit = -999; Out = 'TIMEOUT'; Err = '' } }
+    return @{ Exit = $p.ExitCode; Out = ((Get-Content $so -Raw -ErrorAction SilentlyContinue) + ''); Err = ((Get-Content $se -Raw -ErrorAction SilentlyContinue) + '') }
+  } catch { return @{ Exit = -998; Out = ''; Err = $_.Exception.Message } }
+}
+function CopyExe($src, $dstDir, $name) { New-Item -ItemType Directory -Force $dstDir | Out-Null; $d = Join-Path $dstDir $name; Copy-Item $src $d -Force; $d }
+
+switch ($Probe) {
+
+'osinfo' {
+  $os = Get-CimInstance Win32_OperatingSystem
+  Say 'os' 'INFO' "$($os.Caption) build $($os.BuildNumber) arch $($os.OSArchitecture)"
+  try { $dg = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction Stop
+        Say 'deviceguard' 'INFO' "SecurityServicesRunning=$($dg.SecurityServicesRunning -join ',') (2 = HVCI) VBS=$($dg.VirtualizationBasedSecurityStatus)" } catch { Say 'deviceguard' 'INFO' "unavailable: $($_.Exception.Message)" }
+  try { Say 'secureboot' 'INFO' "Confirm-SecureBootUEFI=$(Confirm-SecureBootUEFI -ErrorAction Stop)" } catch { Say 'secureboot' 'INFO' "not determinable: $($_.Exception.Message)" }
+  try { $b = (bcdedit /enum '{current}' 2>&1 | Out-String) -replace '\s+', ' '; Say 'bcdedit' 'INFO' $b.Substring(0, [Math]::Min(300, $b.Length)) } catch {}
+  try { $m = Get-MpComputerStatus -ErrorAction Stop; Say 'defender' 'INFO' "AMServiceEnabled=$($m.AMServiceEnabled) RealTime=$($m.RealTimeProtectionEnabled) Tamper=$($m.IsTamperProtected)" } catch { Say 'defender' 'INFO' "not available: $($_.Exception.Message)" }
+  foreach ($s in 'AppIDSvc', 'MpsSvc', 'BFE', 'WinDefend') { $x = Get-Service $s -ErrorAction SilentlyContinue; Say "service-$s" 'INFO' $(if ($x) { "$($x.Status) / $($x.StartType)" } else { 'missing' }) }
+  Say 'session' 'INFO' "SessionId=$((Get-Process -Id $PID).SessionId) UserInteractive=$([Environment]::UserInteractive) explorer=$([bool](Get-Process explorer -ErrorAction SilentlyContinue))"
+  Say 'interactive-launcher' 'INFO' 'NOT TESTABLE on a CI runner: needs a real interactive logon session (listed as open in the design doc)'
+}
+
+'mitigation' {
+  $exe = CopyExe "$env:WINDIR\System32\cmd.exe" "$root\mit" 'mgtest.exe'
+  try {
+    $b = RunExe $exe '/c ping -n 1 127.0.0.1'
+    Say 'baseline-child-allowed' $(if ($b.Out -match 'Reply from|Antwort') { 'PASS' } else { 'FAIL' }) "exit=$($b.Exit)"
+    Set-ProcessMitigation -Name 'mgtest.exe' -Enable DisallowChildProcessCreation -ErrorAction Stop
+    $rb = (Get-ProcessMitigation -Name 'mgtest.exe').ChildProcess.DisallowChildProcessCreation
+    Say 'readback' $(if ("$rb" -eq 'ON') { 'PASS' } else { 'FAIL' }) "DisallowChildProcessCreation=$rb"
+    $a = RunExe $exe '/c ping -n 1 127.0.0.1'
+    $blocked = -not ($a.Out -match 'Reply from|Antwort')
+    Say 'child-blocked-by-image-name-policy' $(if ($blocked) { 'PASS' } else { 'FAIL' }) "exit=$($a.Exit) out=$(($a.Out + $a.Err).Trim() -replace '\s+',' ')"
+    $other = CopyExe "$env:WINDIR\System32\cmd.exe" "$root\mit2" 'mgtest.exe'
+    $o = RunExe $other '/c ping -n 1 127.0.0.1'
+    Say 'same-name-other-path-also-restricted' 'INFO' $(if ($o.Out -match 'Reply from') { 'NO: path-specific' } else { 'YES: policy is by image NAME, not path (identity limitation)' })
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally {
+    try { Set-ProcessMitigation -Name 'mgtest.exe' -Remove -ErrorAction Stop } catch { Say 'cleanup' 'FAIL' $_.Exception.Message }
+    $r = RunExe $exe '/c ping -n 1 127.0.0.1'
+    Say 'after-remove-child-allowed' $(if ($r.Out -match 'Reply from') { 'PASS' } else { 'FAIL' }) "exit=$($r.Exit)"
+  }
+}
+
+'applocker' {
+  $blockedDir = "$root\blocked"; $allowedDir = "$root\allowed"
+  $b = CopyExe "$env:WINDIR\System32\cmd.exe" $blockedDir 'mgb.exe'
+  $a = CopyExe "$env:WINDIR\System32\cmd.exe" $allowedDir 'mga.exe'
+  $svc = Get-Service AppIDSvc -ErrorAction SilentlyContinue
+  Say 'appidsvc' 'INFO' $(if ($svc) { "$($svc.Status)/$($svc.StartType)" } else { 'missing: AppLocker not available' })
+  if (-not $svc) { return }
+  $xml = @"
+<AppLockerPolicy Version="1"><RuleCollection Type="Exe" EnforcementMode="Enabled">
+<FilePathRule Id="$([guid]::NewGuid())" Name="admins all" Description="" UserOrGroupSid="S-1-5-32-544" Action="Allow"><Conditions><FilePathCondition Path="*"/></Conditions></FilePathRule>
+<FilePathRule Id="$([guid]::NewGuid())" Name="everyone windows" Description="" UserOrGroupSid="S-1-1-0" Action="Allow"><Conditions><FilePathCondition Path="%WINDIR%\*"/></Conditions></FilePathRule>
+<FilePathRule Id="$([guid]::NewGuid())" Name="deny blocked dir" Description="" UserOrGroupSid="S-1-1-0" Action="Deny"><Conditions><FilePathCondition Path="$blockedDir\*"/></Conditions></FilePathRule>
+</RuleCollection></AppLockerPolicy>
+"@
+  $empty = '<AppLockerPolicy Version="1" />'
+  try {
+    $r0 = RunExe $b '/c echo hi'
+    Say 'baseline-blocked-dir-runs' $(if ($r0.Out -match 'hi') { 'PASS' } else { 'FAIL' }) "exit=$($r0.Exit)"
+    $xml | Out-File "$root\al.xml" -Encoding unicode
+    Set-AppLockerPolicy -XmlPolicy "$root\al.xml" -ErrorAction Stop
+    Say 'policy-set' 'PASS' 'Set-AppLockerPolicy (local) accepted'
+    Set-Service AppIDSvc -StartupType Manual -ErrorAction SilentlyContinue
+    Start-Service AppIDSvc -ErrorAction SilentlyContinue
+    $enforced = $false; $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt 45 -and -not $enforced) {
+      $r = RunExe $b '/c echo hi' 10
+      if (-not ($r.Out -match 'hi')) { $enforced = $true } else { Start-Sleep 3 }
+    }
+    Say 'deny-rule-enforced' $(if ($enforced) { 'PASS' } else { 'FAIL' }) "after $([int]$sw.Elapsed.TotalSeconds)s; last: exit=$($r.Exit) $(($r.Err + $r.Out).Trim() -replace '\s+',' ')"
+    $ra = RunExe $a '/c echo hi'
+    Say 'allowed-dir-unaffected' $(if ($ra.Out -match 'hi') { 'PASS' } else { 'FAIL' }) "exit=$($ra.Exit)"
+    Say 'scope-note' 'INFO' 'AppLocker rule by path/publisher/hash for EXE only here; Admin allow-all rule exists but explicit deny wins. Edition/SKU limits not evaluated (runner is Server).'
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally {
+    try { $empty | Out-File "$root\al0.xml" -Encoding unicode; Set-AppLockerPolicy -XmlPolicy "$root\al0.xml" -ErrorAction Stop } catch { Say 'cleanup-policy' 'FAIL' $_.Exception.Message }
+    Stop-Service AppIDSvc -Force -ErrorAction SilentlyContinue
+    Start-Sleep 5
+    $rc = RunExe $b '/c echo hi'
+    Say 'after-cleanup-runs' $(if ($rc.Out -match 'hi') { 'PASS' } else { 'FAIL' }) "exit=$($rc.Exit)"
+  }
+}
+
+'cfa' {
+  try {
+    $m = Get-MpComputerStatus -ErrorAction Stop
+    Say 'defender-active' $(if ($m.RealTimeProtectionEnabled) { 'INFO' } else { 'INFO' }) "AMService=$($m.AMServiceEnabled) RealTime=$($m.RealTimeProtectionEnabled)"
+    $old = (Get-MpPreference).EnableControlledFolderAccess
+    Say 'cfa-initial' 'INFO' "EnableControlledFolderAccess=$old"
+    $exe = CopyExe "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" "$root\cfa" 'mgcfa.exe'
+    $docs = [Environment]::GetFolderPath('MyDocuments'); New-Item -ItemType Directory -Force $docs | Out-Null
+    $target = Join-Path $docs 'mg-cfa-probe.txt'
+    try {
+      Set-MpPreference -EnableControlledFolderAccess Enabled -ErrorAction Stop
+      Start-Sleep 5
+      $now = (Get-MpPreference).EnableControlledFolderAccess
+      Say 'cfa-enable' $(if ($now -eq 1) { 'PASS' } else { 'FAIL' }) "now=$now (tamper protection/policy may refuse)"
+      $r = RunExe $exe "-NoProfile -Command ""try { Set-Content -Path '$target' -Value x -ErrorAction Stop; 'WROTE' } catch { 'DENIED ' + `$_.Exception.Message }"""
+      Say 'untrusted-exe-write-to-documents' $(if ($r.Out -match 'DENIED') { 'PASS' } else { 'FAIL' }) "$(($r.Out + $r.Err).Trim() -replace '\s+',' ')"
+    } finally {
+      try { Set-MpPreference -EnableControlledFolderAccess $old -ErrorAction Stop } catch { Say 'cleanup' 'FAIL' $_.Exception.Message }
+      Remove-Item $target -Force -ErrorAction SilentlyContinue
+    }
+  } catch { Say 'not-testable' 'INFO' "Defender cmdlets unavailable or refused: $($_.Exception.Message)" }
+}
+
+'qos' {
+  $name = 'mg-research-qos'
+  try {
+    New-NetQosPolicy -Name $name -AppPathNameMatchCondition 'mgtest.exe' -ThrottleRateActionBitsPerSecond 1000000 -PolicyStore ActiveStore -ErrorAction Stop | Out-Null
+    $p = Get-NetQosPolicy -Name $name -PolicyStore ActiveStore -ErrorAction Stop
+    Say 'defined-and-readback' $(if ($p.ThrottleRateActionBitsPerSecond -eq 1000000) { 'PASS' } else { 'FAIL' }) "app=$($p.AppPathNameMatchCondition) rate=$($p.ThrottleRateActionBitsPerSecond)"
+    Say 'throttle-measured' 'INFO' 'NOT MEASURED: policy exists, actual throttling was not tested (loopback is not shaped; needs a real NIC test). Do not present as enforced.'
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally { Remove-NetQosPolicy -Name $name -PolicyStore ActiveStore -Confirm:$false -ErrorAction SilentlyContinue
+    Say 'after-remove-exists' 'INFO' "$([bool](Get-NetQosPolicy -Name $name -PolicyStore ActiveStore -ErrorAction SilentlyContinue))" }
+}
+
+'job' {
+  Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class MgJob {
+  [StructLayout(LayoutKind.Sequential)] public struct BASIC { public long PerProcessUserTimeLimit; public long PerJobUserTimeLimit; public uint LimitFlags; public UIntPtr MinWs; public UIntPtr MaxWs; public uint ActiveProcessLimit; public UIntPtr Affinity; public uint PriorityClass; public uint SchedulingClass; }
+  [StructLayout(LayoutKind.Sequential)] public struct IOC { public ulong a,b,c,d,e,f; }
+  [StructLayout(LayoutKind.Sequential)] public struct EXT { public BASIC Basic; public IOC Io; public UIntPtr ProcMem; public UIntPtr JobMem; public UIntPtr PeakProc; public UIntPtr PeakJob; }
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr CreateJobObject(IntPtr a, string n);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetInformationJobObject(IntPtr j, int cls, ref EXT i, int len);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool AssignProcessToJobObject(IntPtr j, IntPtr p);
+  public static int Limit(int procId, uint n) {
+    IntPtr j = CreateJobObject(IntPtr.Zero, null); EXT e = new EXT(); e.Basic.LimitFlags = 0x8; e.Basic.ActiveProcessLimit = n;
+    if (!SetInformationJobObject(j, 9, ref e, Marshal.SizeOf(typeof(EXT)))) return Marshal.GetLastWin32Error();
+    var p = System.Diagnostics.Process.GetProcessById(procId);
+    return AssignProcessToJobObject(j, p.Handle) ? 0 : Marshal.GetLastWin32Error();
+  }
+}
+"@
+  $inner = "Start-Sleep 4; try { Start-Process ping -ArgumentList '-n','1','127.0.0.1' -Wait -NoNewWindow -ErrorAction Stop; 'CHILD_OK' } catch { 'CHILD_BLOCKED ' + `$_.Exception.Message }"
+  foreach ($case in @(@{ n = 'no-limit-control'; lim = 0 }, @{ n = 'active-process-limit-1'; lim = 1 })) {
+    $so = "$root\job-$($case.n).txt"
+    $p = Start-Process powershell.exe -ArgumentList '-NoProfile', '-Command', $inner -PassThru -WindowStyle Hidden -RedirectStandardOutput $so
+    $rc = if ($case.lim -gt 0) { [MgJob]::Limit($p.Id, [uint32]$case.lim) } else { 0 }
+    $p.WaitForExit(40000) | Out-Null
+    $o = (Get-Content $so -Raw -ErrorAction SilentlyContinue) + ''
+    $want = if ($case.lim -gt 0) { 'CHILD_BLOCKED' } else { 'CHILD_OK' }
+    Say $case.n $(if ($o -match $want) { 'PASS' } else { 'FAIL' }) "assign-rc=$rc out=$($o.Trim() -replace '\s+',' ')"
+  }
+  Say 'ui-limits' 'INFO' 'JOB_OBJECT_UILIMIT_* (clipboard, desktop, handles) NOT TESTED: needs an interactive desktop'
+}
+
+'firewall' {
+  # built-in Windows Defender Firewall per-program rule vs. our own WFP provider
+  $ps = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+  $exe = CopyExe $ps "$root\fw" 'mgfw.exe'
+  $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127|169\.254)' } | Select-Object -First 1).IPAddress
+  $profiles = Get-NetFirewallProfile | ForEach-Object { "$($_.Name)=$($_.Enabled)" }
+  Say 'profiles' 'INFO' "$($profiles -join ' ') ip=$ip"
+  $l = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Any, 0); $l.Start(); $port = $l.LocalEndpoint.Port
+  $cmd = "try { `$c = New-Object Net.Sockets.TcpClient; `$c.Connect('$ip', $port); 'CONNECTED' } catch { 'FAILED ' + `$_.Exception.Message }"
+  $rule = 'mg-research-block'
+  try {
+    $b = RunExe $exe "-NoProfile -Command ""$cmd"""
+    Say 'baseline-connects' $(if ($b.Out -match 'CONNECTED') { 'PASS' } else { 'FAIL' }) "$($b.Out.Trim())"
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    New-NetFirewallRule -DisplayName $rule -Direction Outbound -Program $exe -Action Block -ErrorAction Stop | Out-Null
+    Say 'rule-created' 'INFO' "$([int]$sw.ElapsedMilliseconds) ms to create"
+    $x = RunExe $exe "-NoProfile -Command ""$cmd"""
+    Say 'builtin-rule-blocks-by-path' $(if ($x.Out -match 'FAILED') { 'PASS' } else { 'FAIL' }) "$($x.Out.Trim() -replace '\s+',' ')"
+    $c = RunExe $ps "-NoProfile -Command ""$cmd"""
+    Say 'other-exe-unaffected' $(if ($c.Out -match 'CONNECTED') { 'PASS' } else { 'FAIL' }) "$($c.Out.Trim())"
+    $lo = RunExe $exe "-NoProfile -Command ""try { `$c = New-Object Net.Sockets.TcpClient; `$c.Connect('127.0.0.1', $port); 'CONNECTED' } catch { 'FAILED' }"""
+    Say 'loopback-same-exe' 'INFO' "$($lo.Out.Trim()) (our WFP rules blocked loopback in 3.2.x; compare)"
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally {
+    Remove-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue
+    $r = RunExe $exe "-NoProfile -Command ""$cmd"""
+    Say 'after-remove-connects' $(if ($r.Out -match 'CONNECTED') { 'PASS' } else { 'FAIL' }) "$($r.Out.Trim())"
+    $l.Stop()
+  }
+}
+
+'etw' {
+  # no-driver process-creation audit via the Kernel-Process ETW provider
+  $exe = CopyExe "$env:WINDIR\System32\cmd.exe" "$root\etw" 'mgtest.exe'
+  $etl = "$root\mgproc.etl"; $xmlOut = "$root\mgproc.xml"
+  Remove-Item $etl, $xmlOut -Force -ErrorAction SilentlyContinue
+  try {
+    $s = (logman create trace mgproc -p 'Microsoft-Windows-Kernel-Process' 0x10 -o $etl -ets 2>&1 | Out-String)
+    Say 'trace-start' $(if ($s -match 'successfully') { 'PASS' } else { 'FAIL' }) ($s.Trim() -replace '\s+', ' ')
+    $r = RunExe $exe '/c ping -n 1 127.0.0.1'
+    Start-Sleep 2
+  } finally {
+    logman stop mgproc -ets 2>&1 | Out-Null
+  }
+  tracerpt $etl -o $xmlOut -of XML -y 2>&1 | Out-Null
+  $x = (Get-Content $xmlOut -Raw -ErrorAction SilentlyContinue) + ''
+  $starts = [regex]::Matches($x, '<EventID[^>]*>1</EventID>').Count
+  Say 'events-captured' $(if ($starts -gt 0) { 'PASS' } else { 'FAIL' }) "process-start events=$starts"
+  Say 'sees-our-exe' $(if ($x -match 'mgtest\.exe') { 'PASS' } else { 'FAIL' }) 'ImageName mgtest.exe present'
+  Say 'sees-child-ping' $(if ($x -match 'PING\.EXE|ping\.exe') { 'PASS' } else { 'FAIL' }) 'child of mgtest.exe present'
+  Say 'parent-pid-present' $(if ($x -match 'ParentProcessID') { 'PASS' } else { 'FAIL' }) 'ParentProcessID field'
+  Say 'limits' 'INFO' 'ETW = detect after the fact. It cannot BLOCK process creation. Latency/overhead not measured.'
+}
+
+default { Say 'unknown-probe' 'FAIL' $Probe; exit 1 }
+}
