@@ -83,7 +83,7 @@ function Cause($a) {
   if ($null -eq $a.success) { return 'harness: no probe output' }
   $s = ToDate $a.startUtc; $e = ToDate $a.endUtc
   $m = @($script:Drops | Where-Object { ($_.remotePort -eq [string]$a.port -or $_.localPort -eq [string]$a.port) -and ( -not $s -or -not (ToDate $_.ts) -or ((ToDate $_.ts) -ge $s.AddSeconds(-1) -and (ToDate $_.ts) -le $e.AddSeconds(1)) ) })
-  if ($m.Count -gt 0) { $f = $m[0]; return "WFP CLASSIFY_DROP filterId=$($f.filterId) layerId=$($f.layerId) origin=$($f.origin) [$($script:FMap[$f.filterId])]" }
+  if ($m.Count -gt 0) { $f = $m[0]; return "WFP CLASSIFY_DROP topFilterId=$($f.filterId) layerId=$($f.layerId) origin=$($f.origin) allFilterIds=[$(($f.fids | ForEach-Object { "$_ " + ($script:FMap[$_] -replace ' key=.*action=', ' action=') }) -join '; ')]" }
   return 'no CLASSIFY_DROP in capture window (cause not attributed)'
 }
 function Obs($a) { "obs=$(if ($null -eq $a.success) { 'NO-OUTPUT' } elseif ($a.success) { 'CONNECTED' } else { 'FAILED' }) win32=$($a.win32) name=$($a.errorName) ms=$($a.elapsedMs) srvAcceptDelta=$($a.serverAcceptsDelta)" }
@@ -115,7 +115,7 @@ function CapStop($c) {
         $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr)
         if ($el.ToString() -match 'CLASSIFY_DROP') {
           $leaf = @{}; foreach ($d in $el.Descendants()) { if (-not $d.HasElements) { $leaf[$d.Name.LocalName] = $d.Value.Trim() } }
-          $drops += [pscustomobject]@{ ts = $leaf['timeStamp']; filterId = $leaf['filterId']; layerId = $leaf['layerId']; remotePort = $leaf['remotePort']; localPort = $leaf['localPort']; origin = $leaf['filterOrigin']; pkg = $leaf['packageSid']; flat = (($leaf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' ') }
+          $drops += [pscustomobject]@{ ts = $leaf['timeStamp']; filterId = $leaf['filterId']; layerId = $leaf['layerId']; remotePort = $leaf['remotePort']; localPort = $leaf['localPort']; origin = $leaf['filterOrigin']; pkg = $leaf['packageSid']; fids = @($el.Descendants() | Where-Object { $_.Name.LocalName -eq 'filterId' } | ForEach-Object { $_.Value.Trim() } | Sort-Object -Unique); flat = (($leaf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' ') }
         }
       } else { [void]$xr.Read() }
     }
@@ -123,7 +123,7 @@ function CapStop($c) {
   }
   # map filter ids -> names via an independent engine dump
   $fx = "$root\filters-$($c.name).xml"; [void](RunTO 'netsh.exe' "wfp show filters file=`"$fx`"" 120000)
-  $ids = @($drops | ForEach-Object { $_.filterId } | Sort-Object -Unique)
+  $ids = @($drops | ForEach-Object { $_.fids } | Where-Object { $_ } | Sort-Object -Unique)
   if ($ids.Count -gt 0 -and (Test-Path $fx)) {
     $set = New-Object Xml.XmlReaderSettings; $set.DtdProcessing = 'Ignore'; $xr = [Xml.XmlReader]::Create($fx, $set); [void]$xr.MoveToContent()
     while (-not $xr.EOF) {
@@ -292,8 +292,8 @@ try {
     $own = ''
     foreach ($k in 'bAC', 'bPL') { $c = Cause $x[$k]; $own += "$k=[$c] " }
     Say "W3 $tag BLOCK: blocked exe in AC" $(if ($x.bAC.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bAC) cause=[$(Cause $x.bAC)] ourFilterId=$fid"
-    $attr = ($script:FMap[$fid]); $hit = @($script:Drops | Where-Object { $_.filterId -eq $fid -and ($_.remotePort -eq [string]$port -or $_.localPort -eq [string]$port) }).Count
-    Say "W4 $tag attribution: drop carries OUR filter id" $(if ($hit -ge 1) { 'PASS' } else { 'FAIL' }) "drops with our filterId=$fid on port ${port}: $hit (carrying a package SID: $(@($script:Drops | Where-Object { $_.filterId -eq $fid -and $_.pkg }).Count)); engine dump says: [$attr]"
+    $attr = ($script:FMap[$fid]); $hit = @($script:Drops | Where-Object { ($_.fids -contains $fid) -and ($_.remotePort -eq [string]$port -or $_.localPort -eq [string]$port) }).Count
+    Say "W4 $tag attribution: drop carries OUR filter id" $(if ($hit -ge 1) { 'PASS' } else { 'FAIL' }) "drops with our filterId=$fid on port ${port}: $hit (carrying a package SID: $(@($script:Drops | Where-Object { ($_.fids -contains $fid) -and $_.pkg }).Count)); engine dump says: [$attr]"
     Say "W5 $tag BLOCK: blocked exe outside AC" $(if ($x.bPL.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bPL) cause=[$(Cause $x.bPL)]"
     Say "W6 $tag ALLOW: other exe in AC unaffected (no leakage)" $(if ($x.aAC.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aAC)"
     Say "W7 $tag ALLOW: other exe outside AC unaffected" $(if ($x.aPL.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aPL)"
