@@ -1,0 +1,4 @@
+﻿
+qos | defined-and-readback | FAIL | app=mgtest.exe rate=
+qos | throttle-measured | INFO | NOT MEASURED: policy exists, actual throttling was not tested (loopback is not shaped; needs a real NIC test). Do not present as enforced.
+qos | after-remove-exists | INFO | False
