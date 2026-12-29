@@ -1,0 +1,4 @@
+﻿capture wfp-ext: CLASSIFY_DROP events = 1; distinct filter ids = 81399
+filter 81399 -> 
+
+addressFamily=FWP_AF_INET appId= capabilities= compartmentId=1 currentProfile=0 effectiveName= enterpriseId= filterId=81399 filterOrigin=Stealth fqbnName= fqbnVersion=0 ipProtocol=6 ipVersion=FWP_IP_VERSION_V4 isLoopback=false item=FWPM_NET_EVENT_INTERNAL_FLAG_FILTER_ORIGIN_SET layerId=13 localAddrV4=10.1.0.103 localPort=62032 msFwpDirection=MS_FWP_DIRECTION_IN originalProfile=0 packageSid= policyAppId= policyFlags=0 reauthReason=0 remoteAddrV4=20.75.202.224 remotePort=443 scopeId=0 terminatingFiltersInfo= timeStamp=2026-12-29T12:32:52.756Z type=FWPM_NET_EVENT_TYPE_PUBLIC_CLASSIFY_DROP userId= vSwitchDestinationPort=0 vSwitchId= vSwitchSourcePort=0

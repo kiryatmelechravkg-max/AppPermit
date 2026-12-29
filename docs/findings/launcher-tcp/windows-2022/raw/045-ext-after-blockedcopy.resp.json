@@ -1,0 +1,15 @@
+﻿{
+    "id":  "045-ext-after-blockedcopy",
+    "raw":  "ok|4988|2|0|0",
+    "startedUtc":  "2026-12-29T12:32:55.7129250Z",
+    "endedUtc":  "2026-12-29T12:32:56.8388449Z",
+    "launcherPid":  3572,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4988,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0
+}

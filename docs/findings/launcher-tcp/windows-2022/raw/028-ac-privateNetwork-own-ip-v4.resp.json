@@ -1,0 +1,15 @@
+﻿{
+    "id":  "028-ac-privateNetwork-own-ip-v4",
+    "raw":  "ok|1768|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:21.1399302Z",
+    "endedUtc":  "2026-12-29T12:32:25.2784465Z",
+    "launcherPid":  3572,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1768,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

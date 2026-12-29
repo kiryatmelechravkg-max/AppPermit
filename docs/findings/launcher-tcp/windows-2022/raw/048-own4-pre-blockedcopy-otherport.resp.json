@@ -1,0 +1,15 @@
+﻿{
+    "id":  "048-own4-pre-blockedcopy-otherport",
+    "raw":  "ok|5820|2|1|0",
+    "startedUtc":  "2026-12-29T12:33:05.4593732Z",
+    "endedUtc":  "2026-12-29T12:33:09.5843832Z",
+    "launcherPid":  3572,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  5820,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

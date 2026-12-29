@@ -1,0 +1,15 @@
+﻿{
+    "id":  "029-ac-privateNetwork-external-v4",
+    "raw":  "ok|840|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:25.3881871Z",
+    "endedUtc":  "2026-12-29T12:32:25.5287498Z",
+    "launcherPid":  3572,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  840,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

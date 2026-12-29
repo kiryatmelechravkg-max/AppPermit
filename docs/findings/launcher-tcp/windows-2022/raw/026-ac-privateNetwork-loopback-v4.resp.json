@@ -1,0 +1,15 @@
+﻿{
+    "id":  "026-ac-privateNetwork-loopback-v4",
+    "raw":  "ok|4080|2|1|0",
+    "startedUtc":  "2026-12-29T12:32:12.5333401Z",
+    "endedUtc":  "2026-12-29T12:32:16.6596754Z",
+    "launcherPid":  3572,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4080,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}
