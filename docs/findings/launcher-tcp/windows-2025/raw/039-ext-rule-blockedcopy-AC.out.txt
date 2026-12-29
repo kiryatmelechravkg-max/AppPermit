@@ -1,1 +1,1 @@
-{"op":"net.connect","target":"1.1.1.1:443","success":true,"elapsedMs":1020,"pid":9180,"extra":{"local":"10.1.0.71:63850","remote":"1.1.1.1:443"}}
+{"op":"net.connect","target":"1.1.1.1:443","success":true,"elapsedMs":1033,"pid":8132,"extra":{"local":"10.1.0.26:55410","remote":"1.1.1.1:443"}}
