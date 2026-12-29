@@ -1,0 +1,49 @@
+name: launcher-tcp
+# TCP from inside an AppContainer started by the AppPermit launcher chain + WFP enforcement check. Branch research3/**; results under docs/findings/launcher-tcp/<os>/.
+on:
+  push:
+    branches: ['research3/**']
+permissions:
+  contents: write
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build tools
+        shell: pwsh
+        run: |
+          dotnet build tools/MgWfp -c Release -o C:\mgwfp-bin -nologo -v q
+          foreach ($p in @(@('ProbeApp','tests/ProbeApp'), @('NetServer','tests/NetServer'), @('TokenDump','tools/research/TokenDump'))) {
+            dotnet publish $p[1] -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o "C:\mg-lt-pub\$($p[0])" -nologo -v q
+          }
+      - name: Run launcher-tcp
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $env:PSModulePath = "$env:ProgramFiles\WindowsPowerShell\Modules;$env:SystemRoot\system32\WindowsPowerShell\v1.0\Modules"
+          $out = (New-Item -ItemType Directory -Force "docs/findings/launcher-tcp/${{ matrix.os }}").FullName
+          $a = "-NoProfile -ExecutionPolicy Bypass -File tools\research\launcher-tcp.ps1 -OutDir `"$out`""
+          $proc = Start-Process powershell.exe -ArgumentList $a -PassThru -NoNewWindow
+          if (-not $proc.WaitForExit(1500000)) { Write-Host "TIMEOUT"; "launcher-tcp | TIMEOUT | FAIL | killed after 1500s" | Add-Content "$out/launcher-tcp.txt"; taskkill /T /F /PID $proc.Id | Out-Null }
+      - name: Commit results
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add docs/findings/launcher-tcp
+          git commit -m "launcher-tcp results: ${{ matrix.os }}" 2>&1
+          for ($i = 0; $i -lt 6; $i++) {
+            git pull --rebase origin ${{ github.ref_name }} 2>&1
+            git push origin HEAD:${{ github.ref_name }} 2>&1
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep (3 + $i * 2)
+          }

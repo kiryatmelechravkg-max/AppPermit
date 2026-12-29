@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>TokenDump</AssemblyName>
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+</Project>
