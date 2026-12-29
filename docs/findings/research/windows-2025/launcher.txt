@@ -1,0 +1,5 @@
+﻿
+launcher | target-session | INFO | explorer session=2
+launcher | system-task-output | INFO | caller=NT AUTHORITY\SYSTEM callerSession=0 launch: launched pid 5212
+launcher | child-in-user-session | FAIL | []
+launcher | note | INFO | Proves SYSTEM -> user-session launch mechanics only. AppContainer + CreateProcessAsUser not yet tested; a real logged-on user (not CI runneradmin) is still open.
