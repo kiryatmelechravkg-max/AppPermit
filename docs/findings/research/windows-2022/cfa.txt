@@ -1,0 +1,6 @@
+﻿
+cfa | defender-active | INFO | AMService=True RealTime=False
+cfa | cfa-initial | INFO | EnableControlledFolderAccess=0
+cfa | cfa-enable | PASS | now=1 (tamper protection/policy may refuse)
+cfa | cfa-note | INFO | NOT TESTABLE here: Defender real-time protection is off on the runner, CFA is inert. The result below is no evidence either way.
+cfa | untrusted-exe-write-to-documents | INFO | WROTE

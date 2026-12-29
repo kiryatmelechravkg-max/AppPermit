@@ -1,0 +1,9 @@
+﻿
+mitigation | baseline-child-allowed | PASS | exit=0
+mitigation | readback | PASS | DisallowChildProcessCreation=ON
+mitigation | child-blocked-by-image-name-policy | PASS | exit=-1073741502 out=[]
+mitigation | same-name-other-path-also-restricted | INFO | YES: policy is by image NAME, not path (identity limitation)
+mitigation | cleanup-disable-cmdlet | INFO | readback=OFF
+mitigation | ifeo-key-after-disable | INFO | exists=True
+mitigation | ifeo-key-after-registry-delete | INFO | exists=False
+mitigation | after-cleanup-child-allowed | PASS | exit=0
