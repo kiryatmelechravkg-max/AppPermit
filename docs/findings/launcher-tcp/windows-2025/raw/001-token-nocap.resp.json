@@ -1,0 +1,15 @@
+﻿{
+    "id":  "001-token-nocap",
+    "raw":  "ok|4240|2|1|0",
+    "startedUtc":  "2026-12-29T12:04:26.0919454Z",
+    "endedUtc":  "2026-12-29T12:04:26.1196187Z",
+    "launcherPid":  3428,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4240,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}

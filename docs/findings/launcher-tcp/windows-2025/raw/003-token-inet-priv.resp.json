@@ -1,0 +1,15 @@
+﻿{
+    "id":  "003-token-inet-priv",
+    "raw":  "ok|4400|2|1|0",
+    "startedUtc":  "2026-12-29T12:04:26.4766322Z",
+    "endedUtc":  "2026-12-29T12:04:26.4885074Z",
+    "launcherPid":  3428,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4400,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0
+}
