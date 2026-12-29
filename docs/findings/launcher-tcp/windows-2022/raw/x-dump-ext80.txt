@@ -56,7 +56,7 @@
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{7d1ba060-661b-4f18-83f3-d0c8a49debc8}</filterKey>
+			<filterKey>{f15a93b8-66ed-48fa-b141-4ed05b30d0fc}</filterKey>
 			<displayData>
 				<name>UWP Default Outbound Block Rule</name>
 				<description>This is the UWP Default Outbound Block filter. This filter blocks any outbound packets from UWP apps that do not have the correct capability tokens for the resource they are trying to reach.</description>
@@ -67,7 +67,7 @@
 			</flags>
 			<providerKey>FWPM_PROVIDER_MPSSVC_APP_ISOLATION</providerKey>
 			<providerData>
-				<data>de01000000000000</data>
+				<data>db01000000000000</data>
 				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
@@ -89,16 +89,16 @@
 				<type>FWP_ACTION_BLOCK</type>
 				<filterType />
 			</action>
-			<providerContextKey>{5c1a4b52-d83b-4ebe-8373-c372970dfbde}</providerContextKey>
+			<providerContextKey>{fa396106-739f-4d8a-984f-44620379d070}</providerContextKey>
 			<reserved />
-			<filterId>81551</filterId>
+			<filterId>81545</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>137438953472</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{5266fa13-60a6-4ea8-9e41-2dcbf2fa10f6}</filterKey>
+			<filterKey>{01feb2f2-e13f-45d4-a477-96aa02840dae}</filterKey>
 			<displayData>
 				<name>WSH Default Outbound Block</name>
 				<description>Blocks all outbound traffic for services who have been network hardened</description>
@@ -137,7 +137,7 @@
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{ef7eba31-31ab-4141-86cb-a4f60d5612d7}</filterKey>
+			<filterKey>{85c410ae-79a4-4066-9f93-77267ff943f4}</filterKey>
 			<displayData>
 				<name>Default Outbound</name>
 				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
@@ -185,7 +185,7 @@
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{22464121-baab-43a0-9c76-194ede790864}</filterKey>
+			<filterKey>{33ac30b4-9c3c-43d8-8a8a-d3d3133ef775}</filterKey>
 			<displayData>
 				<name>Default Outbound</name>
 				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
