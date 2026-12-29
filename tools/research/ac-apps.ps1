@@ -43,7 +43,7 @@ icacls "$root\out" /grant "*${str}:(OI)(CI)M" | Out-Null
 Say 'container' 'INFO' "$str session=$((Get-Process -Id $PID).SessionId)"
 function Tcp($tag, $cap) {
   $f = "$root\out\tcp-$tag.txt"; Remove-Item $f -Force -ErrorAction SilentlyContinue
-  $c = "try { `$c = New-Object Net.Sockets.TcpClient; `$t = `$c.ConnectAsync('1.1.1.1', 443); if (`$t.Wait(8000) -and `$c.Connected) { 'CONNECTED' } else { 'FAILED timeout' } } catch { 'FAILED ' + `$_.Exception.InnerException.Message } | Out-File $f -Encoding ascii"
+  $c = "`$r = try { `$c = New-Object Net.Sockets.TcpClient; `$t = `$c.ConnectAsync('1.1.1.1', 443); if (`$t.Wait(8000) -and `$c.Connected) { 'CONNECTED' } else { 'FAILED timeout' } } catch { 'FAILED ' + `$_.Exception.InnerException.Message }; `$r | Out-File $f -Encoding ascii"
   $cmd = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ""$c"""
   $pid0 = 0; $r = [MgApps]::Launch($sid, $cap, $cmd, $true, [ref]$pid0)
   $o = ((Get-Content $f -Raw -ErrorAction SilentlyContinue) + '').Trim()
