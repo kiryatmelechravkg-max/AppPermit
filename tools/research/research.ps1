@@ -213,7 +213,7 @@ public static class MgProf {
   Say 'container-sid' 'INFO' "$str (create hr=$hr)"
   try {
     icacls "$dir\out" /grant "*${str}:(OI)(CI)M" | Out-Null
-    $cmdline = "cmd.exe /c ""(echo granted> $dir\out\ok.txt) 2> $dir\out\e1.txt & (echo denied> $dir\denied\no.txt) 2> $dir\out\e2.txt & whoami /groups > $dir\out\g.txt 2> $dir\out\e3.txt & ping -n 1 1.1.1.1 > $dir\out\net.txt 2>&1"""
+    $cmdline = "C:\Windows\System32\cmd.exe /c ""(echo granted> $dir\out\ok.txt) 2> $dir\out\e1.txt & (echo denied> $dir\denied\no.txt) 2> $dir\out\e2.txt & whoami /groups > $dir\out\g.txt 2> $dir\out\e3.txt & ping -n 1 1.1.1.1 > $dir\out\net.txt 2>&1"""
     $task = 'mg-research-ac'
     @{ Sid = $str; Session = $sid; Result = $res; CmdLine = $cmdline } | ConvertTo-Json | Out-File "$dir\args.json" -Encoding utf8
     Remove-Item "$res.started" -Force -ErrorAction SilentlyContinue
