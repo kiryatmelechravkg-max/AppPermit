@@ -171,11 +171,11 @@ public static class MgL {
 '@
 `$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 "caller=`$me callerSession=`$((Get-Process -Id `$PID).SessionId)" | Out-File '$res' -Encoding utf8
-`$inner = "`$env:USERNAME session=`$((Get-Process -Id `$PID).SessionId) interactive=`$([Environment]::UserInteractive)"
-`$cmd = 'powershell.exe -NoProfile -Command "' + "'child ' + `$inner" + ' | Out-File C:\mg-research\launcher-child.txt -Encoding utf8"'
+`$cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\mg-research\launcher-child.ps1'
 "launch: " + [MgL]::Launch($sid, `$cmd) | Out-File '$res' -Append -Encoding utf8
 "@ | Out-File $sys -Encoding utf8
   Remove-Item "$root\launcher-child.txt" -Force -ErrorAction SilentlyContinue
+  '"user=$env:USERNAME session=$((Get-Process -Id $PID).SessionId) interactive=$([Environment]::UserInteractive)" | Out-File C:\mg-research\launcher-child.txt -Encoding utf8' | Out-File "$root\launcher-child.ps1" -Encoding utf8
   $tn = 'mg-research-launcher'
   try {
     schtasks /create /tn $tn /tr "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sys" /sc once /st 00:00 /ru SYSTEM /f 2>&1 | Out-Null
