@@ -24,7 +24,7 @@ jobs:
           $env:PSModulePath = "$env:ProgramFiles\WindowsPowerShell\Modules;$env:SystemRoot\system32\WindowsPowerShell\v1.0\Modules"
           $out = "docs/findings/research/${{ matrix.os }}"
           New-Item -ItemType Directory -Force $out | Out-Null
-          foreach ($p in 'osinfo','mitigation','applocker','cfa','qos','job','firewall','etw') {
+          foreach ($p in 'osinfo','mitigation','applocker','applocker2','cfa','qos','job','firewall','etw') {
             Write-Host "=== $p ==="
             $a = "-NoProfile -ExecutionPolicy Bypass -File tools\research\research.ps1 -Probe $p -OutDir `"$((Resolve-Path $out).Path)`""
             $proc = Start-Process powershell.exe -ArgumentList $a -PassThru -NoNewWindow

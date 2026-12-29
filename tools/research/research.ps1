@@ -110,6 +110,37 @@ switch ($Probe) {
   }
 }
 
+'applocker2' {
+  # diagnosis of run 2: policy effective, service + driver running, yet the deny rule did not block. Try: restart service after policy, read AppLocker event log.
+  $blockedDir = "$root\blocked"; $b = CopyExe "$env:WINDIR\System32\cmd.exe" $blockedDir 'mgb.exe'
+  $xml = @"
+<AppLockerPolicy Version="1"><RuleCollection Type="Exe" EnforcementMode="Enabled">
+<FilePathRule Id="$([guid]::NewGuid())" Name="everyone all" Description="" UserOrGroupSid="S-1-1-0" Action="Allow"><Conditions><FilePathCondition Path="*"/></Conditions></FilePathRule>
+<FilePathRule Id="$([guid]::NewGuid())" Name="deny blocked dir" Description="" UserOrGroupSid="S-1-1-0" Action="Deny"><Conditions><FilePathCondition Path="$blockedDir\*"/></Conditions></FilePathRule>
+</RuleCollection></AppLockerPolicy>
+"@
+  try {
+    $xml | Out-File "$root\al2.xml" -Encoding unicode
+    Set-AppLockerPolicy -XmlPolicy "$root\al2.xml" -ErrorAction Stop
+    Stop-Service AppIDSvc -Force -ErrorAction SilentlyContinue; Start-Sleep 2
+    Start-Service AppIDSvc -ErrorAction SilentlyContinue; Start-Sleep 5
+    Say 'service' 'INFO' "$((Get-Service AppIDSvc).Status)"
+    foreach ($i in 1..3) {
+      $r = RunExe $b '/c echo hi' 10
+      Say "attempt-$i" $(if ($r.Out -match 'hi') { 'INFO' } else { 'PASS' }) "exit=$($r.Exit) out=[$(($r.Out+$r.Err).Trim())]"
+      Start-Sleep 5
+    }
+    $t = Test-AppLockerPolicy -XmlPolicy "$root\al2.xml" -Path $b -User Everyone -ErrorAction SilentlyContinue
+    Say 'test-applockerpolicy' 'INFO' "$(($t | Out-String).Trim() -replace '\s+',' ')"
+    try { Get-WinEvent -LogName 'Microsoft-Windows-AppLocker/EXE and DLL' -MaxEvents 8 -ErrorAction Stop | ForEach-Object { Say 'eventlog' 'INFO' "id=$($_.Id) $($_.Message.Substring(0,[Math]::Min(160,$_.Message.Length)) -replace '\s+',' ')" } } catch { Say 'eventlog' 'INFO' "none/unavailable: $($_.Exception.Message)" }
+    Say 'enforcement-registry' 'INFO' "$((reg query 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SrpV2\Exe' 2>&1 | Out-String).Trim() -replace '\s+',' ')"
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally {
+    try { '<AppLockerPolicy Version="1" />' | Out-File "$root\al0.xml" -Encoding unicode; Set-AppLockerPolicy -XmlPolicy "$root\al0.xml" -ErrorAction Stop } catch { Say 'cleanup-policy' 'FAIL' $_.Exception.Message }
+    Stop-Service AppIDSvc -Force -ErrorAction SilentlyContinue
+  }
+}
+
 'cfa' {
   try {
     $m = Get-MpComputerStatus -ErrorAction Stop
