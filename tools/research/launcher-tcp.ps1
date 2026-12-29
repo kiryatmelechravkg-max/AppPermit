@@ -82,8 +82,8 @@ function Cause($a) {
   if ($a.success) { return '' }
   if ($null -eq $a.success) { return 'harness: no probe output' }
   $s = ToDate $a.startUtc; $e = ToDate $a.endUtc
-  $m = @($script:Drops | Where-Object { $_.remotePort -eq [string]$a.port -and ( -not $s -or -not (ToDate $_.ts) -or ((ToDate $_.ts) -ge $s.AddSeconds(-1) -and (ToDate $_.ts) -le $e.AddSeconds(1)) ) })
-  if ($m.Count -gt 0) { $f = $m[0]; return "WFP CLASSIFY_DROP filterId=$($f.filterId) layerId=$($f.layerId) [$($script:FMap[$f.filterId])]" }
+  $m = @($script:Drops | Where-Object { ($_.remotePort -eq [string]$a.port -or $_.localPort -eq [string]$a.port) -and ( -not $s -or -not (ToDate $_.ts) -or ((ToDate $_.ts) -ge $s.AddSeconds(-1) -and (ToDate $_.ts) -le $e.AddSeconds(1)) ) })
+  if ($m.Count -gt 0) { $f = $m[0]; return "WFP CLASSIFY_DROP filterId=$($f.filterId) layerId=$($f.layerId) origin=$($f.origin) [$($script:FMap[$f.filterId])]" }
   return 'no CLASSIFY_DROP in capture window (cause not attributed)'
 }
 function Obs($a) { "obs=$(if ($null -eq $a.success) { 'NO-OUTPUT' } elseif ($a.success) { 'CONNECTED' } else { 'FAILED' }) win32=$($a.win32) name=$($a.errorName) ms=$($a.elapsedMs) srvAcceptDelta=$($a.serverAcceptsDelta)" }
@@ -115,7 +115,7 @@ function CapStop($c) {
         $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr)
         if ($el.ToString() -match 'CLASSIFY_DROP') {
           $leaf = @{}; foreach ($d in $el.Descendants()) { if (-not $d.HasElements) { $leaf[$d.Name.LocalName] = $d.Value.Trim() } }
-          $drops += [pscustomobject]@{ ts = $leaf['timeStamp']; filterId = $leaf['filterId']; layerId = $leaf['layerId']; remotePort = $leaf['remotePort']; flat = (($leaf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' ') }
+          $drops += [pscustomobject]@{ ts = $leaf['timeStamp']; filterId = $leaf['filterId']; layerId = $leaf['layerId']; remotePort = $leaf['remotePort']; localPort = $leaf['localPort']; origin = $leaf['filterOrigin']; flat = (($leaf.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' ') }
         }
       } else { [void]$xr.Read() }
     }
@@ -200,7 +200,7 @@ try {
   $c0 = @($t0.J.capabilities | ForEach-Object { $_.sid }); $c1 = @($t1.J.capabilities | ForEach-Object { $_.sid }); $c2 = @($t2.J.capabilities | ForEach-Object { $_.sid })
   Say 'L4 token-capabilities-match-request' $(if ($c0.Count -eq 0 -and ($c1 -contains $INET) -and ($c2 -contains $INET) -and ($c2 -contains $PRIV)) { 'PASS' } else { 'FAIL' }) "none=[$($c0 -join ',')] inet=[$($c1 -join ',')] inet+priv=[$($c2 -join ',')]"
   Say 'L5 interactive-user-context' $(if ($j -and $j.userSid -eq $mySid -and $j.userSid -ne 'S-1-5-18' -and $j.tokenSessionId -eq $exSess -and $t0.Session -eq $exSess) { 'PASS' } else { 'FAIL' }) "childUserSid=$($j.userSid) expected=$mySid userName=$($j.userName) tokenSession=$($j.tokenSessionId) processSession=$($j.processSessionId) launcherReportedChildSession=$($t0.Session) explorerSession=$exSess userInteractive=$($j.userInteractive) launcherInteractive=$($t0.Resp.launcherInteractive)"
-  Say 'L6 parent-chain' $(if ($j -and $j.parentPid -eq $t0.ChildPid) { 'PASS' } else { 'FAIL' }) "tokenDump.parentPid=$($j.parentPid) cmd.pid(created by launcher pid $launcherPid)=$($t0.ChildPid)"
+  Say 'L6 parent-chain' $(if ($j -and $j.parentPid -eq $launcherPid -and $j.pid -eq $t0.ChildPid) { 'PASS' } else { 'FAIL' }) "tokenDump.parentPid=$($j.parentPid) launcherPid=$launcherPid tokenDump.pid=$($j.pid) launcherReportedChildPid=$($t0.ChildPid) (direct launch, no cmd.exe in between)"
   Say 'L7 control-plain-process-token' 'INFO' "isAppContainer=$($tc.J.isAppContainer) integrity=$($tc.J.integritySid) elevated=$($tc.J.elevated) session=$($tc.J.tokenSessionId) user=$($tc.J.userName)"
   Say 'L8 AC-group-attributes' 'INFO' (($t1.J.groups | ForEach-Object { "$($_.sid):$($_.attrs)" }) -join ' ')
 
@@ -255,7 +255,7 @@ try {
     $out = "$root\holder-$tag.out"; $err = "$root\holder-$tag.err"
     $script:holder = Start-Process $MgWfp -ArgumentList 'hold-block', "`"$blockedExe`"", "$port" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
     $ready = ''; for ($i = 0; $i -lt 300; $i++) { Start-Sleep -Milliseconds 100; if (Test-Path $out) { $ready = (Get-Content $out -Raw -ErrorAction SilentlyContinue); if ($ready -match 'READY') { break } } }
-    $fid = [regex]::Match($ready, 'id=(\d+)').Groups[1].Value
+    $fid = [regex]::Match($ready, '(?<![a-z])id=(\d+)').Groups[1].Value
     Say "W1 $tag AppPermit rule installed" $(if ($ready -match 'READY') { 'PASS' } else { 'FAIL' }) "holderPid=$($script:holder.Id) out=[$(($ready -replace '\s+', ' ').Trim())] stderr=[$((Get-Content $err -Raw -ErrorAction SilentlyContinue) -replace '\s+',' ')]"
     if ($ready -notmatch 'READY') { return }
     $stm = GetState; Say "W2 $tag independent state with rule" $(if ($stm.ours -eq 1) { 'PASS' } else { 'FAIL' }) $stm.text
@@ -271,7 +271,7 @@ try {
     $own = ''
     foreach ($k in 'bAC', 'bPL') { $c = Cause $x[$k]; $own += "$k=[$c] " }
     Say "W3 $tag BLOCK: blocked exe in AC" $(if ($x.bAC.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bAC) cause=[$(Cause $x.bAC)] ourFilterId=$fid"
-    $attr = ($script:FMap[$fid]); $hit = @($script:Drops | Where-Object { $_.filterId -eq $fid -and $_.remotePort -eq [string]$port }).Count
+    $attr = ($script:FMap[$fid]); $hit = @($script:Drops | Where-Object { $_.filterId -eq $fid -and ($_.remotePort -eq [string]$port -or $_.localPort -eq [string]$port) }).Count
     Say "W4 $tag attribution: drop carries OUR filter id" $(if ($hit -ge 1) { 'PASS' } else { 'FAIL' }) "drops with our filterId=$fid on port ${port}: $hit; engine dump says: [$attr]"
     Say "W5 $tag BLOCK: blocked exe outside AC" $(if ($x.bPL.success -eq $false) { 'PASS' } else { 'FAIL' }) "$(Obs $x.bPL) cause=[$(Cause $x.bPL)]"
     Say "W6 $tag ALLOW: other exe in AC unaffected (no leakage)" $(if ($x.aAC.success -eq $true) { 'PASS' } else { 'FAIL' }) "$(Obs $x.aAC)"
@@ -286,6 +286,41 @@ try {
   }
   WfpCycle 'ext' '1.1.1.1' 443 '1.1.1.1' 80 $null $null
   if ($ip4) { WfpCycle 'own4' $ip4 $servers.sA.port $ip4 $servers.sB.port $servers.sA $servers.sB }
+
+  # ------------------------------------------------------------------ X: why does/doesn't the AppPermit hold-block rule bite? (non-AC controls, different targets) + filter/sublayer dumps
+  function StartHolder($tag, $exe, $port) {
+    $out = "$root\hx-$tag.out"; $err = "$root\hx-$tag.err"
+    $hp = Start-Process $MgWfp -ArgumentList 'hold-block', "`"$exe`"", "$port" -PassThru -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
+    $rd = ''; for ($i = 0; $i -lt 300; $i++) { Start-Sleep -Milliseconds 100; if (Test-Path $out) { $rd = (Get-Content $out -Raw -ErrorAction SilentlyContinue); if ($rd -match 'READY') { break } } }
+    $script:holder = $hp; return @{ p = $hp; ready = ($rd -match 'READY'); text = (($rd -replace '\s+', ' ').Trim()) }
+  }
+  function StopHolder($h) { try { $h.p.Kill() } catch {}; $h.p.WaitForExit(10000) | Out-Null; for ($i = 0; $i -lt 30; $i++) { if ((GetState).ours -eq 0) { return $true }; Start-Sleep -Milliseconds 500 }; return $false }
+  function XDump($name) {
+    $fx = "$root\xf-$name.xml"; [void](RunTO 'netsh.exe' "wfp show filters file=`"$fx`"" 120000)
+    $o = @(); if (Test-Path $fx) {
+      $set = New-Object Xml.XmlReaderSettings; $set.DtdProcessing = 'Ignore'; $xr = [Xml.XmlReader]::Create($fx, $set); [void]$xr.MoveToContent()
+      while (-not $xr.EOF) { if ($xr.NodeType -eq [Xml.XmlNodeType]::Element -and $xr.LocalName -eq 'item') { $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr); $t = $el.ToString(); if ($t -match 'b1a3c0de-3300-4330-9a33-0000000330a1' -or ($t -match 'Default Outbound' -and $t -match 'ALE_AUTH_CONNECT_V4')) { $o += $t } } else { [void]$xr.Read() } }
+      $xr.Close() }
+    $sx = "$root\xs-$name.xml"; [void](RunTO 'netsh.exe' "wfp show state file=`"$sx`"" 180000)
+    if (Test-Path $sx) {
+      $set = New-Object Xml.XmlReaderSettings; $set.DtdProcessing = 'Ignore'; $xr = [Xml.XmlReader]::Create($sx, $set); [void]$xr.MoveToContent(); $o += '--- sublayers (name weight key) ---'
+      while (-not $xr.EOF) { if ($xr.NodeType -eq [Xml.XmlNodeType]::Element -and $xr.LocalName -eq 'item') { $el = [Xml.Linq.XElement][Xml.Linq.XNode]::ReadFrom($xr); if ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'subLayerKey' }) { $nm = ($el.Descendants() | Where-Object { $_.Name.LocalName -eq 'name' } | Select-Object -First 1).Value; $w = ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'weight' } | Select-Object -First 1).Value; $k = ($el.Elements() | Where-Object { $_.Name.LocalName -eq 'subLayerKey' } | Select-Object -First 1).Value; $o += "$nm | weight=$w | $k" } } else { [void]$xr.Read() } }
+      $xr.Close() }
+    $o | Out-File "$OutDir\raw\x-dump-$name.txt" -Encoding utf8
+  }
+  $first = $true
+  foreach ($x in @(@('ext80', '1.1.1.1', 80, $null), @('own4', $ip4, $servers.sA.port, $servers.sA), @('lo4', '127.0.0.1', $servers.s4.port, $servers.s4))) {
+    if (-not $x[1]) { continue }
+    $hh = StartHolder $x[0] $blockedExe $x[2]
+    Say "X $($x[0]) rule installed" $(if ($hh.ready) { 'INFO' } else { 'FAIL' }) $hh.text
+    if (-not $hh.ready) { continue }
+    if ($first) { XDump $x[0]; $first = $false; Say 'X dump' 'INFO' 'our filter XML + Default Outbound permit + sublayer weights -> raw/x-dump-*.txt' }
+    $xb = Attempt 'PLAIN' "x-$($x[0])-blocked-PLAIN" @() $blockedExe $x[1] $x[2] $x[3]
+    $xa = Attempt 'PLAIN' "x-$($x[0])-allowed-PLAIN" @() $allowedExe $x[1] $x[2] $x[3]
+    Say "X $($x[0]) blocked exe (non-AC) with rule" 'INFO' "$(Obs $xb) target=$($x[1]):$($x[2])"
+    Say "X $($x[0]) other exe (non-AC) with rule" 'INFO' "$(Obs $xa)"
+    [void](StopHolder $hh)
+  }
   Say 'W12 IPv6 block' 'NOT TESTED' 'MgWfp hold-block installs the ALE_AUTH_CONNECT_V4 layer only; no V6 filter exists in the tool (not modified: task rule 2)'
   Say 'W13 explicit PERMIT-action filter' 'NOT TESTED' 'AppPermit POC creates BLOCK filters only; "allow" is measured as the absence of a matching block'
 }
