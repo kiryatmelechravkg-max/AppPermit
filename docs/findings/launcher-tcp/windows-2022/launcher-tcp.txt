@@ -1,0 +1,20 @@
+﻿
+launcher-tcp | env | INFO | os=Microsoft Windows Server 2022 Datacenter build=20348 user=runnervm4wwbs\runneradmin sid=S-1-5-21-1415638094-3867127699-1520483032-500 elevated=False orchestratorSession=2 explorerSession=2
+launcher-tcp | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=314 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+launcher-tcp | container-profile | INFO | name=mg.launcher.tcp sid=S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694 createHr=0x0
+launcher-tcp | L0 launcher-start | PASS | sysTask=[systemCaller=NT AUTHORITY\SYSTEM session=2 started pid 6148] launcher=[started pid=6148 user=runnervm4wwbs\runneradmin session=2 interactive=True]
+launcher-tcp | L1 launcher-runs-as-interactive-user | PASS | owner=runnervm4wwbs\runneradmin session=2 explorerSession=2 (launcher was started by a SYSTEM task)
+launcher-tcp | L2 launcher-creates-AppContainer-process | FAIL | launchRaw=[ok|2112|2|1|0] childPid=2112 exit=1
+launcher-tcp | L3 token-is-AppContainer-with-our-SID | FAIL | isAppContainer= appContainerSid= expected=S-1-15-2-3460628542-149081866-2790162872-2883729475-3203753364-258467206-954858694 appContainerNumber= integrity= tokenType= elevated=
+launcher-tcp | L4 token-capabilities-match-request | FAIL | none=[] inet=[] inet+priv=[]
+launcher-tcp | L5 interactive-user-context | FAIL | childUserSid= expected=S-1-5-21-1415638094-3867127699-1520483032-500 userName= tokenSession= processSession= launcherReportedChildSession=2 explorerSession=2 userInteractive= launcherInteractive=True
+launcher-tcp | L6 parent-chain | FAIL | tokenDump.parentPid= cmd.pid(created by launcher pid 6148)=2112
+launcher-tcp | L7 control-plain-process-token | INFO | isAppContainer=0 integrity=S-1-16-12288 elevated=1 session=2 user=runneradmin
+launcher-tcp | L8 AC-group-attributes | INFO | :
+launcher-tcp | servers | INFO | s4=127.0.0.1:49562 s6=[::1]:49563 sA=0.0.0.0:49564 sB=0.0.0.0:49565 own4=10.1.0.103 own6= s6o=
+launcher-tcp | T0 control-outside-AC loopback-v4 | PASS | obs=CONNECTED win32= name= ms=41 srvAcceptDelta=1 target=127.0.0.1:49562
+launcher-tcp | T0 control-outside-AC loopback-v6 | PASS | obs=CONNECTED win32= name= ms=44 srvAcceptDelta=1 target=::1:49563
+launcher-tcp | T0 control-outside-AC own-ip-v4 | PASS | obs=CONNECTED win32= name= ms=41 srvAcceptDelta=1 target=10.1.0.103:49564
+launcher-tcp | T0 control-outside-AC external-v4 | PASS | obs=CONNECTED win32= name= ms=1006 srvAcceptDelta= target=1.1.1.1:443
+launcher-tcp | T0 control-outside-AC external-v6 | INFO | obs=FAILED win32=10051 name=NetworkUnreachable ms=14 srvAcceptDelta= target=2606:4700:4700::1111:443 (target unreachable even without AppContainer -> AC results for it are not meaningful)
+launcher-tcp | TIMEOUT | FAIL | killed after 1500s
