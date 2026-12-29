@@ -43,16 +43,18 @@ icacls "$root\out" /grant "*${str}:(OI)(CI)M" | Out-Null
 Say 'container' 'INFO' "$str session=$((Get-Process -Id $PID).SessionId)"
 function Tcp($tag, $cap) {
   $f = "$root\out\tcp-$tag.txt"; Remove-Item $f -Force -ErrorAction SilentlyContinue
-  $cmd = "C:\Windows\System32\cmd.exe /c ""C:\Windows\System32\curl.exe -sS -m 8 -I https://1.1.1.1 > $f 2>&1 & echo exit=%errorlevel%>> $f"""
+  $sc = "$root\out\tcp-$tag.ps1"
+  "`$r = try { `$c = New-Object Net.Sockets.TcpClient; `$t = `$c.ConnectAsync('1.1.1.1', 443); if (`$t.Wait(8000) -and `$c.Connected) { 'CONNECTED' } else { 'FAILED timeout' } } catch { 'FAILED ' + `$_.Exception.InnerException.Message }; `$r" | Out-File $sc -Encoding ascii
+  $cmd = "C:\Windows\System32\cmd.exe /c ""C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sc > $f 2>&1 & echo exit=%errorlevel%>> $f"""
   $pid0 = 0; $r = [MgApps]::Launch($sid, $cap, $cmd, $true, [ref]$pid0)
   $o = ((Get-Content $f -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+', ' '
   return "$r | $o"
 }
 try {
   $n = Tcp 'nocap' ''
-  Say 'tcp-no-capability' $(if ($n -match 'HTTP/') { 'FAIL' } elseif ($n -match 'exit=') { 'PASS' } else { 'FAIL' }) $n
+  Say 'tcp-no-capability' $(if ($n -match 'FAILED') { 'PASS' } else { 'FAIL' }) $n
   $w = Tcp 'inet' 'S-1-15-3-1'
-  Say 'tcp-with-internetClient' $(if ($w -match 'HTTP/') { 'PASS' } else { 'FAIL' }) $w
+  Say 'tcp-with-internetClient' $(if ($w -match 'CONNECTED') { 'PASS' } else { 'FAIL' }) $w
 
   # GUI app
   $pidN = 0; $r = [MgApps]::Launch($sid, '', 'C:\Windows\System32\notepad.exe', $false, [ref]$pidN)
