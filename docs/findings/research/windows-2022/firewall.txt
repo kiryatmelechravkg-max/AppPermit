@@ -1,5 +1,5 @@
 ﻿
-firewall | profiles | INFO | Domain=True Private=True Public=True ip=192.168.112.1
+firewall | profiles | INFO | Domain=True Private=True Public=True ip=172.23.208.1
 firewall | baseline-connects | PASS | CONNECTED
 firewall | rule-created | INFO | 73 ms to create
 firewall | builtin-rule-blocks-by-path | PASS | FAILED Exception calling "Wait" with "1" argument(s): "One or more errors occurred."

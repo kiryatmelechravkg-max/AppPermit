@@ -1,0 +1,8 @@
+﻿
+applocker2 | service | INFO | Running
+applocker2 | attempt-1 | INFO | exit=0 out=[hi]
+applocker2 | attempt-2 | INFO | exit=0 out=[hi]
+applocker2 | attempt-3 | INFO | exit=0 out=[hi]
+applocker2 | test-applockerpolicy | INFO | FilePath PolicyDecision MatchingRule -------- -------------- ------------ C:\mg-research\blocked\mgb.exe Denied deny blocked dir
+applocker2 | eventlog | INFO | none/unavailable: No events were found that match the specified selection criteria.
+applocker2 | enforcement-registry | INFO | HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\SrpV2\Exe EnforcementMode REG_DWORD 0x1 AllowWindows REG_DWORD 0x0 HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\SrpV2\Exe\272d03d3-ae97-4b3f-9976-1ddb130d335f HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\SrpV2\Exe\28c3fba8-930a-41be-9441-2ab8f908110c
