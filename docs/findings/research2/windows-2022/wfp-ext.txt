@@ -1,0 +1,35 @@
+﻿
+wfp-ext | baseline-connect | PASS | blocked-copy connects before any filter
+wfp-ext | state-baseline | INFO | engine=open
+provider=absent
+sublayer=absent
+filters_total=616 filters_with_id=616 filters_ours=0
+keyhash=0485DB7D754E4813
+clean=True
+wfp-ext | persist-add | PASS | DONE id=81941
+wfp-ext | persistent-blocks | PASS | before BFE restart
+wfp-ext | bfe-stop | INFO | The following services are dependent on the Base Filtering Engine service. Stopping the Base Filtering Engine service will also stop these services. Windows Defender Firewall System error 5 has occurred. Access is denied.
+wfp-ext | during-bfe-stopped-blocked-copy | INFO | FAILED (what happens while BFE is down; filters are not enforced without BFE by default, informational)
+wfp-ext | bfe-start | INFO | The requested service has already been started. More help is available by typing NET HELPMSG 2182. The requested service has already been started. More help is available by typing NET HELPMSG 2182.
+wfp-ext | bfe-running | PASS | Running
+wfp-ext | persistent-survives-bfe-restart | PASS | blocked-copy still blocked after BFE restart
+wfp-ext | other-exe-unaffected | PASS | control
+wfp-ext | persist-del | INFO | delete persistent filter 81941: 0x00000000
+delete persistent sublayer: 0x00000000
+delete persistent provider: 0x00000000
+wfp-ext | after-delete-connects | PASS | blocked-copy connects after deletion
+wfp-ext | hold-block-ready | PASS | READY pid=2076 id=81942
+wfp-ext | dynamic-blocks | PASS | before BFE restart
+wfp-ext | latency-with-1-filter-present | INFO | TIMEOUT
+wfp-ext | bfe-stop-2 | INFO | The following services are dependent on the Base Filtering Engine service. Stopping the Base Filtering Engine service will also stop these services. Windows Defender Firewall System error 5 has occurred. Access is denied.
+wfp-ext | bfe-start-2 | INFO | The requested service has already been started. More help is available by typing NET HELPMSG 2182. The requested service has already been started. More help is available by typing NET HELPMSG 2182.
+wfp-ext | dynamic-after-bfe-restart | INFO | FAILED (CONNECTED = the dynamic filter was lost: fail-open; FAILED = it survived)
+wfp-ext | holder-still-running | INFO | False
+wfp-ext | latency-baseline-no-filter | INFO | TIMEOUT
+wfp-ext | note | INFO | Latency is a single-filter loopback sample on a shared CI VM, not a scaling or production figure.
+wfp-ext | final-state | INFO | engine=open
+provider=absent
+sublayer=absent
+filters_total=616 filters_with_id=616 filters_ours=0
+keyhash=0485DB7D754E4813
+clean=True
