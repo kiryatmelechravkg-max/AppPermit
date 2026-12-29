@@ -1,0 +1,8 @@
+﻿
+applocker | appidsvc | INFO | Stopped/Manual
+applocker | baseline-blocked-dir-runs | PASS | exit=
+applocker | policy-set | PASS | Set-AppLockerPolicy (local) accepted
+applocker | deny-rule-enforced | FAIL | after 46s; last: exit= hi
+applocker | allowed-dir-unaffected | PASS | exit=
+applocker | scope-note | INFO | AppLocker rule by path/publisher/hash for EXE only here; Admin allow-all rule exists but explicit deny wins. Edition/SKU limits not evaluated (runner is Server).
+applocker | after-cleanup-runs | PASS | exit=

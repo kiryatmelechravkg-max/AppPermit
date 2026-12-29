@@ -1,0 +1,8 @@
+﻿
+firewall | profiles | INFO | Domain=True Private=True Public=True ip=172.20.176.1
+firewall | baseline-connects | PASS | CONNECTED
+firewall | rule-created | INFO | 122 ms to create
+firewall | builtin-rule-blocks-by-path | FAIL | CONNECTED
+firewall | other-exe-unaffected | PASS | CONNECTED
+firewall | loopback-same-exe | INFO | CONNECTED (our WFP rules blocked loopback in 3.2.x; compare)
+firewall | after-remove-connects | PASS | CONNECTED

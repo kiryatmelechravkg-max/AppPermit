@@ -1,0 +1,7 @@
+﻿
+mitigation | baseline-child-allowed | PASS | exit=
+mitigation | readback | PASS | DisallowChildProcessCreation=ON
+mitigation | child-blocked-by-image-name-policy | PASS | exit= out=
+mitigation | same-name-other-path-also-restricted | INFO | YES: policy is by image NAME, not path (identity limitation)
+mitigation | cleanup | FAIL | Invalid input parameters.
+mitigation | after-remove-child-allowed | FAIL | exit=
