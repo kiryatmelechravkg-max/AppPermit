@@ -23,3 +23,8 @@
 - חתימת attestation דורשת תעודת EV וחשבון ב-Partner Center. לפי הדף היא אינה "Windows Certified" ואינה מבטיחה תאימות. פרסום ב-Windows Update דורש HLK ו-WHCP.
 - altitude ל-Minifilter מבקשים במייל ל-fsfcomm@microsoft.com. זמן טיפול 30 ימי עסקים, ללא האצה, ולכן יש לבקש מוקדם אם בכלל ממשיכים לדרייבר.
 - עוד לא אומת: מה הדרישות הנוכחיות לטעינה ב-Windows 11 עם HVCI ו-Secure Boot, והעלות המעשית של התעודה.
+
+## הפעלה מתוך שירות אל סשן המשתמש (launcher)
+
+נמדד על שתי המערכות: משימת SYSTEM בסשן 0 הפעילה תהליך בסשן 2 של המשתמש (WTSQueryUserToken ו-CreateProcessAsUser). התהליך רץ כ-runneradmin, בסשן 2, עם שולחן עבודה אינטראקטיבי.
+לא הוכח: הפעלה כזו בתוך AppContainer, משתמש רגיל שאינו מנהל, ו-Windows 10/11 של לקוח. הריצה הראשונה נכשלה בגלל באג הציטוט בבדיקה עצמה (תוקן).
