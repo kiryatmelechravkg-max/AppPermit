@@ -1,1 +1,1 @@
-{"op":"net.connect","target":"2606:4700:4700::1111:443","success":false,"win32Error":10051,"errorName":"NetworkUnreachable","message":"A socket operation was attempted to an unreachable network.","elapsedMs":15,"pid":1192}
+{"op":"net.connect","target":"2606:4700:4700::1111:443","success":false,"win32Error":10051,"errorName":"NetworkUnreachable","message":"A socket operation was attempted to an unreachable network.","elapsedMs":17,"pid":5928}

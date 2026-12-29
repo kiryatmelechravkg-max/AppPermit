@@ -1,15 +1,15 @@
 ﻿{
     "id":  "039-ext-rule-blockedcopy-AC",
-    "raw":  "ok|2792|2|0|0",
-    "startedUtc":  "2026-12-29T12:40:39.1918570Z",
-    "endedUtc":  "2026-12-29T12:40:40.3478047Z",
-    "launcherPid":  2808,
+    "raw":  "ok|8008|2|1|0",
+    "startedUtc":  "2026-12-29T12:44:33.1458492Z",
+    "endedUtc":  "2026-12-29T12:44:33.3087823Z",
+    "launcherPid":  5832,
     "launcherUser":  "runnervm8z2it\\runneradmin",
     "launcherSession":  2,
     "launcherInteractive":  true,
     "ok":  true,
-    "childPid":  2792,
+    "childPid":  8008,
     "childSession":  2,
-    "exitCode":  0,
+    "exitCode":  1,
     "waitResult":  0
 }

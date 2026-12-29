@@ -1,0 +1,244 @@
+﻿<item>
+			<filterKey>{b1a3c0de-3300-4330-9a33-0000000330a1}</filterKey>
+			<displayData>
+				<name>MG POC 3.3 BLOCK (dynamic, hold, addr)</name>
+				<description />
+			</displayData>
+			<flags numItems="1">
+				<item>FWPM_FILTER_FLAG_INDEXED</item>
+			</flags>
+			<providerKey>{8ab45476-6864-4b0f-ab8a-6a6e4981a4d9}</providerKey>
+			<providerData />
+			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
+			<subLayerKey>{f85f17d7-7a5d-4afe-9e03-297ff96e36ec}</subLayerKey>
+			<weight>
+				<type>FWP_EMPTY</type>
+			</weight>
+			<filterCondition numItems="3">
+				<item>
+					<fieldKey>FWPM_CONDITION_ALE_APP_ID</fieldKey>
+					<matchType>FWP_MATCH_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_BYTE_BLOB_TYPE</type>
+						<byteBlob>
+							<data>5c006400650076006900630065005c0068006100720064006400690073006b0076006f006c0075006d00650033005c006d0067002d0074006500730074002d007700660070002d006c0074005c0062006c006f0063006b00650064005c00700072006f00620065006100700070002e006500780065000000</data>
+							<asString>\device\harddiskvolume3\mg-test-wfp-lt\blocked\probeapp.exe</asString>
+						</byteBlob>
+					</conditionValue>
+				</item>
+				<item>
+					<fieldKey>FWPM_CONDITION_IP_REMOTE_ADDRESS</fieldKey>
+					<matchType>FWP_MATCH_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_UINT32</type>
+						<uint32>1.1.1.1</uint32>
+					</conditionValue>
+				</item>
+				<item>
+					<fieldKey>FWPM_CONDITION_IP_REMOTE_PORT</fieldKey>
+					<matchType>FWP_MATCH_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_UINT16</type>
+						<uint16>443</uint16>
+					</conditionValue>
+				</item>
+			</filterCondition>
+			<action>
+				<type>FWP_ACTION_BLOCK</type>
+				<filterType />
+			</action>
+			<rawContext>0</rawContext>
+			<reserved />
+			<filterId>80088</filterId>
+			<effectiveWeight>
+				<type>FWP_UINT64</type>
+				<uint64>288234499320315904</uint64>
+			</effectiveWeight>
+		</item>
+<item>
+			<filterKey>{2cbea70a-f1fd-4588-abf8-31644b5e7fc4}</filterKey>
+			<displayData>
+				<name>UWP Default Outbound Block Rule</name>
+				<description>This is the UWP Default Outbound Block filter. This filter blocks any outbound packets from UWP apps that do not have the correct capability tokens for the resource they are trying to reach.</description>
+			</displayData>
+			<flags numItems="2">
+				<item>FWPM_FILTER_FLAG_HAS_PROVIDER_CONTEXT</item>
+				<item>FWPM_FILTER_FLAG_HAS_FILTER_ORIGIN</item>
+			</flags>
+			<providerKey>FWPM_PROVIDER_MPSSVC_APP_ISOLATION</providerKey>
+			<providerData>
+				<data>df01000000000000</data>
+				<asString>........</asString>
+			</providerData>
+			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
+			<subLayerKey>FWPM_SUBLAYER_MPSSVC_APP_ISOLATION</subLayerKey>
+			<weight>
+				<type>FWP_EMPTY</type>
+			</weight>
+			<filterCondition numItems="1">
+				<item>
+					<fieldKey>FWPM_CONDITION_ALE_PACKAGE_ID</fieldKey>
+					<matchType>FWP_MATCH_NOT_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_SID</type>
+						<sid>S-1-0-0</sid>
+					</conditionValue>
+				</item>
+			</filterCondition>
+			<action>
+				<type>FWP_ACTION_BLOCK</type>
+				<filterType />
+			</action>
+			<providerContextKey>{7059d5a0-287b-4eb9-8d62-17d79be89215}</providerContextKey>
+			<reserved />
+			<filterId>79489</filterId>
+			<effectiveWeight>
+				<type>FWP_UINT64</type>
+				<uint64>274877906944</uint64>
+			</effectiveWeight>
+		</item>
+<item>
+			<filterKey>{157caa35-12bd-49f0-b0b7-d88cf553d5d0}</filterKey>
+			<displayData>
+				<name>WSH Default Outbound Block</name>
+				<description>Blocks all outbound traffic for services who have been network hardened</description>
+			</displayData>
+			<flags numItems="2">
+				<item>FWPM_FILTER_FLAG_HAS_PROVIDER_CONTEXT</item>
+				<item>FWPM_FILTER_FLAG_HAS_FILTER_ORIGIN</item>
+			</flags>
+			<providerKey>FWPM_PROVIDER_MPSSVC_WSH</providerKey>
+			<providerData />
+			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
+			<subLayerKey>FWPM_SUBLAYER_MPSSVC_WSH</subLayerKey>
+			<weight>
+				<type>FWP_EMPTY</type>
+			</weight>
+			<filterCondition numItems="1">
+				<item>
+					<fieldKey>FWPM_CONDITION_ALE_USER_ID</fieldKey>
+					<matchType>FWP_MATCH_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_SECURITY_DESCRIPTOR_TYPE</type>
+						<sd>D:(A;NP;CC;;;S-1-5-80-1383147646-27650227-2710666058-1662982300-1023958487)(A;NP;CC;;;S-1-5-80-2611951811-1959136347-1062071333-3982815153-2811717512)(A;NP;CC;;;S-1-5-80-2839768381-3691089589-2614646340-3191585287-3380622033)(A;NP;CC;;;S-1-5-80-2940520708-3855866260-481812779-327648279-1710889582)(A;NP;CC;;;S-1-5-80-2970612574-78537857-698502321-558674196-1451644582)(A;NP;CC;;;S-1-5-80-880578595-1860270145-482643319-2788375705-1540778122)(A;NP;CC;;;S-1-5-80-89818136-74175777-88572358-3912780041-2421659406)(A;NP;CC;;;S-1-5-80-2251494273-104013570-864825310-3133670442-2017388150)(A;NP;CC;;;S-1-5-80-172094073-716411664-54255058-185476446-2329512179)(A;NP;CC;;;S-1-5-80-3088073201-1464728630-1879813800-1107566885-823218052)(A;NP;CC;;;S-1-5-80-3596911058-2952229928-1888671852-1743692427-614402820)(A;NP;CC;;;S-1-5-80-3044542841-3639452079-4096941652-1606687743-1256249853)(A;NP;CC;;;S-1-5-80-3964583643-2633443559-2834438935-3739664028-1580655619)(A;NP;CC;;;S-1-5-80-3895724531-1583119856-3186271294-3795977770-3211684703)(A;NP;CC;;;S-1-5-80-2590341223-3996088049-3993122417-23640849-324535191)(A;NP;CC;;;S-1-5-80-2014626298-1656748749-3847481816-918933055-2469338456)(A;NP;CC;;;S-1-5-80-3074984378-4122987768-2130325677-2031866499-3405430279)(A;NP;CC;;;S-1-5-80-534935901-3437432317-481271085-1710633381-983106267)(A;NP;CC;;;S-1-5-80-1877308096-3090306141-3032871208-3115266146-1400827410)(A;NP;CC;;;S-1-5-80-3076811988-2254870394-2658297454-3934945422-2393138642)(A;NP;CC;;;S-1-5-80-3110303136-3426481729-3186938678-1087894076-2178433439)(A;NP;CC;;;S-1-5-80-3098585136-2538892366-1097114017-2832417424-2016953023)(A;NP;CC;;;S-1-5-80-235582178-102246843-358262472-4132936818-1867412993)(A;NP;CC;;;S-1-5-80-1752088424-1054500994-3489791022-3310831482-3926524968)(A;NP;CC;;;S-1-5-80-3524758515-3090971750-345616940-2322499744-3530715838)(A;NP;CC;;;S-1-5-80-3299868208-4286319593-1091140620-3583751967-1732444380)(A;NP;CC;;;S-1-5-80-1913148863-3492339771-4165695881-2087618961-4109116736)(A;NP;CC;;;S-1-5-80-2455429942-3131183193-3617688776-595395669-3772047725)(A;NP;CC;;;S-1-5-80-2676549577-1911656217-2625096541-4178041876-1366760775)(A;NP;CC;;;S-1-5-80-1580948945-3239616721-2529237571-3761093093-1214243633)(A;NP;CC;;;S-1-5-80-1058592404-331734164-3167594226-3910907650-1299295147)(A;NP;CC;;;S-1-5-80-3433512109-503559027-1389316256-1766580070-2256751264)(A;NP;CC;;;S-1-5-80-1987853863-1639573247-1110726908-1137832616-3599624523)(A;NP;CC;;;S-1-5-80-538170410-2190149038-799223143-2506663053-4165713448)(A;NP;CC;;;S-1-5-80-2627155378-1124895651-3977206752-2157268346-3811978089)(A;NP;CC;;;S-1-5-80-3787436395-2174616005-3003730137-1094982900-1570567328)(A;NP;CC;;;S-1-5-80-364023826-931424190-487969545-1024119571-74567675)(A;NP;CC;;;S-1-5-80-2898649604-2335086160-1904548223-3761738420-3855444835)(A;NP;CC;;;S-1-5-80-1948712186-1330865447-943413596-1669284603-1648638051)(A;NP;CC;;;S-1-5-80-117416528-2204451360-1913602512-1355018040-1234992034)(A;NP;CC;;;S-1-5-80-1569767499-1044542396-1260780493-218930462-4138269783)(A;NP;CC;;;S-1-5-80-768763963-4214222998-2156221936-2953597973-713500239)(A;NP;CC;;;S-1-5-80-4155767994-3874329934-3800885181-2130851812-726865888)(A;NP;CC;;;S-1-5-80-1428027539-3309602793-2678353003-1498846795-3763184142)(A;NP;CC;;;S-1-5-80-113310567-2163499630-2787090463-221477905-209227094)(A;NP;CC;;;S-1-5-80-776041216-1751974135-1557427478-1892253070-796752000)(A;NP;CC;;;S-1-5-80-289285388-4137671665-1240080895-2344186716-3552465961)(A;NP;CC;;;S-1-5-80-372862235-2032486189-3501277350-209496046-1642810407)(A;NP;CC;;;S-1-5-80-1913148863-3492339771-4165695881-2087618961-4109116736)S:NO_ACCESS_CONTROL</sd>
+					</conditionValue>
+				</item>
+			</filterCondition>
+			<action>
+				<type>FWP_ACTION_BLOCK</type>
+				<filterType />
+			</action>
+			<providerContextKey>{de04f4bd-a953-47f6-b1b6-eb6e24a546d6}</providerContextKey>
+			<reserved />
+			<filterId>79947</filterId>
+			<effectiveWeight>
+				<type>FWP_UINT64</type>
+				<uint64>137438953472</uint64>
+			</effectiveWeight>
+		</item>
+<item>
+			<filterKey>{ffdaaf51-560c-46c6-93e9-cb3dbe8aa67d}</filterKey>
+			<displayData>
+				<name>Default Outbound</name>
+				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
+			</displayData>
+			<flags />
+			<providerKey>FWPM_PROVIDER_MPSSVC_WF</providerKey>
+			<providerData>
+				<data>da01000000000000</data>
+				<asString>........</asString>
+			</providerData>
+			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
+			<subLayerKey>FWPM_SUBLAYER_MPSSVC_WF</subLayerKey>
+			<weight>
+				<type>FWP_UINT8</type>
+				<uint8>8</uint8>
+			</weight>
+			<filterCondition numItems="2">
+				<item>
+					<fieldKey>FWPM_CONDITION_ORIGINAL_PROFILE_ID</fieldKey>
+					<matchType>FWP_MATCH_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_UINT32</type>
+						<uint32>1</uint32>
+					</conditionValue>
+				</item>
+				<item>
+					<fieldKey>FWPM_CONDITION_CURRENT_PROFILE_ID</fieldKey>
+					<matchType>FWP_MATCH_EQUAL</matchType>
+					<conditionValue>
+						<type>FWP_UINT32</type>
+						<uint32>1</uint32>
+					</conditionValue>
+				</item>
+			</filterCondition>
+			<action>
+				<type>FWP_ACTION_PERMIT</type>
+				<filterType />
+			</action>
+			<rawContext>0</rawContext>
+			<reserved />
+			<filterId>79474</filterId>
+			<effectiveWeight>
+				<type>FWP_UINT64</type>
+				<uint64>9223372036854777840</uint64>
+			</effectiveWeight>
+		</item>
+<item>
+			<filterKey>{8121e257-553c-444b-8500-ce01ae5e9ebc}</filterKey>
+			<displayData>
+				<name>Default Outbound</name>
+				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
+			</displayData>
+			<flags />
+			<providerKey>FWPM_PROVIDER_MPSSVC_WF</providerKey>
+			<providerData>
+				<data>da01000000000000</data>
+				<asString>........</asString>
+			</providerData>
+			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
+			<subLayerKey>FWPM_SUBLAYER_MPSSVC_WF</subLayerKey>
+			<weight>
+				<type>FWP_UINT8</type>
+				<uint8>3</uint8>
+			</weight>
+			<filterCondition />
+			<action>
+				<type>FWP_ACTION_PERMIT</type>
+				<filterType />
+			</action>
+			<rawContext>0</rawContext>
+			<reserved />
+			<filterId>79478</filterId>
+			<effectiveWeight>
+				<type>FWP_UINT64</type>
+				<uint64>3458764513820540928</uint64>
+			</effectiveWeight>
+		</item>
+--- sublayers (name weight key) ---
+WFP Built-in Inspection Sublayer | weight=0 | FWPM_SUBLAYER_INSPECTION
+WFP Built-in Edge Traversal Sublayer | weight=1 | FWPM_SUBLAYER_TEREDO
+WFP Built-in MPSSVC Windows Firewall Sublayer | weight=2 | FWPM_SUBLAYER_MPSSVC_WF
+WFP Built-in MPSSVC Windows Service Hardening Sublayer | weight=3 | FWPM_SUBLAYER_MPSSVC_WSH
+WFP Built-in MPSSVC Quarantine Sublayer | weight=4 | FWPM_SUBLAYER_MPSSVC_QUARANTINE
+WFP Built-in MPSSVC Enterprise Data Protection Sublayer | weight=5 | FWPM_SUBLAYER_MPSSVC_EDP
+WFP Built-in MPSSVC Tenant Restrictions Sublayer | weight=6 | FWPM_SUBLAYER_MPSSVC_TENANT_RESTRICTIONS
+WFP Built-in MPSSVC App Isolation Sublayer | weight=7 | FWPM_SUBLAYER_MPSSVC_APP_ISOLATION
+Windows NAT forward sublayer | weight=8 | {d4eee78b-6534-4ffb-88f5-2b6b089f73cc}
+Windows NAT forward sublayer | weight=9 | {159f0022-a30f-4c47-9ecd-1d389223e823}
+Windows NAT forward sublayer | weight=10 | {c217705d-2fe6-462f-8b3f-ecfb4771b8bb}
+Disabling outgoing to 168.63.129.16 except for agent | weight=255 | {f1f6b006-7972-4122-9597-9bd2a720751a}
+Disabling outgoing to 168.63.129.16 except for agent | weight=256 | {7ad92418-6582-4371-96f1-703ce4f99418}
+Disabling outgoing to 168.63.129.16 except for agent | weight=257 | {e15ef742-39a7-40e5-884c-360789676811}
+MagenGuard POC sublayer | weight=4096 | {f85f17d7-7a5d-4afe-9e03-297ff96e36ec}
+WFP Built-in TCP Chimney Offload Sublayer | weight=8192 | FWPM_SUBLAYER_TCP_CHIMNEY_OFFLOAD
+WFP Built-in TCP Templates Sublayer | weight=8704 | FWPM_SUBLAYER_TCP_TEMPLATES
+WFP Built-in IPsec Security Realm Sublayer | weight=12288 | FWPM_SUBLAYER_IPSEC_SECURITY_REALM
+WFP Built-in Secure Socket Sublayer | weight=16384 | FWPM_SUBLAYER_SECURE_SOCKET
+WFP Built-in Legacy IPsec Sublayer | weight=32767 | FWPM_SUBLAYER_LIPS
+WFP Built-in Universal Sublayer | weight=32768 | FWPM_SUBLAYER_UNIVERSAL
+WFP Built-in IPsec DoS Protection Sublayer | weight=34816 | FWPM_SUBLAYER_IPSEC_DOSP
+WFP Built-in IPsec Forward Outbound Tunnel Sublayer | weight=36864 | FWPM_SUBLAYER_IPSEC_FORWARD_OUTBOUND_TUNNEL
+WFP Built-in IPsec Tunnel Sublayer | weight=40960 | FWPM_SUBLAYER_IPSEC_TUNNEL
+Microsoft Corporation | weight=40961 | {9ba30013-c84e-47e5-ac6e-1e1aed72fa69}
+RPC Built-in Audit Sublayer | weight=49152 | FWPM_SUBLAYER_RPC_AUDIT

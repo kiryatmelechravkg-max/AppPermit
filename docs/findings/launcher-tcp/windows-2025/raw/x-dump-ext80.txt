@@ -49,14 +49,14 @@
 			</action>
 			<rawContext>0</rawContext>
 			<reserved />
-			<filterId>80604</filterId>
+			<filterId>80089</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>288234499320315904</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{447fb875-0bcf-47e7-90b8-0af2d615e94f}</filterKey>
+			<filterKey>{2cbea70a-f1fd-4588-abf8-31644b5e7fc4}</filterKey>
 			<displayData>
 				<name>UWP Default Outbound Block Rule</name>
 				<description>This is the UWP Default Outbound Block filter. This filter blocks any outbound packets from UWP apps that do not have the correct capability tokens for the resource they are trying to reach.</description>
@@ -67,8 +67,8 @@
 			</flags>
 			<providerKey>FWPM_PROVIDER_MPSSVC_APP_ISOLATION</providerKey>
 			<providerData>
-				<data>6902000000000000</data>
-				<asString>i.......</asString>
+				<data>df01000000000000</data>
+				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
 			<subLayerKey>FWPM_SUBLAYER_MPSSVC_APP_ISOLATION</subLayerKey>
@@ -89,16 +89,16 @@
 				<type>FWP_ACTION_BLOCK</type>
 				<filterType />
 			</action>
-			<providerContextKey>{439b22ec-5425-4a36-93e8-8748e623ba6a}</providerContextKey>
+			<providerContextKey>{7059d5a0-287b-4eb9-8d62-17d79be89215}</providerContextKey>
 			<reserved />
-			<filterId>80004</filterId>
+			<filterId>79489</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>274877906944</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{daf56a72-72aa-4dd3-b25d-651949f3e4f2}</filterKey>
+			<filterKey>{157caa35-12bd-49f0-b0b7-d88cf553d5d0}</filterKey>
 			<displayData>
 				<name>WSH Default Outbound Block</name>
 				<description>Blocks all outbound traffic for services who have been network hardened</description>
@@ -130,14 +130,14 @@
 			</action>
 			<providerContextKey>{de04f4bd-a953-47f6-b1b6-eb6e24a546d6}</providerContextKey>
 			<reserved />
-			<filterId>80462</filterId>
+			<filterId>79947</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>137438953472</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{74b65fc6-1592-4542-b615-c11ee60e5722}</filterKey>
+			<filterKey>{ffdaaf51-560c-46c6-93e9-cb3dbe8aa67d}</filterKey>
 			<displayData>
 				<name>Default Outbound</name>
 				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
@@ -145,8 +145,8 @@
 			<flags />
 			<providerKey>FWPM_PROVIDER_MPSSVC_WF</providerKey>
 			<providerData>
-				<data>6402000000000000</data>
-				<asString>d.......</asString>
+				<data>da01000000000000</data>
+				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
 			<subLayerKey>FWPM_SUBLAYER_MPSSVC_WF</subLayerKey>
@@ -178,14 +178,14 @@
 			</action>
 			<rawContext>0</rawContext>
 			<reserved />
-			<filterId>79989</filterId>
+			<filterId>79474</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>9223372036854777840</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{533928c3-6a58-40c5-a5db-247bd6334e96}</filterKey>
+			<filterKey>{8121e257-553c-444b-8500-ce01ae5e9ebc}</filterKey>
 			<displayData>
 				<name>Default Outbound</name>
 				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
@@ -193,8 +193,8 @@
 			<flags />
 			<providerKey>FWPM_PROVIDER_MPSSVC_WF</providerKey>
 			<providerData>
-				<data>6402000000000000</data>
-				<asString>d.......</asString>
+				<data>da01000000000000</data>
+				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
 			<subLayerKey>FWPM_SUBLAYER_MPSSVC_WF</subLayerKey>
@@ -209,7 +209,7 @@
 			</action>
 			<rawContext>0</rawContext>
 			<reserved />
-			<filterId>79993</filterId>
+			<filterId>79478</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>3458764513820540928</uint64>

@@ -1,1 +1,1 @@
-{"op":"net.connect","target":"1.1.1.1:443","success":true,"elapsedMs":1022,"pid":2792,"extra":{"local":"10.1.0.137:60789","remote":"1.1.1.1:443"}}
+{"op":"net.connect","target":"1.1.1.1:443","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":18,"pid":8008}
