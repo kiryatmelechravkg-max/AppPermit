@@ -1,0 +1,5 @@
+﻿
+ac-apps | container | INFO | S-1-15-2-3381505884-3665371899-1576005299-341479943-1873805760-1270907069-2331830144 session=2
+ac-apps | tcp-no-capability | FAIL | ok | Access is denied.
+ac-apps | tcp-with-internetClient | FAIL | ok | Access is denied.
+ac-apps | gui-notepad-in-container | PASS | launch=ok pid=8092 alive=True mainWindow=True title=[Untitled - Notepad]

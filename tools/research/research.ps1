@@ -240,6 +240,49 @@ public static class MgProf {
   }
 }
 
+'identity' {
+  # publisher/hash identity for rules: what survives copying and modification?
+  $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
+  $sys = "$env:WINDIR\System32\cmd.exe"
+  function Sig($f) { $x = Get-AuthenticodeSignature $f; "$($x.Status)|$($x.SignerCertificate.Subject)" }
+  Say 'system32-cmd-in-place' 'INFO' (Sig $sys)
+  $copy = CopyExe $sys "$root\id" 'cmdcopy.exe'
+  Say 'system32-cmd-copied' 'INFO' "$(Sig $copy) (catalog-signed OS files lose their signature when copied: publisher identity needs catalog-aware verification at the real path)"
+  if (Test-Path $dotnet) {
+    Say 'dotnet-in-place' 'INFO' (Sig $dotnet)
+    $c2 = CopyExe $dotnet "$root\id" 'dotnetcopy.exe'
+    Say 'dotnet-copied' 'INFO' "$(Sig $c2) (embedded signature)"
+    $h1 = (Get-FileHash $c2 -Algorithm SHA256).Hash
+    $bytes = [IO.File]::ReadAllBytes($c2); [IO.File]::WriteAllBytes($c2, $bytes + [byte[]](0, 0, 0, 0))
+    $h2 = (Get-FileHash $c2 -Algorithm SHA256).Hash
+    Say 'append-bytes-hash-changes' $(if ($h1 -ne $h2) { 'PASS' } else { 'FAIL' }) "sha256 differs=$($h1 -ne $h2)"
+    Say 'append-bytes-signature' 'INFO' "$(Sig $c2) (Authenticode status after modifying the file)"
+  }
+  Say 'path-rule-vs-copy' 'INFO' 'A WFP app-id filter matches the NT path only: a copy or a moved/updated binary at another path is a different identity; hash and publisher need service-side verification and re-application on change.'
+}
+
+'stduser' {
+  # standard (non-admin) local user creates its own AppContainer profile and launches a process in it (CreateProcessWithLogon route, same session as the runner)
+  $u = 'mgstd'; $pw = 'Mg!' + [guid]::NewGuid().ToString('N').Substring(0, 12) + 'aA1'
+  $dir = "$root\std"; Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $dir | Out-Null
+  Copy-Item "$PSScriptRoot\stduser-child.ps1" "$dir\stduser-child.ps1" -Force
+  icacls $dir /grant 'Users:(OI)(CI)M' | Out-Null
+  try {
+    net user $u $pw /add /y 2>&1 | Out-Null
+    Say 'user-created' $(if ($LASTEXITCODE -eq 0) { 'PASS' } else { 'FAIL' }) "net user exit=$LASTEXITCODE"
+    $cred = New-Object Management.Automation.PSCredential($u, (ConvertTo-SecureString $pw -AsPlainText -Force))
+    $p = Start-Process powershell.exe -Credential $cred -LoadUserProfile -WorkingDirectory $dir -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$dir\stduser-child.ps1", '-Dir', $dir -PassThru -WindowStyle Hidden
+    if (-not $p.WaitForExit(90000)) { try { $p.Kill() } catch {}; Say 'timeout' 'FAIL' 'child did not finish in 90s' }
+    $r = (Get-Content "$dir\std-result.txt" -Raw -ErrorAction SilentlyContinue) + ''
+    Say 'child-output' 'INFO' ($r.Trim() -replace '\s+', ' ')
+    Say 'is-standard-user' $(if ($r -match 'admin=False') { 'PASS' } else { 'FAIL' }) 'child token is not an administrator'
+    Say 'std-user-created-container-and-launched' $(if ($r -match 'launched pid') { 'PASS' } else { 'FAIL' }) 'CreateAppContainerProfile + CreateProcessW as a non-admin'
+    Say 'granted-write' $(if (Test-Path "$dir\ac-out\ok.txt") { 'PASS' } else { 'FAIL' }) "ok.txt=$(Test-Path "$dir\ac-out\ok.txt")"
+    Say 'ungranted-write-denied' $(if ((Test-Path "$dir\ac-out\ok.txt") -and -not (Test-Path "$dir\ac-denied\no.txt")) { 'PASS' } else { 'FAIL' }) "no.txt=$(Test-Path "$dir\ac-denied\no.txt") err=[$(((Get-Content "$dir\ac-out\e2.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim())]"
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally { net user $u /delete 2>&1 | Out-Null; Remove-Item "C:\Users\$u" -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
 'cfa' {
   try {
     $m = Get-MpComputerStatus -ErrorAction Stop

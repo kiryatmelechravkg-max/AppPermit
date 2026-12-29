@@ -1,0 +1,8 @@
+﻿
+identity | system32-cmd-in-place | INFO | Valid|CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+identity | system32-cmd-copied | INFO | Valid|CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US (catalog-signed OS files lose their signature when copied: publisher identity needs catalog-aware verification at the real path)
+identity | dotnet-in-place | INFO | Valid|CN=.NET, O=Microsoft Corporation, L=Redmond, S=Washington, C=US
+identity | dotnet-copied | INFO | Valid|CN=.NET, O=Microsoft Corporation, L=Redmond, S=Washington, C=US (embedded signature)
+identity | append-bytes-hash-changes | PASS | sha256 differs=True
+identity | append-bytes-signature | INFO | NotSigned| (Authenticode status after modifying the file)
+identity | path-rule-vs-copy | INFO | A WFP app-id filter matches the NT path only: a copy or a moved/updated binary at another path is a different identity; hash and publisher need service-side verification and re-application on change.

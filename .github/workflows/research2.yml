@@ -1,0 +1,50 @@
+name: research2
+# Driver-free research round 2 (BFE restart, identity, standard-user AppContainer). Branch research2/**; results under docs/findings/research2/<os>/.
+on:
+  push:
+    branches: ['research2/**']
+permissions:
+  contents: write
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build MgWfp
+        shell: pwsh
+        run: dotnet build tools/MgWfp -c Release -o C:\mgwfp-bin -nologo -v q
+      - name: Run probes
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $env:PSModulePath = "$env:ProgramFiles\WindowsPowerShell\Modules;$env:SystemRoot\system32\WindowsPowerShell\v1.0\Modules"
+          $out = (New-Item -ItemType Directory -Force "docs/findings/research2/${{ matrix.os }}").FullName
+          $jobs = @(
+            @{ n = 'ac-apps';  a = "-NoProfile -ExecutionPolicy Bypass -File tools\research\ac-apps.ps1 -OutDir `"$out`"" }
+          )
+          foreach ($j in $jobs) {
+            Write-Host "=== $($j.n) ==="
+            $proc = Start-Process powershell.exe -ArgumentList $j.a -PassThru -NoNewWindow
+            if (-not $proc.WaitForExit(420000)) { Write-Host "TIMEOUT $($j.n)"; "$($j.n) | TIMEOUT | FAIL | killed after 420s" | Add-Content "$out/$($j.n).txt"; taskkill /T /F /PID $proc.Id | Out-Null }
+          }
+      - name: Commit results
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add docs/findings/research2
+          git commit -m "Research2 results: ${{ matrix.os }}" 2>&1
+          for ($i = 0; $i -lt 6; $i++) {
+            git pull --rebase origin ${{ github.ref_name }} 2>&1
+            git push origin HEAD:${{ github.ref_name }} 2>&1
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep (3 + $i * 2)
+          }
