@@ -141,6 +141,56 @@ switch ($Probe) {
   }
 }
 
+'launcher' {
+  # service-like launch (SYSTEM) into the interactive user session: WTSQueryUserToken + CreateProcessAsUser. Plain launch only (no AppContainer yet).
+  $res = "$root\launcher-result.txt"; $sys = "$root\launcher-sys.ps1"; Remove-Item $res -Force -ErrorAction SilentlyContinue
+  $sid = (Get-Process explorer -ErrorAction SilentlyContinue | Select-Object -First 1).SessionId
+  Say 'target-session' 'INFO' "explorer session=$sid"
+  if ($null -eq $sid) { Say 'no-interactive-session' 'INFO' 'explorer not running; cannot test'; return }
+  @"
+`$ErrorActionPreference = 'Continue'
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class MgL {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct SI { public int cb; public string r; public string desk; public string title; public int x,y,xs,ys,xc,yc,fill,flags; public short show, cb2; public IntPtr r2, hin, hout, herr; }
+  [StructLayout(LayoutKind.Sequential)] public struct PI { public IntPtr hp, ht; public int pid, tid; }
+  [DllImport("wtsapi32.dll", SetLastError=true)] public static extern bool WTSQueryUserToken(uint s, out IntPtr t);
+  [DllImport("advapi32.dll", SetLastError=true)] public static extern bool DuplicateTokenEx(IntPtr t, uint a, IntPtr sa, int il, int tt, out IntPtr nt);
+  [DllImport("userenv.dll", SetLastError=true)] public static extern bool CreateEnvironmentBlock(out IntPtr e, IntPtr t, bool inh);
+  [DllImport("advapi32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern bool CreateProcessAsUser(IntPtr t, string app, string cmd, IntPtr pa, IntPtr ta, bool inh, uint fl, IntPtr env, string cwd, ref SI si, out PI pi);
+  public static string Launch(uint session, string cmd) {
+    IntPtr tok, dup, env;
+    if (!WTSQueryUserToken(session, out tok)) return "WTSQueryUserToken failed " + Marshal.GetLastWin32Error();
+    if (!DuplicateTokenEx(tok, 0xF01FF, IntPtr.Zero, 2, 1, out dup)) return "DuplicateTokenEx failed " + Marshal.GetLastWin32Error();
+    CreateEnvironmentBlock(out env, dup, false);
+    SI si = new SI(); si.cb = Marshal.SizeOf(typeof(SI)); si.desk = "winsta0\\default"; PI pi;
+    if (!CreateProcessAsUser(dup, null, cmd, IntPtr.Zero, IntPtr.Zero, false, 0x400, env, null, ref si, out pi)) return "CreateProcessAsUser failed " + Marshal.GetLastWin32Error();
+    return "launched pid " + pi.pid;
+  }
+}
+'@
+`$me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+"caller=`$me callerSession=`$((Get-Process -Id `$PID).SessionId)" | Out-File '$res' -Encoding utf8
+`$inner = "`$env:USERNAME session=`$((Get-Process -Id `$PID).SessionId) interactive=`$([Environment]::UserInteractive)"
+`$cmd = 'powershell.exe -NoProfile -Command "' + "'child ' + `$inner" + ' | Out-File C:\mg-research\launcher-child.txt -Encoding utf8"'
+"launch: " + [MgL]::Launch($sid, `$cmd) | Out-File '$res' -Append -Encoding utf8
+"@ | Out-File $sys -Encoding utf8
+  Remove-Item "$root\launcher-child.txt" -Force -ErrorAction SilentlyContinue
+  $tn = 'mg-research-launcher'
+  try {
+    schtasks /create /tn $tn /tr "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sys" /sc once /st 00:00 /ru SYSTEM /f 2>&1 | Out-Null
+    schtasks /run /tn $tn 2>&1 | Out-Null
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt 60 -and -not (Test-Path "$root\launcher-child.txt")) { Start-Sleep 2 }
+    $r = (Get-Content $res -Raw -ErrorAction SilentlyContinue) + ''
+    Say 'system-task-output' 'INFO' ($r.Trim() -replace '\s+', ' ')
+    $c = (Get-Content "$root\launcher-child.txt" -Raw -ErrorAction SilentlyContinue) + ''
+    Say 'child-in-user-session' $(if ($c -match "session=$sid") { 'PASS' } else { 'FAIL' }) "[$(($c).Trim() -replace '\s+',' ')]"
+    Say 'note' 'INFO' 'Proves SYSTEM -> user-session launch mechanics only. AppContainer + CreateProcessAsUser not yet tested; a real logged-on user (not CI runneradmin) is still open.'
+  } catch { Say 'error' 'FAIL' $_.Exception.Message }
+  finally { schtasks /delete /tn $tn /f 2>&1 | Out-Null }
+}
+
 'cfa' {
   try {
     $m = Get-MpComputerStatus -ErrorAction Stop
