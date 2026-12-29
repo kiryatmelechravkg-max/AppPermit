@@ -1,8 +1,9 @@
 ﻿
 launcher-ac | container-sid | INFO | S-1-15-2-2055062785-1362289616-3344297935-1643660664-1241795542-2820412406-2401985157 (create hr=0)
-launcher-ac | system-task-output | INFO | 
+launcher-ac | task-script-started | INFO | started marker=True task=[Status: Ready Last Result: 0]
+launcher-ac | system-task-output | INFO | caller=NT AUTHORITY\SYSTEM CreateProcessAsUser failed 2
 launcher-ac | granted-dir-write | FAIL | ok.txt exists=False err=[]
-launcher-ac | ungranted-dir-write-denied | PASS | no.txt exists=False err=[]
+launcher-ac | ungranted-dir-write-denied | FAIL | no.txt exists=False err=[]
 launcher-ac | token-is-appcontainer | FAIL | groups mention container SID=False (first 200: )
 launcher-ac | no-capability-no-network | INFO | ping output=[] (ICMP, not TCP: indicative only)
 launcher-ac | profile-deleted | INFO | DeleteAppContainerProfile called
