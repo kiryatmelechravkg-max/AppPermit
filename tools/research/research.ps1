@@ -215,16 +215,19 @@ public static class MgProf {
     icacls "$dir\out" /grant "*${str}:(OI)(CI)M" | Out-Null
     $cmdline = "cmd.exe /c ""(echo granted> $dir\out\ok.txt) 2> $dir\out\e1.txt & (echo denied> $dir\denied\no.txt) 2> $dir\out\e2.txt & whoami /groups > $dir\out\g.txt 2> $dir\out\e3.txt & ping -n 1 1.1.1.1 > $dir\out\net.txt 2>&1"""
     $task = 'mg-research-ac'
-    $tr = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSScriptRoot\launcher-ac-sys.ps1 -Sid $str -Session $sid -Result $res -CmdLine '$($cmdline -replace "'", "''")'"
+    @{ Sid = $str; Session = $sid; Result = $res; CmdLine = $cmdline } | ConvertTo-Json | Out-File "$dir\args.json" -Encoding utf8
+    Remove-Item "$res.started" -Force -ErrorAction SilentlyContinue
+    $tr = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSScriptRoot\launcher-ac-sys.ps1 -ArgsFile $dir\args.json"
     schtasks /create /tn $task /tr $tr /sc once /st 00:00 /ru SYSTEM /f 2>&1 | Out-Null
     Remove-Item $res -Force -ErrorAction SilentlyContinue
     schtasks /run /tn $task 2>&1 | Out-Null
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.Elapsed.TotalSeconds -lt 60 -and -not (Test-Path $res)) { Start-Sleep 2 }
     Start-Sleep 3
+    Say 'task-script-started' $(if (Test-Path "$res.started") { 'INFO' } else { 'FAIL' }) "started marker=$(Test-Path "$res.started") task=[$((schtasks /query /tn 'mg-research-ac' /v /fo list 2>&1 | Select-String 'Last Result|Status' | Out-String).Trim() -replace '\s+',' ')]"
     Say 'system-task-output' 'INFO' (((Get-Content $res -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+', ' ')
     Say 'granted-dir-write' $(if (Test-Path "$dir\out\ok.txt") { 'PASS' } else { 'FAIL' }) "ok.txt exists=$(Test-Path "$dir\out\ok.txt") err=[$(((Get-Content "$dir\out\e1.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim())]"
-    Say 'ungranted-dir-write-denied' $(if (-not (Test-Path "$dir\denied\no.txt")) { 'PASS' } else { 'FAIL' }) "no.txt exists=$(Test-Path "$dir\denied\no.txt") err=[$(((Get-Content "$dir\out\e2.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+',' ')]"
+    Say 'ungranted-dir-write-denied' $(if (-not (Test-Path "$dir\denied\no.txt") -and (Test-Path "$dir\out\ok.txt")) { 'PASS' } else { 'FAIL' }) "no.txt exists=$(Test-Path "$dir\denied\no.txt") err=[$(((Get-Content "$dir\out\e2.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+',' ')]"
     $g = (Get-Content "$dir\out\g.txt" -Raw -ErrorAction SilentlyContinue) + ''
     Say 'token-is-appcontainer' $(if ($g -match [regex]::Escape($str) -or $g -match 'S-1-15-2-') { 'PASS' } else { 'FAIL' }) "groups mention container SID=$($g -match 'S-1-15-2-') (first 200: $(($g.Trim() -replace '\s+',' ').Substring(0,[Math]::Min(200,$g.Trim().Length))))"
     Say 'no-capability-no-network' 'INFO' "ping output=[$(((Get-Content "$dir\out\net.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+',' ')] (ICMP, not TCP: indicative only)"

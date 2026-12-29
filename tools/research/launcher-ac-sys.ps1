@@ -1,5 +1,8 @@
 # Runs as SYSTEM (scheduled task): launches cmd.exe inside an AppContainer into the interactive user session.
-param([Parameter(Mandatory)][string]$Sid, [Parameter(Mandatory)][uint32]$Session, [Parameter(Mandatory)][string]$Result, [Parameter(Mandatory)][string]$CmdLine)
+param([Parameter(Mandatory)][string]$ArgsFile)
+$a = Get-Content $ArgsFile -Raw | ConvertFrom-Json
+$Sid = $a.Sid; $Session = [uint32]$a.Session; $Result = $a.Result; $CmdLine = $a.CmdLine
+'started' | Out-File ($Result + '.started') -Encoding utf8
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices;
 public static class MgAC {
