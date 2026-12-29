@@ -18,8 +18,10 @@ public static class LtAC {
   [DllImport("kernel32.dll")] public static extern bool GetExitCodeProcess(IntPtr h, out uint code);
   [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h);
   [DllImport("kernel32.dll")] public static extern bool ProcessIdToSessionId(uint pid, out uint sid);
+  [StructLayout(LayoutKind.Sequential)] public struct SA { public int len; public IntPtr sd; public bool inh; }
+  [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string f, uint acc, uint share, ref SA sa, uint disp, uint fl, IntPtr t);
   // returns "ok|pid|session|exit|waitResult" or "ERR|<step>|<win32>"
-  public static string Launch(string acSid, string[] caps, string cmd, uint waitMs) {
+  public static string Launch(string acSid, string[] caps, string cmd, uint waitMs, string stdoutPath, uint extraFlags) {
     IntPtr sid; if (!ConvertStringSidToSid(acSid, out sid)) return "ERR|ConvertStringSidToSid|" + Marshal.GetLastWin32Error();
     IntPtr size = IntPtr.Zero; InitializeProcThreadAttributeList(IntPtr.Zero, 1, 0, ref size); IntPtr list = Marshal.AllocHGlobal(size);
     if (!InitializeProcThreadAttributeList(list, 1, 0, ref size)) return "ERR|InitList|" + Marshal.GetLastWin32Error();
@@ -31,8 +33,15 @@ public static class LtAC {
     }
     IntPtr scp = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(SECCAP))); Marshal.StructureToPtr(sc, scp, false);
     if (!UpdateProcThreadAttribute(list, 0, (IntPtr)0x20009, scp, (IntPtr)Marshal.SizeOf(typeof(SECCAP)), IntPtr.Zero, IntPtr.Zero)) return "ERR|UpdateAttr|" + Marshal.GetLastWin32Error();
-    SIEX si = new SIEX(); si.si.cb = Marshal.SizeOf(typeof(SIEX)); si.attrs = list; PI pi;
-    if (!CreateProcessW(null, cmd, IntPtr.Zero, IntPtr.Zero, false, 0x80000, IntPtr.Zero, "C:\\Windows\\System32", ref si, out pi)) return "ERR|CreateProcessW|" + Marshal.GetLastWin32Error();
+    SIEX si = new SIEX(); si.si.cb = Marshal.SizeOf(typeof(SIEX)); si.attrs = list; PI pi; bool inh = false; IntPtr hO = IntPtr.Zero, hI = IntPtr.Zero;
+    if (!string.IsNullOrEmpty(stdoutPath)) {
+      SA sa = new SA(); sa.len = Marshal.SizeOf(typeof(SA)); sa.inh = true;
+      hO = CreateFileW(stdoutPath, 0x40000000, 3, ref sa, 2, 0x80, IntPtr.Zero); if (hO == (IntPtr)(-1)) return "ERR|CreateFile stdout|" + Marshal.GetLastWin32Error();
+      hI = CreateFileW("NUL", 0x80000000, 3, ref sa, 3, 0x80, IntPtr.Zero);
+      si.si.flags = 0x100; si.si.hin = hI; si.si.hout = hO; si.si.herr = hO; inh = true;
+    }
+    if (!CreateProcessW(null, cmd, IntPtr.Zero, IntPtr.Zero, inh, 0x80000 | extraFlags, IntPtr.Zero, "C:\\Windows\\System32", ref si, out pi)) return "ERR|CreateProcessW|" + Marshal.GetLastWin32Error();
+    if (hO != IntPtr.Zero) { CloseHandle(hO); CloseHandle(hI); }
     uint ps; ProcessIdToSessionId((uint)pi.pid, out ps);
     uint w = WaitForSingleObject(pi.hp, waitMs); uint code = 0xFFFFFFFF; if (w == 0) GetExitCodeProcess(pi.hp, out code);
     CloseHandle(pi.hp); CloseHandle(pi.ht);
@@ -46,7 +55,7 @@ while (-not (Test-Path "$Root\stop")) {
   foreach ($f in Get-ChildItem "$Root\req" -Filter *.req.json -ErrorAction SilentlyContinue) {
     $r = Get-Content $f.FullName -Raw | ConvertFrom-Json; Remove-Item $f.FullName -Force
     $t0 = [DateTime]::UtcNow
-    $res = try { [LtAC]::Launch($r.sid, @($r.caps), $r.cmd, [uint32]$r.waitMs) } catch { "ERR|exception|" + $_.Exception.Message }
+    $res = try { [LtAC]::Launch($r.sid, @($r.caps), $r.cmd, [uint32]$r.waitMs, [string]$r.stdout, [uint32]$r.flags) } catch { "ERR|exception|" + $_.Exception.Message }
     $p = $res -split '\|'
     $o = [ordered]@{ id = $r.id; raw = $res; startedUtc = $t0.ToString('o'); endedUtc = [DateTime]::UtcNow.ToString('o')
       launcherPid = $PID; launcherUser = "$env:USERDOMAIN\$env:USERNAME"; launcherSession = $me.SessionId; launcherInteractive = [Environment]::UserInteractive }

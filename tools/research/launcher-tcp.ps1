@@ -43,10 +43,15 @@ function StartServer($tag, $bind) {
 }
 function Parse($txt) { try { return ($txt | ConvertFrom-Json) } catch { return $null } }
 
-function AcRun($tag, $caps, $exe, $argStr, $waitMs = 25000) {
+function AcRun($tag, $caps, $exe, $argStr, $waitMs = 25000, $via = 'direct') {
   $script:seq++; $id = ('{0:D3}-{1}' -f $script:seq, $tag); $of = "$root\out\$id.txt"
-  $cmd = "C:\Windows\System32\cmd.exe /c $exe $argStr > $of 2>&1"
-  $req = [ordered]@{ id = $id; sid = $acSid; caps = @($caps); cmd = $cmd; waitMs = $waitMs }
+  # via: direct = launcher creates the exe itself with an inherited stdout handle (no cmd.exe); cmd = cmd.exe /c redirect; detached = direct + DETACHED_PROCESS
+  switch ($via) {
+    'cmd' { $cmd = "C:\Windows\System32\cmd.exe /c $exe $argStr > $of 2>&1"; $so = ''; $fl = 0 }
+    'detached' { $cmd = "$exe $argStr"; $so = $of; $fl = 0x8 }
+    default { $cmd = "$exe $argStr"; $so = $of; $fl = 0x08000000 }
+  }
+  $req = [ordered]@{ id = $id; sid = $acSid; caps = @($caps); cmd = $cmd; waitMs = $waitMs; stdout = $so; flags = $fl }
   ($req | ConvertTo-Json) | Out-File "$root\req\$id.tmp" -Encoding ascii; Move-Item "$root\req\$id.tmp" "$root\req\$id.req.json" -Force
   $t0 = NowIso; $rf = "$root\resp\$id.resp.json"
   for ($i = 0; $i -lt (($waitMs / 100) + 200) -and -not (Test-Path $rf); $i++) { Start-Sleep -Milliseconds 100 }
@@ -83,14 +88,21 @@ function Cause($a) {
 }
 function Obs($a) { "obs=$(if ($null -eq $a.success) { 'NO-OUTPUT' } elseif ($a.success) { 'CONNECTED' } else { 'FAILED' }) win32=$($a.win32) name=$($a.errorName) ms=$($a.elapsedMs) srvAcceptDelta=$($a.serverAcceptsDelta)" }
 
+function RunTO($exe, $argList, $ms) {
+  $of = "$root\rt-$([guid]::NewGuid().ToString('N')).txt"; $ef = "$of.err"
+  $p = Start-Process $exe -ArgumentList $argList -PassThru -WindowStyle Hidden -RedirectStandardOutput $of -RedirectStandardError $ef; $null = $p.Handle
+  $done = $p.WaitForExit($ms); $ec = if ($done) { $p.ExitCode } else { -999 }
+  $t = ((Get-Content $of -Raw -ErrorAction SilentlyContinue) + ' ' + (Get-Content $ef -Raw -ErrorAction SilentlyContinue))
+  return @{ exit = $ec; timedOut = (-not $done); out = $t }
+}
 function CapStart($name) {
-  $cab = "$root\cap-$name.cab"; $o = (& netsh.exe wfp capture start file=$cab 2>&1 | Out-String); $ok = ($LASTEXITCODE -eq 0)
+  $cab = "$root\cap-$name.cab"; $rr = RunTO 'netsh.exe' "wfp capture start file=`"$cab`"" 90000; $o = $rr.out; $ok = ($rr.exit -eq 0 -and -not $rr.timedOut)
   if ($ok) { $script:capActive = $true }; Say "capture-start-$name" $(if ($ok) { 'INFO' } else { 'FAIL' }) (($o -replace '\s+', ' ').Trim()); return @{ cab = $cab; ok = $ok; name = $name }
 }
 function CapStop($c) {
   if (-not $c.ok) { return }
-  $o = (& netsh.exe wfp capture stop 2>&1 | Out-String); $script:capActive = $false
-  Say "capture-stop-$($c.name)" $(if ($LASTEXITCODE -eq 0) { 'INFO' } else { 'FAIL' }) (($o -replace '\s+', ' ').Trim())
+  $rr = RunTO 'netsh.exe' 'wfp capture stop' 240000; $o = $rr.out; $script:capActive = $false
+  Say "capture-stop-$($c.name)" $(if ($rr.exit -eq 0 -and -not $rr.timedOut) { 'INFO' } else { 'FAIL' }) (($o -replace '\s+', ' ').Trim())
   $ex = "$root\cap-$($c.name)"; New-Item -ItemType Directory -Force $ex | Out-Null
   & tar.exe -xf $c.cab -C $ex 2>&1 | Out-Null
   if ((Get-Item $c.cab -ErrorAction SilentlyContinue).Length -lt 6MB) { Copy-Item $c.cab "$OutDir\raw\cap-$($c.name).cab" -ErrorAction SilentlyContinue }
@@ -110,7 +122,7 @@ function CapStop($c) {
     $xr.Close()
   }
   # map filter ids -> names via an independent engine dump
-  $fx = "$root\filters-$($c.name).xml"; & netsh.exe wfp show filters file=$fx 2>&1 | Out-Null
+  $fx = "$root\filters-$($c.name).xml"; [void](RunTO 'netsh.exe' "wfp show filters file=`"$fx`"" 120000)
   $ids = @($drops | ForEach-Object { $_.filterId } | Sort-Object -Unique)
   if ($ids.Count -gt 0 -and (Test-Path $fx)) {
     $set = New-Object Xml.XmlReaderSettings; $set.DtdProcessing = 'Ignore'; $xr = [Xml.XmlReader]::Create($fx, $set); [void]$xr.MoveToContent()
@@ -138,7 +150,7 @@ function CapStop($c) {
 try {
   # ------------------------------------------------------------------ environment + baseline
   $os = Get-CimInstance Win32_OperatingSystem
-  Say 'env' 'INFO' "os=$($os.Caption) build=$($os.BuildNumber) user=$($myUser.Name) sid=$mySid elevated=$(([Security.Principal.WindowsPrincipal]$myUser).IsInRole('Administrator')) orchestratorSession=$((Get-Process -Id $PID).SessionId) explorerSession=$exSess"
+  Say 'env' 'INFO' "os=$($os.Caption) build=$($os.BuildNumber) user=$($myUser.Name) sid=$mySid elevated=$((New-Object Security.Principal.WindowsPrincipal($myUser)).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) orchestratorSession=$((Get-Process -Id $PID).SessionId) explorerSession=$exSess"
   $base = Snapshot
   Say 'baseline' 'INFO' "filters_ours=$($base.ours) wfpEtwSessions=$($base.wfpEtw) fwRules=$($base.fwRules) loopbackExempt=[$($base.loopback)]"
   if ($base.ours -ne 0) { Say 'baseline-clean' 'FAIL' "unexpected pre-existing AppPermit WFP objects: $($base.state)" ; throw 'baseline not clean' }
@@ -168,6 +180,13 @@ try {
   $own = (Get-CimInstance Win32_Process -Filter "ProcessId=$launcherPid" | Invoke-CimMethod -MethodName GetOwner)
   $lsess = (Get-Process -Id $launcherPid).SessionId
   Say 'L1 launcher-runs-as-interactive-user' $(if (("$($own.Domain)\$($own.User)" -ne 'NT AUTHORITY\SYSTEM') -and $lsess -eq $exSess) { 'PASS' } else { 'FAIL' }) "owner=$($own.Domain)\$($own.User) session=$lsess explorerSession=$exSess (launcher was started by a SYSTEM task)"
+
+  # ------------------------------------------------------------------ D: how can a program be started inside the container? (variants; evidence for the launcher design)
+  foreach ($v in @(@('cmd-builtin', 'cmd', 'C:\Windows\System32\cmd.exe', '/c ver'), @('cmd-whoami', 'cmd', 'C:\Windows\System32\whoami.exe', '/all'), @('cmd-tokendump', 'cmd', "$root\bin\TokenDump.exe", ''), @('direct-whoami', 'direct', 'C:\Windows\System32\whoami.exe', '/user'), @('direct-tokendump', 'direct', "$root\bin\TokenDump.exe", ''), @('detached-tokendump', 'detached', "$root\bin\TokenDump.exe", ''))) {
+    $d = AcRun "diag-$($v[0])" @() $v[2] $v[3] 20000 $v[1]
+    Say "D $($v[0])" 'INFO' "via=$($v[1]) launch=[$($d.Resp.raw)] exit=$($d.Exit) out=[$((($d.Raw -replace '\s+', ' ').Trim()) | ForEach-Object { if ($_.Length -gt 160) { $_.Substring(0, 160) } else { $_ } })]"
+  }
+  Say 'D acl' 'INFO' ((icacls "$root\bin\TokenDump.exe" | Out-String) -replace '\s+', ' ')
 
   # ------------------------------------------------------------------ L2-L6 token inspection from inside the container
   $t0 = AcRun 'token-nocap' @() "$root\bin\TokenDump.exe" ''
@@ -274,7 +293,7 @@ catch { Say 'EXCEPTION' 'FAIL' ($_.Exception.Message + ' @ ' + $_.InvocationInfo
 finally {
   # ------------------------------------------------------------------ cleanup + stability checks
   try { if ($script:holder -and -not $script:holder.HasExited) { $script:holder.Kill() } } catch {}
-  if ($script:capActive) { & netsh.exe wfp capture stop 2>&1 | Out-Null; Say 'cleanup-capture' 'INFO' 'capture was still active -> stopped' }
+  if ($script:capActive) { [void](RunTO 'netsh.exe' 'wfp capture stop' 240000); Say 'cleanup-capture' 'INFO' 'capture was still active -> stopped' }
   New-Item -ItemType File -Force "$root\stop" | Out-Null
   for ($i = 0; $i -lt 100 -and -not (Test-Path "$root\launcher.stopped"); $i++) { Start-Sleep -Milliseconds 100 }
   $lstop = Test-Path "$root\launcher.stopped"
