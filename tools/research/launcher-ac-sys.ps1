@@ -49,4 +49,6 @@ public static class MgAC {
 '@
 $ctl = try { [MgAC]::Control($Session, 'C:\Windows\System32\cmd.exe /c exit 0') } catch { "ctl exception: $($_.Exception.Message)" }
 $out = try { [MgAC]::Launch($Session, $Sid, $CmdLine) } catch { "exception: $($_.Exception.Message)" }
-"caller=$([Security.Principal.WindowsIdentity]::GetCurrent().Name) [$ctl] [$out] cmdExists=$(Test-Path C:\Windows\System32\cmd.exe)" | Out-File $Result -Encoding utf8
+$helperCmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ' + (Join-Path $PSScriptRoot 'launcher-ac-helper.ps1') + ' -ArgsFile ' + $ArgsFile
+$h = try { [MgAC]::Control($Session, $helperCmd) } catch { "helper launch exception: $($_.Exception.Message)" }
+"caller=$([Security.Principal.WindowsIdentity]::GetCurrent().Name) [$ctl] [direct: $out] [helper start: $h]" | Out-File $Result -Encoding utf8

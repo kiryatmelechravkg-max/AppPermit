@@ -219,11 +219,12 @@ public static class MgProf {
     Remove-Item "$res.started" -Force -ErrorAction SilentlyContinue
     $tr = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSScriptRoot\launcher-ac-sys.ps1 -ArgsFile $dir\args.json"
     schtasks /create /tn $task /tr $tr /sc once /st 00:00 /ru SYSTEM /f 2>&1 | Out-Null
-    Remove-Item $res -Force -ErrorAction SilentlyContinue
+    Remove-Item $res, "$res.helper" -Force -ErrorAction SilentlyContinue
     schtasks /run /tn $task 2>&1 | Out-Null
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    while ($sw.Elapsed.TotalSeconds -lt 60 -and -not (Test-Path $res)) { Start-Sleep 2 }
+    while ($sw.Elapsed.TotalSeconds -lt 90 -and -not (Test-Path "$res.helper")) { Start-Sleep 2 }
     Start-Sleep 3
+    Say 'helper-result' 'INFO' (((Get-Content "$res.helper" -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+', ' ')
     Say 'task-script-started' $(if (Test-Path "$res.started") { 'INFO' } else { 'FAIL' }) "started marker=$(Test-Path "$res.started") task=[$((schtasks /query /tn 'mg-research-ac' /v /fo list 2>&1 | Select-String 'Last Result|Status' | Out-String).Trim() -replace '\s+',' ')]"
     Say 'system-task-output' 'INFO' (((Get-Content $res -Raw -ErrorAction SilentlyContinue) + '').Trim() -replace '\s+', ' ')
     Say 'granted-dir-write' $(if (Test-Path "$dir\out\ok.txt") { 'PASS' } else { 'FAIL' }) "ok.txt exists=$(Test-Path "$dir\out\ok.txt") err=[$(((Get-Content "$dir\out\e1.txt" -Raw -ErrorAction SilentlyContinue) + '').Trim())]"
