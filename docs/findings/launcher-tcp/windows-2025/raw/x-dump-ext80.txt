@@ -49,14 +49,14 @@
 			</action>
 			<rawContext>0</rawContext>
 			<reserved />
-			<filterId>80089</filterId>
+			<filterId>80027</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>288234499320315904</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{2cbea70a-f1fd-4588-abf8-31644b5e7fc4}</filterKey>
+			<filterKey>{6b762d8d-6573-4a79-8445-e62c2ca52dfc}</filterKey>
 			<displayData>
 				<name>UWP Default Outbound Block Rule</name>
 				<description>This is the UWP Default Outbound Block filter. This filter blocks any outbound packets from UWP apps that do not have the correct capability tokens for the resource they are trying to reach.</description>
@@ -67,7 +67,7 @@
 			</flags>
 			<providerKey>FWPM_PROVIDER_MPSSVC_APP_ISOLATION</providerKey>
 			<providerData>
-				<data>df01000000000000</data>
+				<data>d701000000000000</data>
 				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
@@ -89,16 +89,16 @@
 				<type>FWP_ACTION_BLOCK</type>
 				<filterType />
 			</action>
-			<providerContextKey>{7059d5a0-287b-4eb9-8d62-17d79be89215}</providerContextKey>
+			<providerContextKey>{858240f0-587d-47d7-a40f-517b0f8c560d}</providerContextKey>
 			<reserved />
-			<filterId>79489</filterId>
+			<filterId>79436</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>274877906944</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{157caa35-12bd-49f0-b0b7-d88cf553d5d0}</filterKey>
+			<filterKey>{0e61384b-69af-4d27-97ec-273cc75b9e97}</filterKey>
 			<displayData>
 				<name>WSH Default Outbound Block</name>
 				<description>Blocks all outbound traffic for services who have been network hardened</description>
@@ -130,14 +130,14 @@
 			</action>
 			<providerContextKey>{de04f4bd-a953-47f6-b1b6-eb6e24a546d6}</providerContextKey>
 			<reserved />
-			<filterId>79947</filterId>
+			<filterId>79882</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>137438953472</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{ffdaaf51-560c-46c6-93e9-cb3dbe8aa67d}</filterKey>
+			<filterKey>{6d60a8dd-4bb1-4638-80c1-95c8a0db278e}</filterKey>
 			<displayData>
 				<name>Default Outbound</name>
 				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
@@ -145,7 +145,7 @@
 			<flags />
 			<providerKey>FWPM_PROVIDER_MPSSVC_WF</providerKey>
 			<providerData>
-				<data>da01000000000000</data>
+				<data>d201000000000000</data>
 				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
@@ -178,14 +178,14 @@
 			</action>
 			<rawContext>0</rawContext>
 			<reserved />
-			<filterId>79474</filterId>
+			<filterId>79421</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>9223372036854777840</uint64>
 			</effectiveWeight>
 		</item>
 <item>
-			<filterKey>{8121e257-553c-444b-8500-ce01ae5e9ebc}</filterKey>
+			<filterKey>{6ea4e4af-b9e3-497f-8d37-5706af89a2f3}</filterKey>
 			<displayData>
 				<name>Default Outbound</name>
 				<description>This is the default outbound filter which blocks or permits traffic based on user configured default settings</description>
@@ -193,7 +193,7 @@
 			<flags />
 			<providerKey>FWPM_PROVIDER_MPSSVC_WF</providerKey>
 			<providerData>
-				<data>da01000000000000</data>
+				<data>d201000000000000</data>
 				<asString>........</asString>
 			</providerData>
 			<layerKey>FWPM_LAYER_ALE_AUTH_CONNECT_V4</layerKey>
@@ -209,7 +209,7 @@
 			</action>
 			<rawContext>0</rawContext>
 			<reserved />
-			<filterId>79478</filterId>
+			<filterId>79425</filterId>
 			<effectiveWeight>
 				<type>FWP_UINT64</type>
 				<uint64>3458764513820540928</uint64>
@@ -224,9 +224,6 @@ WFP Built-in MPSSVC Quarantine Sublayer | weight=4 | FWPM_SUBLAYER_MPSSVC_QUARAN
 WFP Built-in MPSSVC Enterprise Data Protection Sublayer | weight=5 | FWPM_SUBLAYER_MPSSVC_EDP
 WFP Built-in MPSSVC Tenant Restrictions Sublayer | weight=6 | FWPM_SUBLAYER_MPSSVC_TENANT_RESTRICTIONS
 WFP Built-in MPSSVC App Isolation Sublayer | weight=7 | FWPM_SUBLAYER_MPSSVC_APP_ISOLATION
-Windows NAT forward sublayer | weight=8 | {d4eee78b-6534-4ffb-88f5-2b6b089f73cc}
-Windows NAT forward sublayer | weight=9 | {159f0022-a30f-4c47-9ecd-1d389223e823}
-Windows NAT forward sublayer | weight=10 | {c217705d-2fe6-462f-8b3f-ecfb4771b8bb}
 Disabling outgoing to 168.63.129.16 except for agent | weight=255 | {f1f6b006-7972-4122-9597-9bd2a720751a}
 Disabling outgoing to 168.63.129.16 except for agent | weight=256 | {7ad92418-6582-4371-96f1-703ce4f99418}
 Disabling outgoing to 168.63.129.16 except for agent | weight=257 | {e15ef742-39a7-40e5-884c-360789676811}
