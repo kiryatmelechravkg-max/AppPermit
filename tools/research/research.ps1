@@ -15,7 +15,9 @@ function RunExe([string]$File, [string]$Arguments, [int]$TimeoutSec = 30) {
   $so = Join-Path $root ('o-' + [guid]::NewGuid().ToString('N') + '.txt'); $se = $so + '.err'
   try {
     $p = Start-Process -FilePath $File -ArgumentList $Arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $so -RedirectStandardError $se
+    $null = $p.Handle
     if (-not $p.WaitForExit($TimeoutSec * 1000)) { try { $p.Kill() } catch {}; return @{ Exit = -999; Out = 'TIMEOUT'; Err = '' } }
+    $p.WaitForExit()
     return @{ Exit = $p.ExitCode; Out = ((Get-Content $so -Raw -ErrorAction SilentlyContinue) + ''); Err = ((Get-Content $se -Raw -ErrorAction SilentlyContinue) + '') }
   } catch { return @{ Exit = -998; Out = ''; Err = $_.Exception.Message } }
 }
@@ -46,15 +48,19 @@ switch ($Probe) {
     Say 'readback' $(if ("$rb" -eq 'ON') { 'PASS' } else { 'FAIL' }) "DisallowChildProcessCreation=$rb"
     $a = RunExe $exe '/c ping -n 1 127.0.0.1'
     $blocked = -not ($a.Out -match 'Reply from|Antwort')
-    Say 'child-blocked-by-image-name-policy' $(if ($blocked) { 'PASS' } else { 'FAIL' }) "exit=$($a.Exit) out=$(($a.Out + $a.Err).Trim() -replace '\s+',' ')"
+    Say 'child-blocked-by-image-name-policy' $(if ($blocked -and $a.Exit -ne -998) { 'PASS' } else { 'FAIL' }) "exit=$($a.Exit) out=[$(($a.Out + $a.Err).Trim() -replace '\s+',' ')]"
     $other = CopyExe "$env:WINDIR\System32\cmd.exe" "$root\mit2" 'mgtest.exe'
     $o = RunExe $other '/c ping -n 1 127.0.0.1'
     Say 'same-name-other-path-also-restricted' 'INFO' $(if ($o.Out -match 'Reply from') { 'NO: path-specific' } else { 'YES: policy is by image NAME, not path (identity limitation)' })
   } catch { Say 'error' 'FAIL' $_.Exception.Message }
   finally {
-    try { Set-ProcessMitigation -Name 'mgtest.exe' -Remove -ErrorAction Stop } catch { Say 'cleanup' 'FAIL' $_.Exception.Message }
+    try { Set-ProcessMitigation -Name 'mgtest.exe' -Disable DisallowChildProcessCreation -ErrorAction Stop; Say 'cleanup-disable-cmdlet' 'INFO' "readback=$((Get-ProcessMitigation -Name 'mgtest.exe').ChildProcess.DisallowChildProcessCreation)" } catch { Say 'cleanup-disable-cmdlet' 'INFO' $_.Exception.Message }
+    $ifeo = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\mgtest.exe'
+    Say 'ifeo-key-after-disable' 'INFO' "exists=$(Test-Path $ifeo)"
+    Remove-Item $ifeo -Recurse -Force -ErrorAction SilentlyContinue
+    Say 'ifeo-key-after-registry-delete' 'INFO' "exists=$(Test-Path $ifeo)"
     $r = RunExe $exe '/c ping -n 1 127.0.0.1'
-    Say 'after-remove-child-allowed' $(if ($r.Out -match 'Reply from') { 'PASS' } else { 'FAIL' }) "exit=$($r.Exit)"
+    Say 'after-cleanup-child-allowed' $(if ($r.Out -match 'Reply from') { 'PASS' } else { 'FAIL' }) "exit=$($r.Exit)"
   }
 }
 
@@ -80,7 +86,11 @@ switch ($Probe) {
     Set-AppLockerPolicy -XmlPolicy "$root\al.xml" -ErrorAction Stop
     Say 'policy-set' 'PASS' 'Set-AppLockerPolicy (local) accepted'
     Set-Service AppIDSvc -StartupType Manual -ErrorAction SilentlyContinue
-    Start-Service AppIDSvc -ErrorAction SilentlyContinue
+    try { Start-Service AppIDSvc -ErrorAction Stop } catch { Say 'start-service' 'INFO' $_.Exception.Message }
+    Say 'sc-start' 'INFO' ((sc.exe start appidsvc 2>&1 | Out-String).Trim() -replace '\s+',' ')
+    Start-Sleep 3
+    Say 'appidsvc-after-start' 'INFO' "$((Get-Service AppIDSvc).Status); appid driver: $((sc.exe query appid 2>&1 | Out-String).Trim() -replace '\s+',' ')"
+    try { Say 'effective-policy' 'INFO' "$(([xml](Get-AppLockerPolicy -Effective -Xml)).AppLockerPolicy.RuleCollection.ChildNodes.Count) rule nodes" } catch { Say 'effective-policy' 'INFO' $_.Exception.Message }
     $enforced = $false; $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.Elapsed.TotalSeconds -lt 45 -and -not $enforced) {
       $r = RunExe $b '/c echo hi' 10
@@ -115,7 +125,9 @@ switch ($Probe) {
       $now = (Get-MpPreference).EnableControlledFolderAccess
       Say 'cfa-enable' $(if ($now -eq 1) { 'PASS' } else { 'FAIL' }) "now=$now (tamper protection/policy may refuse)"
       $r = RunExe $exe "-NoProfile -Command ""try { Set-Content -Path '$target' -Value x -ErrorAction Stop; 'WROTE' } catch { 'DENIED ' + `$_.Exception.Message }"""
-      Say 'untrusted-exe-write-to-documents' $(if ($r.Out -match 'DENIED') { 'PASS' } else { 'FAIL' }) "$(($r.Out + $r.Err).Trim() -replace '\s+',' ')"
+      $st = if (-not $m.RealTimeProtectionEnabled) { 'INFO' } elseif ($r.Out -match 'DENIED') { 'PASS' } else { 'FAIL' }
+      if (-not $m.RealTimeProtectionEnabled) { Say 'cfa-note' 'INFO' 'NOT TESTABLE here: Defender real-time protection is off on the runner, CFA is inert. The result below is no evidence either way.' }
+      Say 'untrusted-exe-write-to-documents' $st "$(($r.Out + $r.Err).Trim() -replace '\s+',' ')"
     } finally {
       try { Set-MpPreference -EnableControlledFolderAccess $old -ErrorAction Stop } catch { Say 'cleanup' 'FAIL' $_.Exception.Message }
       Remove-Item $target -Force -ErrorAction SilentlyContinue
@@ -128,7 +140,8 @@ switch ($Probe) {
   try {
     New-NetQosPolicy -Name $name -AppPathNameMatchCondition 'mgtest.exe' -ThrottleRateActionBitsPerSecond 1000000 -PolicyStore ActiveStore -ErrorAction Stop | Out-Null
     $p = Get-NetQosPolicy -Name $name -PolicyStore ActiveStore -ErrorAction Stop
-    Say 'defined-and-readback' $(if ($p.ThrottleRateActionBitsPerSecond -eq 1000000) { 'PASS' } else { 'FAIL' }) "app=$($p.AppPathNameMatchCondition) rate=$($p.ThrottleRateActionBitsPerSecond)"
+    $txt = ($p | Format-List * | Out-String).Trim() -replace '\s+',' '
+    Say 'defined-and-readback' $(if ($p.AppPathNameMatchCondition -eq 'mgtest.exe' -and $txt -match '1000000') { 'PASS' } else { 'FAIL' }) $txt
     Say 'throttle-measured' 'INFO' 'NOT MEASURED: policy exists, actual throttling was not tested (loopback is not shaped; needs a real NIC test). Do not present as enforced.'
   } catch { Say 'error' 'FAIL' $_.Exception.Message }
   finally { Remove-NetQosPolicy -Name $name -PolicyStore ActiveStore -Confirm:$false -ErrorAction SilentlyContinue
@@ -174,7 +187,8 @@ public static class MgJob {
   $profiles = Get-NetFirewallProfile | ForEach-Object { "$($_.Name)=$($_.Enabled)" }
   Say 'profiles' 'INFO' "$($profiles -join ' ') ip=$ip"
   $l = New-Object Net.Sockets.TcpListener([Net.IPAddress]::Any, 0); $l.Start(); $port = $l.LocalEndpoint.Port
-  $cmd = "try { `$c = New-Object Net.Sockets.TcpClient; `$c.Connect('$ip', $port); 'CONNECTED' } catch { 'FAILED ' + `$_.Exception.Message }"
+  $cmd = "try { `$c = New-Object Net.Sockets.TcpClient; `$t = `$c.ConnectAsync('1.1.1.1', 443); if (`$t.Wait(6000) -and `$c.Connected) { 'CONNECTED' } else { 'FAILED timeout' } } catch { 'FAILED ' + `$_.Exception.Message }"
+  $cmdLocal = "try { `$c = New-Object Net.Sockets.TcpClient; `$c.Connect('$ip', $port); 'CONNECTED' } catch { 'FAILED ' + `$_.Exception.Message }"
   $rule = 'mg-research-block'
   try {
     $b = RunExe $exe "-NoProfile -Command ""$cmd"""
@@ -186,6 +200,8 @@ public static class MgJob {
     Say 'builtin-rule-blocks-by-path' $(if ($x.Out -match 'FAILED') { 'PASS' } else { 'FAIL' }) "$($x.Out.Trim() -replace '\s+',' ')"
     $c = RunExe $ps "-NoProfile -Command ""$cmd"""
     Say 'other-exe-unaffected' $(if ($c.Out -match 'CONNECTED') { 'PASS' } else { 'FAIL' }) "$($c.Out.Trim())"
+    $own = RunExe $exe "-NoProfile -Command ""$cmdLocal"""
+    Say 'blocked-exe-to-own-ip' 'INFO' "$($own.Out.Trim() -replace '\s+',' ') (local-address traffic; compare with the external result)"
     $lo = RunExe $exe "-NoProfile -Command ""try { `$c = New-Object Net.Sockets.TcpClient; `$c.Connect('127.0.0.1', $port); 'CONNECTED' } catch { 'FAILED' }"""
     Say 'loopback-same-exe' 'INFO' "$($lo.Out.Trim()) (our WFP rules blocked loopback in 3.2.x; compare)"
   } catch { Say 'error' 'FAIL' $_.Exception.Message }
@@ -215,6 +231,9 @@ public static class MgJob {
   $starts = [regex]::Matches($x, '<EventID[^>]*>1</EventID>').Count
   Say 'events-captured' $(if ($starts -gt 0) { 'PASS' } else { 'FAIL' }) "process-start events=$starts"
   Say 'sees-our-exe' $(if ($x -match 'mgtest\.exe') { 'PASS' } else { 'FAIL' }) 'ImageName mgtest.exe present'
+  $names = [regex]::Matches($x, 'Name=.ImageName.[^>]*>([^<]+)<') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+  Say 'image-names-seen' 'INFO' ($names -join '; ')
+  Say 'ping-run' 'INFO' "exit=$($r.Exit) out=$(($r.Out).Trim() -replace '\s+',' ')"
   Say 'sees-child-ping' $(if ($x -match 'PING\.EXE|ping\.exe') { 'PASS' } else { 'FAIL' }) 'child of mgtest.exe present'
   Say 'parent-pid-present' $(if ($x -match 'ParentProcessID') { 'PASS' } else { 'FAIL' }) 'ParentProcessID field'
   Say 'limits' 'INFO' 'ETW = detect after the fact. It cannot BLOCK process creation. Latency/overhead not measured.'
