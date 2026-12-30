@@ -4,10 +4,12 @@ cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=341 loopbackEx
 cloud | I0 test user is a standard user | PASS | mgpoc_user
 cloud | I0 service installed (LocalSystem), pipe up, ping answered by the real service | FAIL | startToPingMs=-1 state=4 RUNNING
 cloud | I0 diag raw ping | INFO | 
-cloud | I0 diag pipe/proc/log | INFO | pipeUp=True proc=2716 log=[2026-12-30T07:08:56.3189576Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe] files=MgSvc.exe,mgsvc.json,mgsvc.log
-cloud | EXCEPTION | FAIL | service did not come up @ line 53
+cloud | I0 diag MgSvc.exe client | INFO |  
+cloud | I0 diag streamreader ping | INFO | 
+cloud | I0 diag pipe/proc/log | INFO | pipeUp=True proc=8136 log=[   --- End of inner exception stack trace --- //    at System.Text.Json.JsonSerializerOptions.GetOrCreateDefaultOptionsInstance() //    at System.Text.Json.JsonSerializerOptions.get_Default() //    at Worker.Err(String m) //    at Worker.Dispatch(String json, String who, String sid, Boolean admin) //    at Worker.Handle(NamedPipeServerStream s)] files=MgSvc.exe,mgsvc.json,mgsvc.log
+cloud | EXCEPTION | FAIL | service did not come up @ line 55
 cloud | S7 service and test user removed | PASS | 
-cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=DF2EBBC88029EE9F clean=True
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=AC226B2478B93344 clean=True
 cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
 cloud | S3 loopback exemptions unchanged | PASS | 
 cloud | S4 firewall rule count unchanged | PASS | before=341 after=341
