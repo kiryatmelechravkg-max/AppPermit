@@ -1,2 +1,2 @@
-﻿{"op":"net.connect","target":"172.30.224.1:50370","success":true,"elapsedMs":14,"pid":7872,"extra":{"local":"172.30.224.1:50387","remote":"172.30.224.1:50370","banner":"OK"}}
+﻿{"op":"net.connect","target":"172.29.240.1:50140","success":true,"elapsedMs":16,"pid":8540,"extra":{"local":"172.29.240.1:55140","remote":"172.29.240.1:50140","banner":"OK"}}
 
