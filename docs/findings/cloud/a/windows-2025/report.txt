@@ -1,0 +1,98 @@
+﻿
+cloud | env | INFO | os=Microsoft Windows Server 2025 Datacenter build=26100 user=runnervm8z2it\runneradmin session=2
+cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=341 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+cloud | servers | INFO | t4=50369 u4=52144 tA=50370 uA=52145 t6=50371 u6=52146 own4=172.30.224.1
+cloud | N1 tcp-lo baseline blocked-copy before rule | PASS | expected=connect obs=OK win32= name= ms=40 serverSaw=1
+cloud | capture-start-n1-tcp-lo | INFO | 
+cloud | hold out4 127.0.0.1:50369 | INFO | READY pid=608 id=79505 layer=out4 addr=127.0.0.1 port=50369 
+cloud | N1 tcp-lo BLOCK blocked exe | PASS | expected=blocked obs=FAILED win32=10013 name=AccessDenied ms=12 serverSaw=0
+cloud | N1 tcp-lo ALLOW other exe unaffected | PASS | expected=connect obs=OK win32= name= ms=14 serverSaw=1
+cloud | N1 tcp-lo ALLOW blocked exe, other port (port scoping) | PASS | expected=connect obs=OK win32= name= ms=36 serverSaw=1
+cloud | capture-stop-n1-tcp-lo | INFO | 
+cloud | capture-parse-n1-tcp-lo | INFO | drops=1 distinctFilterIds=66222,66633,77813,79505
+cloud | N1 tcp-lo attribution (drop carries our filter id 79505) | PASS | events=1; engine dump: [name=MG POC cloud-A BLOCK out4 key={b1a3c0de-3300-4330-9a33-0000000330a1} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_BLOCK]
+cloud | N1 tcp-lo rule removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=7297443AD46806AD clean=True
+cloud | N1 tcp-lo after removal blocked copy connects again | PASS | expected=connect obs=OK win32= name= ms=14 serverSaw=1
+cloud | N1 udp-lo baseline blocked-copy before rule | PASS | expected=connect obs=OK win32= name= ms=40 serverSaw=1
+cloud | capture-start-n1-udp-lo | INFO | 
+cloud | hold out4 127.0.0.1:52144 | INFO | READY pid=10172 id=79506 layer=out4 addr=127.0.0.1 port=52144 
+cloud | N1 udp-lo BLOCK blocked exe | PASS | expected=blocked obs=FAILED win32= name=Timeout ms=2511 serverSaw=0
+cloud | N1 udp-lo ALLOW other exe unaffected | PASS | expected=connect obs=OK win32= name= ms=11 serverSaw=1
+cloud | N1 udp-lo ALLOW blocked exe, other port (port scoping) | PASS | expected=connect obs=OK win32= name= ms=40 serverSaw=1
+cloud | capture-stop-n1-udp-lo | INFO | 
+cloud | capture-parse-n1-udp-lo | INFO | drops=1 distinctFilterIds=66222,66633,77813,79506
+cloud | N1 udp-lo attribution (drop carries our filter id 79506) | PASS | events=1; engine dump: [name=MG POC cloud-A BLOCK out4 key={b1a3c0de-3300-4330-9a33-0000000330a1} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_BLOCK]
+cloud | N1 udp-lo rule removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=7297443AD46806AD clean=True
+cloud | N1 udp-lo after removal blocked copy connects again | PASS | expected=connect obs=OK win32= name= ms=11 serverSaw=1
+cloud | N1 tcp-own baseline blocked-copy before rule | PASS | expected=connect obs=OK win32= name= ms=14 serverSaw=1
+cloud | capture-start-n1-tcp-own | INFO | 
+cloud | hold out4 172.30.224.1:50370 | INFO | READY pid=6040 id=79507 layer=out4 addr=172.30.224.1 port=50370 
+cloud | N1 tcp-own BLOCK blocked exe | PASS | expected=blocked obs=FAILED win32=10013 name=AccessDenied ms=12 serverSaw=0
+cloud | N1 tcp-own ALLOW other exe unaffected | PASS | expected=connect obs=OK win32= name= ms=14 serverSaw=1
+cloud | N1 tcp-own ALLOW blocked exe, other port (port scoping) | PASS | expected=connect obs=OK win32= name= ms=16 serverSaw=1
+cloud | capture-stop-n1-tcp-own | INFO | 
+cloud | capture-parse-n1-tcp-own | INFO | drops=0 distinctFilterIds=
+cloud | N1 tcp-own attribution (drop carries our filter id 79507) | FAIL | events=0; engine dump: []
+cloud | N1 tcp-own rule removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=7297443AD46806AD clean=True
+cloud | N1 tcp-own after removal blocked copy connects again | PASS | expected=connect obs=OK win32= name= ms=15 serverSaw=1
+cloud | N1 udp-own baseline blocked-copy before rule | PASS | expected=connect obs=OK win32= name= ms=11 serverSaw=1
+cloud | capture-start-n1-udp-own | INFO | 
+cloud | hold out4 172.30.224.1:52145 | INFO | READY pid=3764 id=79508 layer=out4 addr=172.30.224.1 port=52145 
+cloud | N1 udp-own BLOCK blocked exe | PASS | expected=blocked obs=FAILED win32= name=Timeout ms=2512 serverSaw=0
+cloud | N1 udp-own ALLOW other exe unaffected | PASS | expected=connect obs=OK win32= name= ms=11 serverSaw=1
+cloud | N1 udp-own ALLOW blocked exe, other port (port scoping) | PASS | expected=connect obs=OK win32= name= ms=11 serverSaw=1
+cloud | capture-stop-n1-udp-own | INFO | 
+cloud | capture-parse-n1-udp-own | INFO | drops=1 distinctFilterIds=66222,66633,77813,79508
+cloud | N1 udp-own attribution (drop carries our filter id 79508) | PASS | events=1; engine dump: [name=MG POC cloud-A BLOCK out4 key={b1a3c0de-3300-4330-9a33-0000000330a1} layerKey=FWPM_LAYER_ALE_AUTH_CONNECT_V4 action=FWP_ACTION_BLOCK]
+cloud | N1 udp-own rule removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=7297443AD46806AD clean=True
+cloud | N1 udp-own after removal blocked copy connects again | PASS | expected=connect obs=OK win32= name= ms=11 serverSaw=1
+cloud | N1 external UDP | NOT TESTED | no UDP echo service reachable on the internet from the runner that we control; external TCP block was measured in launcher-tcp (W3/W5)
+cloud | N2 lo baseline | PASS | listener=True client=obs=OK win32= name= ms=15 serverSaw=
+cloud | capture-start-n2-lo | INFO | 
+cloud | hold in4 127.0.0.1:50392 | INFO | READY pid=1148 id=79509 layer=in4 addr=127.0.0.1 port=50392 
+cloud | N2 lo BLOCK inbound for blocked exe | PASS | listener=success=False err= Timeout client=obs=FAILED win32= name=Timeout ms=2515 serverSaw=
+cloud | N2 lo ALLOW other exe as server (same port) | PASS | listener=True client=obs=OK win32= name= ms=16 serverSaw=
+cloud | capture-stop-n2-lo | INFO | 
+cloud | capture-parse-n2-lo | INFO | drops=2 distinctFilterIds=66218,66631,77807,79509
+cloud | N2 lo attribution (drop carries our filter id 79509) | PASS | events=2; engine dump: [name=MG POC cloud-A BLOCK in4 key={b1a3c0de-3300-4330-9a33-0000000330a1} layerKey=FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4 action=FWP_ACTION_BLOCK]
+cloud | N2 lo rule removed | PASS | 
+cloud | N2 own baseline | PASS | listener=True client=obs=OK win32= name= ms=15 serverSaw=
+cloud | capture-start-n2-own | INFO | 
+cloud | hold in4 172.30.224.1:50403 | INFO | READY pid=3728 id=79510 layer=in4 addr=172.30.224.1 port=50403 
+cloud | N2 own BLOCK inbound for blocked exe | PASS | listener=success=False err= Timeout client=obs=FAILED win32= name=Timeout ms=2509 serverSaw=
+cloud | N2 own ALLOW other exe as server (same port) | PASS | listener=True client=obs=OK win32= name= ms=15 serverSaw=
+cloud | capture-stop-n2-own | INFO | 
+cloud | capture-parse-n2-own | INFO | drops=2 distinctFilterIds=66218,66631,77807,79510
+cloud | N2 own attribution (drop carries our filter id 79510) | PASS | events=2; engine dump: [name=MG POC cloud-A BLOCK in4 key={b1a3c0de-3300-4330-9a33-0000000330a1} layerKey=FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4 action=FWP_ACTION_BLOCK]
+cloud | N2 own rule removed | PASS | 
+cloud | N3 tcp6 baseline before rule | PASS | expected=connect obs=OK win32= name= ms=36 serverSaw=1
+cloud | hold out6 -:50371 | INFO | READY pid=9768 id=79511 layer=out6 addr=- port=50371 
+cloud | N3 tcp6 BLOCK blocked exe | PASS | expected=blocked obs=FAILED win32=10013 name=AccessDenied ms=12 serverSaw=0
+cloud | N3 tcp6 ALLOW other exe | PASS | expected=connect obs=OK win32= name= ms=17 serverSaw=1
+cloud | N3 tcp6 rule removed | PASS | 
+cloud | N3 udp6 baseline before rule | PASS | expected=connect obs=OK win32= name= ms=44 serverSaw=1
+cloud | hold out6 -:52146 | INFO | READY pid=7484 id=79512 layer=out6 addr=- port=52146 
+cloud | N3 udp6 BLOCK blocked exe | PASS | expected=blocked obs=FAILED win32= name=Timeout ms=2514 serverSaw=0
+cloud | N3 udp6 ALLOW other exe | PASS | expected=connect obs=OK win32= name= ms=15 serverSaw=1
+cloud | N3 udp6 rule removed | PASS | 
+cloud | N3 IPv6 external / non-loopback | NOT TESTED | runner has no IPv6 route/global address (10051 NetworkUnreachable in launcher-tcp); MgWfp v6 filter supports ::1 only
+cloud | hold out4 127.0.0.1:50369 | INFO | READY pid=2776 id=79513 layer=out4 addr=127.0.0.1 port=50369 
+cloud | N4a identical copy at another path | INFO | obs=OK win32= name= ms=15 serverSaw=1 -> BYPASS CONFIRMED: rule follows the path, not the file content (documented limitation)
+cloud | N4b same path, different letter case | PASS | expected=blocked obs=FAILED win32=10013 name=AccessDenied ms=11 serverSaw=0
+cloud | N4c launched through a directory junction | INFO | obs=FAILED win32=10013 name=AccessDenied ms=12 serverSaw=0 -> blocked: kernel resolves the real path
+cloud | N4d launched through a hard link | INFO | obs=OK win32= name= ms=14 serverSaw=1 -> BYPASS: hard-link path is the app id
+cloud | N4e different binary replaced at the same path (update) | PASS | expected=still blocked (path rule) obs=FAILED win32=10013 name=AccessDenied ms=12 serverSaw=0 -> a path rule survives updates but cannot tell a legitimate update from a replacement
+cloud | N4f the blocked file renamed (new name, same folder) | INFO | obs=OK win32= name= ms=15 serverSaw=1 -> BYPASS: rename escapes a path rule
+cloud | N4 rule removed | PASS | 
+cloud | hold out4 127.0.0.1:50369 | INFO | READY pid=1804 id=79514 layer=out4 addr=127.0.0.1 port=50369 
+cloud | N5a blocked exe re-spawns itself | PASS | expected=child blocked too: childExit=1 out={"op":"net.connect","target":"127.0.0.1:50369","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":12,"pid":2304}
+cloud | N5b blocked exe starts a different program that connects | INFO | childExit=0 serverSaw=1 -> BYPASS CONFIRMED: child with another image path is not covered by the parent rule (documented limitation)
+cloud | N5c blocked exe starts PowerShell that connects | INFO | childExit=0 serverSaw=1 out=connected -> BYPASS CONFIRMED (interpreter)
+cloud | N5 rule removed | PASS | 
+cloud | S1b DLL side-loading into an allowed host | NOT TESTED | a DLL runs with the host process image path; by construction an app-id rule on the host decides, not the DLL. Not measured (no native DLL built in this round)
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=7297443AD46806AD clean=True
+cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
+cloud | S3 loopback exemptions unchanged | PASS | 
+cloud | S4 firewall rule count unchanged | PASS | before=341 after=341
+cloud | S5 temp dirs removed | PASS | root=False wroot=False
+cloud | S6 no leftover test processes | PASS | left=0
