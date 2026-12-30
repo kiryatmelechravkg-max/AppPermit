@@ -1,13 +1,15 @@
 ﻿
 cloud | env | INFO | os=Microsoft Windows Server 2025 Datacenter build=26100 user=runnervm8z2it\runneradmin session=2
-cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=344 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=341 loopbackExempt=[List Loopback Exempted AppContainers OK.]
 cloud | I0 test user is a standard user | PASS | mgpoc_user
 cloud | I0 service installed (LocalSystem), pipe up, ping answered by the real service | FAIL | startToPingMs=-1 state=4 RUNNING
-cloud | EXCEPTION | FAIL | service did not come up @ line 49
+cloud | I0 diag raw ping | INFO | 
+cloud | I0 diag pipe/proc/log | INFO | pipeUp=True proc=2716 log=[2026-12-30T07:08:56.3189576Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe] files=MgSvc.exe,mgsvc.json,mgsvc.log
+cloud | EXCEPTION | FAIL | service did not come up @ line 53
 cloud | S7 service and test user removed | PASS | 
-cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=BA2B321492481AC1 clean=True
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=DF2EBBC88029EE9F clean=True
 cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
 cloud | S3 loopback exemptions unchanged | PASS | 
-cloud | S4 firewall rule count unchanged | PASS | before=344 after=344
+cloud | S4 firewall rule count unchanged | PASS | before=341 after=341
 cloud | S5 temp dirs removed | PASS | root=False wroot=False
 cloud | S6 no leftover test processes | PASS | left=0
