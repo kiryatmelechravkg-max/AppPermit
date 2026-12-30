@@ -48,6 +48,8 @@ try {
   Say 'I0 service installed (LocalSystem), pipe up, ping answered by the real service' $(if ($ms -ge 0) { 'PASS' } else { 'FAIL' }) "startToPingMs=$ms state=$(SvcState)"
   if ($ms -lt 0) {
     Say 'I0 diag raw ping' 'INFO' (PipeCall '{"op":"ping"}' 'Identification' 3000 5000)
+    Say 'I0 diag MgSvc.exe client' 'INFO' ((& "$svcDir\MgSvc.exe" client '{"op":"ping"}' 2>&1 | Out-String) -replace '\s+', ' ')
+    try { $c = New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeDirection]::InOut, [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::Identification); $c.Connect(3000); $w = New-Object IO.StreamWriter($c); $w.NewLine = "`n"; $w.WriteLine('{"op":"ping"}'); $w.Flush(); $rd = New-Object IO.StreamReader($c); Say 'I0 diag streamreader ping' 'INFO' ($rd.ReadLine()); $c.Dispose() } catch { Say 'I0 diag streamreader ping' 'INFO' ('ERR ' + $_.Exception.Message) }
     Say 'I0 diag pipe/proc/log' 'INFO' "pipeUp=$(PipeUp) proc=$(Get-Process MgSvc -ErrorAction SilentlyContinue | ForEach-Object { $_.Id }) log=[$(SvcLogTail)] files=$((Get-ChildItem $svcDir | ForEach-Object { $_.Name }) -join ',')"
     Copy-Item "$svcDir\mgsvc.log" "$OutDir\raw\mgsvc.log" -ErrorAction SilentlyContinue
     throw 'service did not come up' }
