@@ -31,6 +31,8 @@ internal static class Program
         using var cts = durationMs > 0 ? new CancellationTokenSource(durationMs) : new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
 
+        if (o.ContainsKey("udp")) return await RunUdp(o, bind, port, logPath, cts.Token);
+
         var listener = new TcpListener(bind, port);
         listener.Start();
         var actualPort = ((IPEndPoint)listener.LocalEndpoint).Port;
@@ -69,6 +71,26 @@ internal static class Program
         }
 
         File.AppendAllText(logPath, JsonSerializer.Serialize(new { ts = DateTime.UtcNow.ToString("o"), @event = "stopped", count = accepted }) + "\n");
+        return 0;
+    }
+
+    // --udp: echo every datagram, log one JSON line per datagram ("event":"udp"). Cloud round A.
+    private static async Task<int> RunUdp(Dictionary<string, string> o, IPAddress bind, int port, string logPath, CancellationToken ct)
+    {
+        using var u = new UdpClient(new IPEndPoint(bind, port));
+        var actualPort = ((IPEndPoint)u.Client.LocalEndPoint!).Port;
+        File.WriteAllText(logPath, "");
+        if (o.TryGetValue("ready-file", out var readyFile)) File.WriteAllText(readyFile, actualPort.ToString());
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                var r = await u.ReceiveAsync(ct);
+                File.AppendAllText(logPath, JsonSerializer.Serialize(new { ts = DateTime.UtcNow.ToString("o"), @event = "udp", remote = r.RemoteEndPoint.ToString() }) + "\n");
+                try { await u.SendAsync(r.Buffer, r.RemoteEndPoint, ct); } catch { }
+            }
+        }
+        catch (OperationCanceledException) { }
         return 0;
     }
 

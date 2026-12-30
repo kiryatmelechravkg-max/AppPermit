@@ -211,6 +211,10 @@ internal static class Program
                     return Emit(await NetConnectAsync(opName, opts));
                 case "listen":
                     return Emit(await NetListenAsync(opName, opts));
+                case "udp": // cloud round A: send one datagram, wait for the NetServer --udp echo
+                    return Emit(await NetUdpAsync(opName, opts));
+                case "child": // cloud round A: run another program and report its exit code/output (bypass tests)
+                    return Emit(NetChild(opName, opts));
                 default:
                     return Refuse(opName, null, "UsageError", $"unknown net operation '{op}'");
             }
@@ -274,6 +278,48 @@ internal static class Program
         {
             return Failure(opName, target, sw, e);
         }
+    }
+
+    private static async Task<ProbeResult> NetUdpAsync(string opName, Dictionary<string, string> o)
+    {
+        var host = o["host"]; var port = int.Parse(o["port"]);
+        var timeoutMs = o.TryGetValue("timeout-ms", out var t) ? int.Parse(t) : 3000;
+        var target = $"{host}:{port}/udp"; var sw = Stopwatch.StartNew();
+        try
+        {
+            var ip = IPAddress.TryParse(host, out var parsed) ? parsed : (await Dns.GetHostAddressesAsync(host))[0];
+            using var c = new UdpClient(ip.AddressFamily);
+            c.Connect(ip, port);
+            await c.SendAsync(Encoding.ASCII.GetBytes("ping"));
+            using var cts = new CancellationTokenSource(timeoutMs);
+            var r = await c.ReceiveAsync(cts.Token);
+            return Success(opName, target, sw, new Dictionary<string, object?> { ["local"] = c.Client.LocalEndPoint?.ToString(), ["reply"] = Encoding.ASCII.GetString(r.Buffer) });
+        }
+        catch (OperationCanceledException)
+        {
+            return new ProbeResult(opName, target, false, null, "Timeout", $"no reply within {timeoutMs} ms", sw.ElapsedMilliseconds, Environment.ProcessId, null);
+        }
+        catch (SocketException se)
+        {
+            return new ProbeResult(opName, target, false, se.NativeErrorCode, se.SocketErrorCode.ToString(), se.Message, sw.ElapsedMilliseconds, Environment.ProcessId, null);
+        }
+        catch (Exception e) { return Failure(opName, target, sw, e); }
+    }
+
+    private static ProbeResult NetChild(string opName, Dictionary<string, string> o)
+    {
+        var sw = Stopwatch.StartNew(); var exe = o["exe"]; var a = o.TryGetValue("args", out var x) ? x : "";
+        try
+        {
+            var psi = new ProcessStartInfo(exe, a) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+            using var p = Process.Start(psi)!;
+            var so = p.StandardOutput.ReadToEndAsync(); var se = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(30000)) { try { p.Kill(true); } catch { } return new ProbeResult(opName, exe, false, null, "Timeout", "child timed out", sw.ElapsedMilliseconds, Environment.ProcessId, null); }
+            var outText = (so.Result + " " + se.Result).Trim(); if (outText.Length > 600) outText = outText[..600];
+            var extra = new Dictionary<string, object?> { ["childPid"] = p.Id, ["childExit"] = p.ExitCode, ["childOutput"] = outText };
+            return p.ExitCode == 0 ? Success(opName, exe, sw, extra) : new ProbeResult(opName, exe, false, p.ExitCode, "ChildExit", "child exited non-zero", sw.ElapsedMilliseconds, Environment.ProcessId, extra);
+        }
+        catch (Exception e) { return Failure(opName, exe, sw, e); }
     }
 
     private static async Task<ProbeResult> NetListenAsync(string opName, Dictionary<string, string> o)

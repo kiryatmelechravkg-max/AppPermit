@@ -696,6 +696,19 @@ static partial class Program
                     Thread.Sleep(120000);
                     return 0;
                 }
+                case "hold-spec": // cloud round A (additive): one BLOCK filter, args: exe layer(out4|out6|in4|in6) addr(v4 or '-' = loopback) port. out* match REMOTE port, in* match LOCAL port. v6 = ::1 only.
+                {
+                    using var e = new Eng(true);
+                    var lay = args[2]; var v6 = lay.EndsWith("6"); var inbound = lay.StartsWith("in");
+                    var layer = lay switch { "out4" => LayerConnectV4, "out6" => LayerConnectV6, "in4" => LayerRecvV4, "in6" => LayerRecvV6, _ => throw new ArgumentException("layer") };
+                    System.Net.IPAddress? ad = (args[3] == "-" || v6) ? null : System.Net.IPAddress.Parse(args[3]);
+                    Check(Fwp.FwpmTransactionBegin0(e.H, 0), "begin"); CreateObjects(e.H);
+                    var id = AddBlockFilterEx(e.H, Guid.Parse("b1a3c0de-3300-4330-9a33-0000000330a1"), layer, "MG POC cloud-A BLOCK " + lay, args[1], v6, inbound ? CondLocalPort : CondRemotePort, ushort.Parse(args[4]), 0, null, null, ad);
+                    Check(Fwp.FwpmTransactionCommit0(e.H), "commit");
+                    Console.WriteLine($"READY pid={Environment.ProcessId} id={id} layer={lay} addr={args[3]} port={args[4]}"); Console.Out.Flush();
+                    Thread.Sleep(120000);
+                    return 0;
+                }
                 case "persist-add": // 3.3 W6: PERSISTENT provider/sublayer/filter created by a process that then EXITS. args: exe port
                 {
                     using var e = new Eng(false);
