@@ -46,7 +46,11 @@ try {
   & sc.exe failure $svcName reset= 0 actions= restart/1000/restart/1000/restart/1000 | Out-Null
   StartSvc; $ms = WaitPing 20000
   Say 'I0 service installed (LocalSystem), pipe up, ping answered by the real service' $(if ($ms -ge 0) { 'PASS' } else { 'FAIL' }) "startToPingMs=$ms state=$(SvcState)"
-  if ($ms -lt 0) { throw 'service did not come up' }
+  if ($ms -lt 0) {
+    Say 'I0 diag raw ping' 'INFO' (PipeCall '{"op":"ping"}' 'Identification' 3000 5000)
+    Say 'I0 diag pipe/proc/log' 'INFO' "pipeUp=$(PipeUp) proc=$(Get-Process MgSvc -ErrorAction SilentlyContinue | ForEach-Object { $_.Id }) log=[$(SvcLogTail)] files=$((Get-ChildItem $svcDir | ForEach-Object { $_.Name }) -join ',')"
+    Copy-Item "$svcDir\mgsvc.log" "$OutDir\raw\mgsvc.log" -ErrorAction SilentlyContinue
+    throw 'service did not come up' }
   $m0 = Metrics; Say 'I0 service metrics at start' 'INFO' ($m0 | ConvertTo-Json -Compress)
   $pipeSddl = try { (Get-Acl '\\.\pipe\AppPermitPoc').Sddl } catch { 'unreadable' }; Say 'I0 pipe SDDL' 'INFO' $pipeSddl
   $rule = { param($port) (@{ op = 'set-rule'; exe = $blocked; port = $port } | ConvertTo-Json -Compress) }
