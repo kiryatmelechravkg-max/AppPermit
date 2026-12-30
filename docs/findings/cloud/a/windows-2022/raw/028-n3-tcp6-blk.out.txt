@@ -1,2 +1,2 @@
-﻿{"op":"net.connect","target":"::1:53643","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":11,"pid":5044}
+﻿{"op":"net.connect","target":"::1:62368","success":false,"win32Error":10013,"errorName":"AccessDenied","message":"An attempt was made to access a socket in a way forbidden by its access permissions.","elapsedMs":13,"pid":6260}
 
