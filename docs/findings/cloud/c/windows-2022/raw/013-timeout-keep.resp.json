@@ -1,16 +1,16 @@
 ﻿{
     "id":  "013-timeout-keep",
-    "raw":  "ok|1368|2|1|0|0",
-    "startedUtc":  "2026-12-31T06:39:19.7313723Z",
-    "endedUtc":  "2026-12-31T06:39:19.7469741Z",
-    "launcherPid":  2320,
+    "raw":  "ok|8188|2|4294967295|258|0",
+    "startedUtc":  "2026-12-31T06:42:09.2444713Z",
+    "endedUtc":  "2026-12-31T06:42:11.2499785Z",
+    "launcherPid":  7984,
     "launcherUser":  "runnervm4wwbs\\runneradmin",
     "launcherSession":  2,
     "launcherInteractive":  true,
     "ok":  true,
-    "childPid":  1368,
+    "childPid":  8188,
     "childSession":  2,
-    "exitCode":  1,
-    "waitResult":  0,
+    "exitCode":  4294967295,
+    "waitResult":  258,
     "killedOnTimeout":  false
 }

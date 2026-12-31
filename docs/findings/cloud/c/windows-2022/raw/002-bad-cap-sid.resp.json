@@ -1,9 +1,9 @@
 ﻿{
     "id":  "002-bad-cap-sid",
     "raw":  "ERR|CapSid not-a-sid|1337",
-    "startedUtc":  "2026-12-31T06:39:14.4122115Z",
-    "endedUtc":  "2026-12-31T06:39:14.4122115Z",
-    "launcherPid":  2320,
+    "startedUtc":  "2026-12-31T06:42:05.3867394Z",
+    "endedUtc":  "2026-12-31T06:42:05.3867394Z",
+    "launcherPid":  7984,
     "launcherUser":  "runnervm4wwbs\\runneradmin",
     "launcherSession":  2,
     "launcherInteractive":  true,
