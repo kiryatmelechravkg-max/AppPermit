@@ -1,0 +1,16 @@
+﻿{
+    "id":  "017-peer",
+    "raw":  "ok|2288|2|4294967295|258|0",
+    "startedUtc":  "2026-12-31T06:50:11.6582024Z",
+    "endedUtc":  "2026-12-31T06:50:13.1616936Z",
+    "launcherPid":  4716,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  2288,
+    "childSession":  2,
+    "exitCode":  4294967295,
+    "waitResult":  258,
+    "killedOnTimeout":  false
+}

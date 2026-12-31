@@ -1,0 +1,1 @@
+{"op":"proc.open","target":"6152","success":false,"win32Error":5,"errorName":"AccessDenied","message":"OpenProcess(0x1000) failed","elapsedMs":2,"pid":9972}

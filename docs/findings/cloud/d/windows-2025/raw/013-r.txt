@@ -1,0 +1,1 @@
+{"op":"regx.read","target":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","success":false,"errorName":"KeyNotFoundException","message":"key not found","elapsedMs":1,"pid":7900}

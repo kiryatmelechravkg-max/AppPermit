@@ -1,0 +1,1 @@
+{"op":"proc.open","target":"7096","success":true,"elapsedMs":3,"pid":3140,"extra":{"rights":"0x1000"}}

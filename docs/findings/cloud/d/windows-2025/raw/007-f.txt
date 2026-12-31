@@ -1,0 +1,1 @@
+{"op":"file.create","target":"C:\\Users\\runneradmin\\mg-d-probe\\new.txt","success":false,"win32Error":5,"errorName":"UnauthorizedAccessException","message":"Access to the path \u0027C:\\Users\\runneradmin\\mg-d-probe\\new.txt\u0027 is denied.","elapsedMs":3,"pid":9444}

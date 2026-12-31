@@ -1,0 +1,1 @@
+{"op":"file.create","target":"C:\\mg-cloud\\out\\new-d.txt","success":true,"elapsedMs":2,"pid":5796,"extra":{"bytes":17}}

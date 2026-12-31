@@ -1,0 +1,1 @@
+{"op":"regx.read","target":"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","success":false,"errorName":"SecurityException","message":"Requested registry access is not allowed.","elapsedMs":2,"pid":6212}

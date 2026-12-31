@@ -1,0 +1,16 @@
+﻿{
+    "id":  "007-f",
+    "raw":  "ok|5184|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:50:10.4659891Z",
+    "endedUtc":  "2026-12-31T06:50:10.5605148Z",
+    "launcherPid":  3424,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  5184,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}
