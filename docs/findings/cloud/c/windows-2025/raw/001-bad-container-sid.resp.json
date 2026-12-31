@@ -1,0 +1,13 @@
+﻿{
+    "id":  "001-bad-container-sid",
+    "raw":  "ERR|ConvertStringSidToSid|1337",
+    "startedUtc":  "2026-12-31T06:44:35.6054764Z",
+    "endedUtc":  "2026-12-31T06:44:35.6233593Z",
+    "launcherPid":  7152,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  false,
+    "step":  "ConvertStringSidToSid",
+    "win32":  "1337"
+}

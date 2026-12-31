@@ -1,0 +1,16 @@
+﻿{
+    "id":  "013-timeout-keep",
+    "raw":  "ok|1528|2|4294967295|258|0",
+    "startedUtc":  "2026-12-31T06:44:41.2734590Z",
+    "endedUtc":  "2026-12-31T06:44:43.2811626Z",
+    "launcherPid":  7636,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1528,
+    "childSession":  2,
+    "exitCode":  4294967295,
+    "waitResult":  258,
+    "killedOnTimeout":  false
+}

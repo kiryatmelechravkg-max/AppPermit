@@ -1,0 +1,16 @@
+﻿{
+    "id":  "119-prog-hostname",
+    "raw":  "ok|7424|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:45:08.0774792Z",
+    "endedUtc":  "2026-12-31T06:45:08.0953268Z",
+    "launcherPid":  7152,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7424,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

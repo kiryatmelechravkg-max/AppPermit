@@ -1,0 +1,16 @@
+﻿{
+    "id":  "128-prog-notepad",
+    "raw":  "ok|6168|2|4294967295|258|1",
+    "startedUtc":  "2026-12-31T06:45:07.3278837Z",
+    "endedUtc":  "2026-12-31T06:45:11.3334667Z",
+    "launcherPid":  7636,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6168,
+    "childSession":  2,
+    "exitCode":  4294967295,
+    "waitResult":  258,
+    "killedOnTimeout":  true
+}

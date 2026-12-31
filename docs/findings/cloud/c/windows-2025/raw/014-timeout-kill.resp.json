@@ -1,0 +1,16 @@
+﻿{
+    "id":  "014-timeout-kill",
+    "raw":  "ok|4120|2|4294967295|258|1",
+    "startedUtc":  "2026-12-31T06:44:42.1372450Z",
+    "endedUtc":  "2026-12-31T06:44:44.1504399Z",
+    "launcherPid":  7152,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4120,
+    "childSession":  2,
+    "exitCode":  4294967295,
+    "waitResult":  258,
+    "killedOnTimeout":  true
+}

@@ -1,0 +1,16 @@
+﻿{
+    "id":  "017-jobblock-no-cmd",
+    "raw":  "ok|3064|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:44:45.8777009Z",
+    "endedUtc":  "2026-12-31T06:44:45.9401988Z",
+    "launcherPid":  7636,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  3064,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -18,13 +18,24 @@ public static class LtAC {
   [DllImport("kernel32.dll")] public static extern bool GetExitCodeProcess(IntPtr h, out uint code);
   [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h);
   [DllImport("kernel32.dll")] public static extern bool ProcessIdToSessionId(uint pid, out uint sid);
+  [StructLayout(LayoutKind.Sequential)] public struct JBASIC { public long pu, pj; public uint flags; public UIntPtr minWs, maxWs; public uint active; public UIntPtr aff; public uint prio, sched; }
+  [StructLayout(LayoutKind.Sequential)] public struct JIO { public ulong a, b, c, d, e, f; }
+  [StructLayout(LayoutKind.Sequential)] public struct JEXT { public JBASIC b; public JIO io; public UIntPtr pm, jm, pp, pj; }
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr CreateJobObjectW(IntPtr a, string n);
+  [DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetInformationJobObject(IntPtr j, int cls, ref JEXT info, int len);
+  [DllImport("kernel32.dll")] public static extern bool TerminateProcess(IntPtr h, uint code);
+  [DllImport("kernel32.dll")] public static extern bool TerminateJobObject(IntPtr h, uint code);
   [StructLayout(LayoutKind.Sequential)] public struct SA { public int len; public IntPtr sd; public bool inh; }
   [DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr CreateFileW(string f, uint acc, uint share, ref SA sa, uint disp, uint fl, IntPtr t);
   // returns "ok|pid|session|exit|waitResult" or "ERR|<step>|<win32>"
-  public static string Launch(string acSid, string[] caps, string cmd, uint waitMs, string stdoutPath, uint extraFlags) {
+  public static string Launch(string acSid, string[] caps, string cmd, uint waitMs, string stdoutPath, uint extraFlags) { return LaunchEx(acSid, caps, cmd, waitMs, stdoutPath, extraFlags, 0, 0); }
+  // opts bits: 1 = restrict inherited handles to the std handles (PROC_THREAD_ATTRIBUTE_HANDLE_LIST); 2 = kill the child when waitMs expires;
+  //            4 = put the child in a job (created suspended-free via PROC_THREAD_ATTRIBUTE_JOB_LIST) with KILL_ON_JOB_CLOSE; 8 = also ActiveProcessLimit = jobLimit (blocks child processes)
+  public static string LaunchEx(string acSid, string[] caps, string cmd, uint waitMs, string stdoutPath, uint extraFlags, uint opts, uint jobLimit) {
     IntPtr sid; if (!ConvertStringSidToSid(acSid, out sid)) return "ERR|ConvertStringSidToSid|" + Marshal.GetLastWin32Error();
-    IntPtr size = IntPtr.Zero; InitializeProcThreadAttributeList(IntPtr.Zero, 1, 0, ref size); IntPtr list = Marshal.AllocHGlobal(size);
-    if (!InitializeProcThreadAttributeList(list, 1, 0, ref size)) return "ERR|InitList|" + Marshal.GetLastWin32Error();
+    bool wantHl = (opts & 1) != 0 && !string.IsNullOrEmpty(stdoutPath); bool wantJob = (opts & 12) != 0; int nAttr = 1 + (wantHl ? 1 : 0) + (wantJob ? 1 : 0);
+    IntPtr size = IntPtr.Zero; InitializeProcThreadAttributeList(IntPtr.Zero, nAttr, 0, ref size); IntPtr list = Marshal.AllocHGlobal(size);
+    if (!InitializeProcThreadAttributeList(list, nAttr, 0, ref size)) return "ERR|InitList|" + Marshal.GetLastWin32Error();
     SECCAP sc = new SECCAP(); sc.sid = sid;
     if (caps != null && caps.Length > 0) {
       int sz = Marshal.SizeOf(typeof(SIDATTR)); IntPtr arr = Marshal.AllocHGlobal(sz * caps.Length);
@@ -40,12 +51,26 @@ public static class LtAC {
       hI = CreateFileW("NUL", 0x80000000, 3, ref sa, 3, 0x80, IntPtr.Zero);
       si.si.flags = 0x100; si.si.hin = hI; si.si.hout = hO; si.si.herr = hO; inh = true;
     }
+    IntPtr hJob = IntPtr.Zero;
+    if (wantHl) {
+      IntPtr hl = Marshal.AllocHGlobal(IntPtr.Size * 2); Marshal.WriteIntPtr(hl, 0, hI); Marshal.WriteIntPtr(hl, IntPtr.Size, hO);
+      if (!UpdateProcThreadAttribute(list, 0, (IntPtr)0x20002, hl, (IntPtr)(IntPtr.Size * 2), IntPtr.Zero, IntPtr.Zero)) return "ERR|UpdateAttr handle list|" + Marshal.GetLastWin32Error();
+    }
+    if (wantJob) {
+      hJob = CreateJobObjectW(IntPtr.Zero, null); if (hJob == IntPtr.Zero) return "ERR|CreateJob|" + Marshal.GetLastWin32Error();
+      JEXT e = new JEXT(); e.b.flags = ((opts & 4) != 0 ? 0x2000u : 0u) | ((opts & 8) != 0 ? 0x8u : 0u); e.b.active = jobLimit;
+      if (!SetInformationJobObject(hJob, 9, ref e, Marshal.SizeOf(typeof(JEXT)))) return "ERR|SetJob|" + Marshal.GetLastWin32Error();
+      IntPtr jl = Marshal.AllocHGlobal(IntPtr.Size); Marshal.WriteIntPtr(jl, hJob);
+      if (!UpdateProcThreadAttribute(list, 0, (IntPtr)0x2000D, jl, (IntPtr)IntPtr.Size, IntPtr.Zero, IntPtr.Zero)) return "ERR|UpdateAttr job list|" + Marshal.GetLastWin32Error();
+    }
     if (!CreateProcessW(null, cmd, IntPtr.Zero, IntPtr.Zero, inh, 0x80000 | extraFlags, IntPtr.Zero, "C:\\Windows\\System32", ref si, out pi)) return "ERR|CreateProcessW|" + Marshal.GetLastWin32Error();
     if (hO != IntPtr.Zero) { CloseHandle(hO); CloseHandle(hI); }
     uint ps; ProcessIdToSessionId((uint)pi.pid, out ps);
     uint w = WaitForSingleObject(pi.hp, waitMs); uint code = 0xFFFFFFFF; if (w == 0) GetExitCodeProcess(pi.hp, out code);
-    CloseHandle(pi.hp); CloseHandle(pi.ht);
-    return "ok|" + pi.pid + "|" + ps + "|" + code + "|" + w;
+    string killed = "0";
+    if (w != 0 && (opts & 2) != 0) { if (hJob != IntPtr.Zero) TerminateJobObject(hJob, 1); else TerminateProcess(pi.hp, 1); WaitForSingleObject(pi.hp, 5000); killed = "1"; }
+    CloseHandle(pi.hp); CloseHandle(pi.ht); if (hJob != IntPtr.Zero) CloseHandle(hJob);
+    return "ok|" + pi.pid + "|" + ps + "|" + code + "|" + w + "|" + killed;
   }
 }
 '@
@@ -55,11 +80,11 @@ while (-not (Test-Path "$Root\stop")) {
   foreach ($f in Get-ChildItem "$Root\req" -Filter *.req.json -ErrorAction SilentlyContinue) {
     $r = Get-Content $f.FullName -Raw | ConvertFrom-Json; Remove-Item $f.FullName -Force
     $t0 = [DateTime]::UtcNow
-    $res = try { [LtAC]::Launch($r.sid, @($r.caps), $r.cmd, [uint32]$r.waitMs, [string]$r.stdout, [uint32]$r.flags) } catch { "ERR|exception|" + $_.Exception.Message }
+    $res = try { [LtAC]::LaunchEx($r.sid, @($r.caps), $r.cmd, [uint32]$r.waitMs, [string]$r.stdout, [uint32]$r.flags, [uint32]$r.opts, [uint32]$r.jobLimit) } catch { "ERR|exception|" + $_.Exception.Message }
     $p = $res -split '\|'
     $o = [ordered]@{ id = $r.id; raw = $res; startedUtc = $t0.ToString('o'); endedUtc = [DateTime]::UtcNow.ToString('o')
       launcherPid = $PID; launcherUser = "$env:USERDOMAIN\$env:USERNAME"; launcherSession = $me.SessionId; launcherInteractive = [Environment]::UserInteractive }
-    if ($p[0] -eq 'ok') { $o.ok = $true; $o.childPid = [int]$p[1]; $o.childSession = [int]$p[2]; $o.exitCode = [uint32]$p[3]; $o.waitResult = [int]$p[4] } else { $o.ok = $false; $o.step = $p[1]; $o.win32 = $p[2] }
+    if ($p[0] -eq 'ok') { $o.ok = $true; $o.childPid = [int]$p[1]; $o.childSession = [int]$p[2]; $o.exitCode = [uint32]$p[3]; $o.waitResult = [int]$p[4]; $o.killedOnTimeout = ($p[5] -eq "1") } else { $o.ok = $false; $o.step = $p[1]; $o.win32 = $p[2] }
     ($o | ConvertTo-Json) | Out-File "$Root\resp\$($r.id).tmp" -Encoding utf8; Move-Item "$Root\resp\$($r.id).tmp" "$Root\resp\$($r.id).resp.json" -Force
   }
   Start-Sleep -Milliseconds 100

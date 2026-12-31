@@ -1,0 +1,16 @@
+﻿{
+    "id":  "012-handles-handlelist",
+    "raw":  "ok|7252|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:44:41.0229743Z",
+    "endedUtc":  "2026-12-31T06:44:41.1640926Z",
+    "launcherPid":  7636,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7252,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

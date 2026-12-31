@@ -213,6 +213,8 @@ internal static class Program
                     return Emit(await NetListenAsync(opName, opts));
                 case "udp": // cloud round A: send one datagram, wait for the NetServer --udp echo
                     return Emit(await NetUdpAsync(opName, opts));
+                case "handles": // cloud round C: list inheritable handles in this process (leaked handles from the launcher show up here)
+                    return Emit(NetHandles(opName));
                 case "child": // cloud round A: run another program and report its exit code/output (bypass tests)
                     return Emit(NetChild(opName, opts));
                 default:
@@ -304,6 +306,36 @@ internal static class Program
             return new ProbeResult(opName, target, false, se.NativeErrorCode, se.SocketErrorCode.ToString(), se.Message, sw.ElapsedMilliseconds, Environment.ProcessId, null);
         }
         catch (Exception e) { return Failure(opName, target, sw, e); }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool GetHandleInformation(IntPtr h, out uint flags);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetFileType(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int n);
+    [System.Runtime.InteropServices.DllImport("ntdll.dll")] private static extern int NtQueryObject(IntPtr h, int cls, IntPtr buf, int len, out int ret);
+    private static string ObjTypeName(IntPtr h)
+    {
+        var buf = Marshal.AllocHGlobal(1024);
+        try { if (NtQueryObject(h, 2, buf, 1024, out _) != 0) return "?"; var len = Marshal.ReadInt16(buf); return Marshal.PtrToStringUni(Marshal.ReadIntPtr(buf, 8), len / 2) ?? "?"; }
+        catch (Exception) { return "?"; }
+        finally { Marshal.FreeHGlobal(buf); }
+    }
+    private static ProbeResult NetHandles(string opName)
+    {
+        var sw = Stopwatch.StartNew();
+        var std = new[] { GetStdHandle(-10), GetStdHandle(-11), GetStdHandle(-12) };
+        var list = new List<string>(); var extraN = 0;
+        for (long v = 4; v <= 16384; v += 4)
+        {
+            var h = (IntPtr)v;
+            uint f; bool valid;
+            try { valid = GetHandleInformation(h, out f); } catch (Exception) { continue; } // invalid handle values can raise a structured exception under strict handle checks
+            if (valid && (f & 1) != 0)
+            {
+                var isStd = Array.IndexOf(std, h) >= 0; if (!isStd) extraN++;
+                list.Add($"{v}:{ObjTypeName(h)}{(isStd ? ":std" : "")}");
+            }
+        }
+        return Success(opName, "handles", sw, new Dictionary<string, object?> { ["inheritable"] = string.Join(",", list), ["nonStdInheritable"] = extraN });
     }
 
     private static ProbeResult NetChild(string opName, Dictionary<string, string> o)

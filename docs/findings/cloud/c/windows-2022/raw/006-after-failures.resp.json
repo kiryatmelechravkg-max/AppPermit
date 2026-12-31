@@ -1,0 +1,16 @@
+﻿{
+    "id":  "006-after-failures",
+    "raw":  "ok|1480|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:44:38.1103433Z",
+    "endedUtc":  "2026-12-31T06:44:39.0337074Z",
+    "launcherPid":  7636,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1480,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

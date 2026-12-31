@@ -1,0 +1,1 @@
+{"op":"net.handles","target":"handles","success":true,"elapsedMs":24,"pid":2764,"extra":{"inheritable":"8:File,12:File,16:File,468:Event,472:Event,948:File,1900:File,2140:Section,2228:File:std,2308:File,2324:File,2348:File,2368:Section,2376:File:std","nonStdInheritable":12}}
