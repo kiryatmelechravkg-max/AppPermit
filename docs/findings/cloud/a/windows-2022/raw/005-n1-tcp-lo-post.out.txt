@@ -1,2 +1,2 @@
-﻿{"op":"net.connect","target":"127.0.0.1:53641","success":true,"elapsedMs":19,"pid":5496,"extra":{"local":"127.0.0.1:53648","remote":"127.0.0.1:53641","banner":"OK"}}
+﻿{"op":"net.connect","target":"127.0.0.1:54033","success":true,"elapsedMs":16,"pid":3128,"extra":{"local":"127.0.0.1:54041","remote":"127.0.0.1:54033","banner":"OK"}}
 
