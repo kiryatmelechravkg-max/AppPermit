@@ -1,10 +1,10 @@
 ﻿{
     "requested":  300,
     "user":  "runnervm8z2it\\mgpoc_user",
-    "pingAfterRelease":  "CLIENTERR: MethodInvocationException: Exception calling \"Connect\" with \"1\" argument(s): \"Access to the path is denied.\"",
+    "pingAfterRelease":  "{\"ok\":true,\"who\":\"runnervm8z2it\\\\mgpoc_user\",\"sid\":\"S-1-5-21-1326781838-1725453237-3268527573-1003\",\"elevatedAdmin\":false,\"service\":\"NT AUTHORITY\\\\SYSTEM\"}",
     "mode":  "dos",
-    "openMs":  118,
-    "opened":  0,
-    "failedToOpen":  300,
-    "pingWhileFlooded":  "CLIENTERR: MethodInvocationException: Exception calling \"Connect\" with \"1\" argument(s): \"Access to the path is denied.\""
+    "openMs":  7421,
+    "opened":  298,
+    "failedToOpen":  2,
+    "pingWhileFlooded":  "{\"ok\":true,\"who\":\"runnervm8z2it\\\\mgpoc_user\",\"sid\":\"S-1-5-21-1326781838-1725453237-3268527573-1003\",\"elevatedAdmin\":false,\"service\":\"NT AUTHORITY\\\\SYSTEM\"}"
 }
