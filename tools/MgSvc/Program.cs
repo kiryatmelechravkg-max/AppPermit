@@ -23,6 +23,21 @@ b.Services.AddHostedService<Worker>();
 b.Build().Run();
 return 0;
 
+static class Trust
+{
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool GetNamedPipeServerProcessId(IntPtr pipe, out uint pid);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool ProcessIdToSessionId(uint pid, out uint session);
+    // Returns null when the pipe server looks like the real service, otherwise the reason it is rejected.
+    // Rule: services run in session 0; a standard user cannot place a process there.
+    public static string? Verify(NamedPipeClientStream c)
+    {
+        if (!GetNamedPipeServerProcessId(c.SafePipeHandle.DangerousGetHandle(), out var pid)) return "cannot get server pid";
+        if (!ProcessIdToSessionId(pid, out var sess)) return "cannot get server session";
+        if (sess != 0) return $"server pid {pid} runs in session {sess}, not the services session";
+        return null;
+    }
+}
+
 static class Client
 {
     public static int Run(string[] a, string pipe)
@@ -31,6 +46,8 @@ static class Client
         {
             using var c = new NamedPipeClientStream(".", pipe, PipeDirection.InOut, PipeOptions.None, TokenImpersonationLevel.Identification);
             c.Connect(5000);
+            var vr = Trust.Verify(c);
+            if (vr != null) { Console.WriteLine("{\"clientError\":\"untrusted server: " + vr.Replace("\\", "/").Replace("\"", "'") + "\"}"); return 3; }
             var req = a.Length > 0 ? a[0] : "{\"op\":\"ping\"}";
             if (req.StartsWith("@")) req = File.ReadAllText(req.Substring(1));
             var bytes = Encoding.UTF8.GetBytes(req + (req.EndsWith("\n") ? "" : "\n"));
@@ -39,7 +56,7 @@ static class Client
             while ((n = c.Read(buf, 0, buf.Length)) > 0) { sb.Append(Encoding.UTF8.GetString(buf, 0, n)); if (sb.ToString().Contains('\n')) break; }
             Console.WriteLine(sb.ToString().Trim()); return 0;
         }
-        catch (Exception e) { Console.WriteLine("{\"clientError\":" + JsonSerializer.Serialize(e.GetType().Name + ": " + e.Message) + "}"); return 1; }
+        catch (Exception e) { Console.WriteLine("{\"clientError\":\"" + (e.GetType().Name + ": " + e.Message).Replace("\\", "/").Replace("\"", "'") + "\"}"); return 1; }
     }
 }
 
@@ -56,15 +73,28 @@ sealed class Worker : BackgroundService
     {
         try { var cfg = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "mgsvc.json"))); _wfpExe = cfg.RootElement.GetProperty("wfpExe").GetString(); } catch (Exception e) { Log("config: " + e.Message); }
         Log($"service started as {WindowsIdentity.GetCurrent().Name}; wfpExe={_wfpExe}");
-        var tasks = new List<Task>();
+        var tasks = new List<Task>(); bool first = true; var lastCreateErr = DateTime.MinValue;
         while (!ct.IsCancellationRequested)
         {
             var ps = new PipeSecurity();
             ps.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
             ps.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null), PipeAccessRights.FullControl, AccessControlType.Allow));
-            ps.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null), PipeAccessRights.ReadWrite, AccessControlType.Allow));
+            ps.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null), PipeAccessRights.ReadData | PipeAccessRights.WriteData | PipeAccessRights.ReadAttributes | PipeAccessRights.ReadPermissions | PipeAccessRights.Synchronize, AccessControlType.Allow)  /* no CreateNewInstance (= AppendData): standard users must not add pipe instances */);
             ps.AddAccessRule(new PipeAccessRule(new SecurityIdentifier(WellKnownSidType.NetworkSid, null), PipeAccessRights.FullControl, AccessControlType.Deny)); // no remote clients
-            var s = NamedPipeServerStreamAcl.Create("AppPermitPoc", PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 4096, 4096, ps);
+            NamedPipeServerStream s;
+            try
+            {
+                var opts = PipeOptions.Asynchronous | (first ? PipeOptions.FirstPipeInstance : PipeOptions.None);
+                s = NamedPipeServerStreamAcl.Create("AppPermitPoc", PipeDirection.InOut, NamedPipeServerStream.MaxAllowedServerInstances, PipeTransmissionMode.Byte, opts, 4096, 4096, ps);
+                first = false;
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                // name taken (squatter) or instance limit reached: never exit, back off and retry
+                if (DateTime.UtcNow - lastCreateErr > TimeSpan.FromSeconds(30)) { Log("pipe create failed: " + e.GetType().Name + ": " + e.Message); lastCreateErr = DateTime.UtcNow; }
+                try { await Task.Delay(1000, ct); } catch { break; }
+                continue;
+            }
             try { await s.WaitForConnectionAsync(ct); } catch { s.Dispose(); break; }
             tasks.Add(Task.Run(() => Handle(s)));
             tasks.RemoveAll(t => t.IsCompleted);

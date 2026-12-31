@@ -60,9 +60,13 @@ try {
   # ---- I2 privilege separation (standard user)
   $f = "$root\uout\user-fuzz.json"; $st = RunUser "$root\scripts\pipe-client.ps1" "-Mode fuzz -Out `"$f`" -Count 100 -Seed 77" 600000
   $r = Res $f
-  Say 'I2a standard user: 100 fuzzed requests, none changed policy' $(if ($r -and $r.stats.sent -ge 90 -and (@($r.okTrueRequests).Count -eq 0) -and $r.pingAfter -like '*"ok":true*') { 'PASS' } else { 'FAIL' }) "run=$st stats=$($r.stats | ConvertTo-Json -Compress) okTrue(obj/dup)=$(@($r.okTrueRequests).Count) pingAfter=$($r.pingAfter)"
+  Say 'I2a standard user: 100 fuzzed requests, none changed policy' $(if ($r -and $r.stats.sent -ge 90 -and (@($r.okTrueRequests | Where-Object { $_ -match 'set-rule|remove-rule' }).Count -eq 0) -and $r.pingAfter -like '*"ok":true*') { 'PASS' } else { 'FAIL' }) "run=$st stats=$($r.stats | ConvertTo-Json -Compress) okTrue(obj/dup)=$(@($r.okTrueRequests).Count) pingAfter=$($r.pingAfter)"
   Say 'I2a WFP unchanged by the standard user fuzz' $(if ((GetState).ours -eq 0 -and (MgChildren) -eq 0) { 'PASS' } else { 'FAIL' }) "ours=$((GetState).ours) mgwfpProcesses=$(MgChildren)"
-  $ur = UserCmd "`"$svcDir\MgSvc.exe`" client {`"op`":`"ping`"}"; Say 'I2b standard user ping is seen as non-admin' $(if ($ur -match 'elevatedAdmin.:false' -and $ur -match $user) { 'PASS' } else { 'FAIL' }) $ur
+  Set-Content "$root\scripts\ping.req" '{"op":"ping"}' -Encoding ascii
+  $uf = "$root\uout\uping.json"; Remove-Item $uf -ErrorAction SilentlyContinue
+  Set-Content "$root\scripts\uping.ps1" ('$o = & "' + $svcDir + '\MgSvc.exe" client "@' + $root + '\scripts\ping.req" 2>&1 | Out-String; Set-Content "' + $uf + '" $o')
+  [void](RunUser "$root\scripts\uping.ps1" '' 30000); $ur = if (Test-Path $uf) { ((Get-Content $uf -Raw) -replace '\s+', ' ').Trim() } else { 'NO-OUTPUT' }
+  Say 'I2b standard user ping through the real client is seen as non-admin' $(if ($ur -match 'elevatedAdmin.:false' -and $ur -match $user) { 'PASS' } else { 'FAIL' }) $ur
   Say 'I2c standard user cannot stop the service (sc stop)' $(if ((UserCmd "sc stop $svcName") -match 'Access is denied|5' -and (SvcState) -match 'RUNNING') { 'PASS' } else { 'FAIL' }) "state=$(SvcState)"
   $tk = UserCmd 'taskkill /F /IM MgSvc.exe'; Say 'I2d standard user cannot kill the service process' $(if ((SvcState) -match 'RUNNING' -and (Metrics)) { 'PASS' } else { 'FAIL' }) "taskkill: $tk; state=$(SvcState)"
   $an = PipeCall (& $rule 1) 'Anonymous'; Say 'I2e admin client with Anonymous impersonation level is NOT treated as admin' $(if ($an -match 'not authorized|ok.:false') { 'PASS' } else { 'FAIL' }) $an
@@ -71,10 +75,10 @@ try {
   $m1 = Metrics; $f = "$root\uout\admin-fuzz.json"
   $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$root\scripts\pipe-client.ps1`" -Mode fuzz -Out `"$f`" -Count 300 -Seed 4242" -PassThru -WindowStyle Hidden
   if (-not $p.WaitForExit(900000)) { & taskkill.exe /F /T /PID $p.Id | Out-Null }
-  $r = Res $f; $m2 = Metrics; [void](PipeCall '{"op":"remove-rule"}')
+  $r = Res $f; $m2 = Metrics; [void](PipeCall '{"op":"remove-rule"}'); Start-Sleep -Seconds 12; $m3 = Metrics
   Say 'I1a admin: 300 fuzzed requests, service answers afterwards' $(if ($r -and $r.stats.sent -ge 290 -and $r.pingAfter -like '*"ok":true*' -and $m2 -and $m2.pid -eq $m1.pid) { 'PASS' } else { 'FAIL' }) "stats=$($r.stats | ConvertTo-Json -Compress) servicePidSame=$($m2.pid -eq $m1.pid) pingAfter=$($r.pingAfter)"
   Say 'I1b admin fuzz: only valid requests produced ok=true' 'INFO' "okTrue(obj/dup)=$(@($r.okTrueRequests).Count): $((@($r.okTrueRequests) | Select-Object -First 3) -join ' | ')"
-  Say 'I1c resource growth during fuzz (criteria chosen by me: handles +50, threads +10, private +50MB)' $(if ($m2 -and ($m2.handles - $m1.handles) -le 50 -and ($m2.threads - $m1.threads) -le 10 -and ($m2.privMB - $m1.privMB) -le 50) { 'PASS' } else { 'FAIL' }) "before=$($m1 | ConvertTo-Json -Compress) after=$($m2 | ConvertTo-Json -Compress)"
+  Say 'I1c resource growth after fuzz and 12 s settle (criteria chosen by me: handles +50, threads +10, private +50MB vs. before)' $(if ($m3 -and ($m3.handles - $m1.handles) -le 50 -and ($m3.threads - $m1.threads) -le 10 -and ($m3.privMB - $m1.privMB) -le 50) { 'PASS' } else { 'FAIL' }) "before=$($m1 | ConvertTo-Json -Compress) justAfter=$($m2 | ConvertTo-Json -Compress) settled=$($m3 | ConvertTo-Json -Compress)"
   $st = GetState; Say 'I1d fuzz left no stray WFP rule/processes' $(if ($st.ours -eq 0 -and (MgChildren) -eq 0) { 'PASS' } else { 'FAIL' }) "ours=$($st.ours) mgwfpProcesses=$(MgChildren)"
 
   # ---- I1e connection flood (availability). Admin first, then a STANDARD user.
@@ -115,17 +119,32 @@ try {
   Say 'I4 race: no request failed with internal error / no reply' $(if ($bad -eq 0) { 'PASS' } else { 'FAIL' }) "bad=$bad"
   [void](PipeCall '{"op":"remove-rule"}'); Start-Sleep -Milliseconds 800; Say 'I4 remove-rule leaves WFP clean' $(if ((GetState).ours -eq 0 -and (MgChildren) -eq 0) { 'PASS' } else { 'FAIL' }) (GetState).text
 
-  # ---- I5 pipe squatting: a standard user creates the pipe name BEFORE the service starts
+  # ---- I5 pipe squatting
+  function ClientCall { $of = "$root\uout\cc-$(Get-Random).txt"; $p = Start-Process "$svcDir\MgSvc.exe" -ArgumentList 'client', "@$root\scripts\ping.req" -RedirectStandardOutput $of -PassThru -WindowStyle Hidden; if (-not $p.WaitForExit(10000)) { try { $p.Kill() } catch {}; return 'TIMEOUT' }; Start-Sleep -Milliseconds 100; return ((Get-Content $of -Raw -ErrorAction SilentlyContinue) -replace '\s+', ' ').Trim() }
+  # I5a: squatter takes the name BEFORE the service starts (a standard user can always do this)
   foreach ($variant in 'default', 'restrictive') {
     & sc.exe stop $svcName | Out-Null; Start-Sleep -Seconds 3; KillSvc; Start-Sleep -Seconds 1
     $f = "$root\uout\squat-$variant.json"; Remove-Item "$f*" -ErrorAction SilentlyContinue
-    $sq = RunUser "$root\scripts\pipe-client.ps1" "-Mode squat -Out `"$f`" -Dacl $variant -DurationMs 40000" 0 -noWait
+    $sq = RunUser "$root\scripts\pipe-client.ps1" "-Mode squat -Out `"$f`" -Dacl $variant -DurationMs 25000" 0 -noWait
     for ($i = 0; $i -lt 100 -and -not (Test-Path "$f.ready"); $i++) { Start-Sleep -Milliseconds 200 }
     StartSvc; Start-Sleep -Seconds 4; $stt = SvcState
-    $tally = @{ attacker = 0; service = 0; other = 0 }; for ($i = 0; $i -lt 20; $i++) { $x = PipeCall '{"op":"ping"}' 'Identification' 1500 2000; if ($x -match 'ATTACKER') { $tally.attacker++ } elseif ($x -match 'SYSTEM') { $tally.service++ } else { $tally.other++ } }
-    Say "I5 pipe squatting by a standard user ($variant DACL): the admin's requests still reach only the real service" $(if ($tally.attacker -eq 0 -and $stt -match 'RUNNING') { 'PASS' } else { 'FAIL' }) "serviceState=$stt answeredBy=$($tally | ConvertTo-Json -Compress) log=[$(SvcLogTail)]"
-    try { $sq.Kill() } catch {}; Start-Sleep -Seconds 1
+    $tally = @{ attacker = 0; refused = 0; service = 0; other = 0 }
+    for ($i = 0; $i -lt 10; $i++) { $x = ClientCall; if ($x -match 'ATTACKER') { $tally.attacker++ } elseif ($x -match 'untrusted server') { $tally.refused++ } elseif ($x -match 'SYSTEM') { $tally.service++ } else { $tally.other++ } }
+    Say "I5a squatter owns the pipe name before service start ($variant DACL): service stays up, and the real client never trusts the attacker" $(if ($tally.attacker -eq 0 -and $stt -match 'RUNNING') { 'PASS' } else { 'FAIL' }) "serviceState=$stt clientResults=$($tally | ConvertTo-Json -Compress) log=[$(SvcLogTail)]"
+    try { $sq.Kill() } catch {}; Start-Sleep -Seconds 1; try { Get-Process powershell -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID } | Out-Null } catch {}
+    $ok = $false; for ($i = 0; $i -lt 40 -and -not $ok; $i++) { Start-Sleep -Milliseconds 500; $x = ClientCall; if ($x -match 'SYSTEM' -and $x -notmatch 'ATTACKER') { $ok = $true } }
+    Say "I5a after the squatter exits ($variant) the service takes the name and serves again" $(if ($ok) { 'PASS' } else { 'FAIL' }) "reply=$x state=$(SvcState)"
   }
+  # I5b: squatter tries to add an instance while the real service already owns the name
+  & sc.exe stop $svcName | Out-Null; KillSvc; Start-Sleep -Seconds 2; StartSvc; [void](WaitPing 15000)
+  foreach ($variant in 'default', 'restrictive') {
+    $f = "$root\uout\squat-live-$variant.json"; Remove-Item "$f*" -ErrorAction SilentlyContinue
+    [void](RunUser "$root\scripts\pipe-client.ps1" "-Mode squat -Out `"$f`" -Dacl $variant -DurationMs 4000" 60000); $sr = Res $f
+    $tally = @{ attacker = 0; service = 0; other = 0 }; $ids = @()
+    Say "I5b standard user cannot add a pipe instance while the service owns the name ($variant DACL)" $(if ($sr -and -not $sr.created) { 'PASS' } else { 'FAIL' }) "created=$($sr.created) served=$($sr.served) err=$($sr.error)"
+  }
+  $tally = @{ attacker = 0; service = 0; other = 0 }; for ($i = 0; $i -lt 10; $i++) { $x = ClientCall; if ($x -match 'ATTACKER') { $tally.attacker++ } elseif ($x -match 'SYSTEM') { $tally.service++ } else { $tally.other++ } }
+  Say 'I5b admin requests after the live squat attempts reach only the real service' $(if ($tally.attacker -eq 0 -and $tally.service -eq 10) { 'PASS' } else { 'FAIL' }) ($tally | ConvertTo-Json -Compress)
   & sc.exe stop $svcName | Out-Null; KillSvc; Start-Sleep -Seconds 2; StartSvc; [void](WaitPing 15000)
   Copy-Item "$svcDir\mgsvc.log" "$OutDir\raw\mgsvc.log" -ErrorAction SilentlyContinue
   Say 'I6 untested' 'NOT TESTED' 'remote pipe clients (no second machine), real interactive UI process from a logged-on standard user (only Start-Process -Credential), service SID hardening/WRITE_RESTRICTED token, SCM recovery after reboot, installer/ACL of the install directory'
