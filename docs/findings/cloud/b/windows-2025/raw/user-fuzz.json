@@ -1,0 +1,20 @@
+﻿{
+    "okTrueRequests":  [
+                           "obj op=ping :: {\"port\":\"x\",\"op\":\"ping\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe.\"}",
+                           "obj op=status :: {\"port\":10000000000,\"op\":\"status\",\"exe\":\"\\\\\\\\.\\\\pipe\\\\x\"}",
+                           "obj op=ping :: {\"port\":0,\"op\":\"ping\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe\"}",
+                           "obj op=status :: {\"port\":99999999999,\"op\":\"status\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\..\\\\blocked\\\\ProbeApp.exe\"}",
+                           "obj op=ping :: {\"port\":65535,\"op\":\"ping\",\"exe\":\"\\\\\\\\.\\\\pipe\\\\x\"}"
+                       ],
+    "pingAfter":  "{\"ok\":true,\"who\":\"runnervm8z2it\\\\mgpoc_user\",\"sid\":\"S-1-5-21-1326781838-1725453237-3268527573-1003\",\"elevatedAdmin\":false,\"service\":\"NT AUTHORITY\\\\SYSTEM\"}",
+    "user":  "runnervm8z2it\\mgpoc_user",
+    "stats":  {
+                  "nonJsonReply":  0,
+                  "replyOkFalse":  70,
+                  "sent":  100,
+                  "clientErr":  0,
+                  "noReply":  14,
+                  "replyOkTrue":  16
+              },
+    "mode":  "fuzz"
+}
