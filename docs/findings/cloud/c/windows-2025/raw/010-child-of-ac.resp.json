@@ -1,0 +1,16 @@
+﻿{
+    "id":  "010-child-of-ac",
+    "raw":  "ok|8564|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:39:23.1694353Z",
+    "endedUtc":  "2026-12-31T06:39:23.7381828Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8564,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

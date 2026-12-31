@@ -1,0 +1,6 @@
+Unhandled exception. System.Runtime.InteropServices.SEHException (0x80004005): External component has thrown an exception.
+   at MagenGuard.ProbeApp.Program.GetHandleInformation(IntPtr h, UInt32& flags)
+   at MagenGuard.ProbeApp.Program.NetHandles(String opName)
+   at MagenGuard.ProbeApp.Program.RunNetAsync(String op, Dictionary`2 opts)
+   at MagenGuard.ProbeApp.Program.Main(String[] args)
+   at MagenGuard.ProbeApp.Program.<Main>(String[] args)

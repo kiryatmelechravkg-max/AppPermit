@@ -1,0 +1,16 @@
+﻿{
+    "id":  "127-prog-where",
+    "raw":  "ok|504|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:39:55.3081387Z",
+    "endedUtc":  "2026-12-31T06:39:55.3638542Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  504,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -1,0 +1,16 @@
+﻿{
+    "id":  "120-prog-ipconfig",
+    "raw":  "ok|9156|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:39:53.8572341Z",
+    "endedUtc":  "2026-12-31T06:39:53.8849550Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  9156,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

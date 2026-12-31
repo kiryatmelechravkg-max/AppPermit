@@ -1,0 +1,16 @@
+﻿{
+    "id":  "016-jobblock-limit1",
+    "raw":  "ok|624|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:39:27.5025615Z",
+    "endedUtc":  "2026-12-31T06:39:27.6376416Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  624,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

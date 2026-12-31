@@ -1,0 +1,16 @@
+﻿{
+    "id":  "011-handles-default",
+    "raw":  "ok|4408|2|3762504530|0|0",
+    "startedUtc":  "2026-12-31T06:39:23.8509732Z",
+    "endedUtc":  "2026-12-31T06:39:25.5135783Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4408,
+    "childSession":  2,
+    "exitCode":  3762504530,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -1,0 +1,16 @@
+﻿{
+    "id":  "125-prog-findstr",
+    "raw":  "ok|8532|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:39:54.8834776Z",
+    "endedUtc":  "2026-12-31T06:39:54.9330453Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8532,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

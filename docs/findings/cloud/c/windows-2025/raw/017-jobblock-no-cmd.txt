@@ -1,0 +1,1 @@
+{"op":"net.child","target":"C:\\Windows\\System32\\cmd.exe","success":false,"win32Error":1816,"errorName":"Win32Exception","message":"An error occurred trying to start process \u0027C:\\Windows\\System32\\cmd.exe\u0027 with working directory \u0027C:\\Windows\\System32\u0027. Not enough quota is available to process this command.","elapsedMs":5,"pid":1688}

@@ -1,0 +1,13 @@
+﻿{
+    "id":  "005-empty-cmd",
+    "raw":  "ERR|CreateProcessW|87",
+    "startedUtc":  "2026-12-31T06:39:21.5224747Z",
+    "endedUtc":  "2026-12-31T06:39:21.5244855Z",
+    "launcherPid":  3868,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  false,
+    "step":  "CreateProcessW",
+    "win32":  "87"
+}
