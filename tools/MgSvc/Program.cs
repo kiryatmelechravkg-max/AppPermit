@@ -47,7 +47,7 @@ static class Trust
     public static string? Verify(NamedPipeClientStream c)
     {
         if (!GetNamedPipeServerProcessId(c.SafePipeHandle.DangerousGetHandle(), out var pid)) return "cannot get server pid";
-        if (!ProcessIdToSessionId(pid, out var sess)) return "cannot get server session";
+        int sess; try { sess = System.Diagnostics.Process.GetProcessById((int)pid).SessionId; } catch (Exception e) { return "cannot get server session: " + e.GetType().Name; }  // uses the system process list, needs no handle on the (SYSTEM) server
         if (sess != 0) return $"server pid {pid} runs in session {sess}, not the services session";
         return null;
     }
