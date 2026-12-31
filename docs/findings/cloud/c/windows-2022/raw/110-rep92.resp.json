@@ -1,0 +1,16 @@
+﻿{
+    "id":  "110-rep92",
+    "raw":  "ok|7004|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:39:41.1636457Z",
+    "endedUtc":  "2026-12-31T06:39:41.2573764Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7004,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

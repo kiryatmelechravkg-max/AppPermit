@@ -1,0 +1,16 @@
+﻿{
+    "id":  "130-after-crash",
+    "raw":  "ok|2360|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:39:56.3097765Z",
+    "endedUtc":  "2026-12-31T06:39:56.4348088Z",
+    "launcherPid":  2640,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  2360,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -1,0 +1,46 @@
+﻿
+cloud | env | INFO | os=Microsoft Windows Server 2022 Datacenter build=20348 user=runnervm4wwbs\runneradmin session=2
+cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=314 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+cloud | container profile | INFO | name=mg.cloud.c sid=S-1-15-2-2517772731-2878814559-3731722521-3959557911-2085988674-1447841493-51078578 createHr=0x0
+cloud | C0 launcher started by a SYSTEM task runs as the interactive user in the user session | PASS | owner=runnervm4wwbs\runneradmin session=2 explorerSession=2
+cloud | C1a invalid container SID is refused with an error, no process | PASS | step=ConvertStringSidToSid win32=1337
+cloud | C1b invalid capability SID is refused with an error, no process | PASS | step=CapSid not-a-sid win32=1337
+cloud | C1c nonexistent program is refused with an error | PASS | step=CreateProcessW win32=2
+cloud | C1d program the container has no read access to does not run | PASS | launchOk=True step= win32= exit=2147516549 out=[Failed to resolve full path of the current executable [C:\mg-cloud\secret\Secret.exe]]
+cloud | C1e empty command line is refused with an error | PASS | launchOk=False step=CreateProcessW win32=87
+cloud | C1f launcher still alive and serving after five failed requests | PASS | alive=True launchOk=True
+cloud | C2a token is an AppContainer token with our SID, Low integrity | PASS | isAC=1 sid=S-1-15-2-2517772731-2878814559-3731722521-3959557911-2085988674-1447841493-51078578 integrity=S-1-16-4096 tokenType=1
+cloud | C2b requested capabilities are exactly those in the token (none / internetClient / internetClient+privateNetwork) | PASS | none=[] inet=[S-1-15-3-1] inet+priv=[S-1-15-3-1,S-1-15-3-3]
+cloud | C2c container process runs in the interactive session, same user SID as the launcher | PASS | processSession=2 explorerSession=2 userSid=S-1-5-21-1415638094-3867127699-1520483032-500
+cloud | C2d MEASUREMENT: the CI user is an elevated admin; token elevated flag and Administrators group attrs inside the container | INFO | elevated=1 administratorsGroupAttrs=0xF (access checks still require the AppContainer SID; for a non-admin product user this is not expected to apply and is NOT TESTED here)
+cloud | C3 a program started by the container program is itself in the same AppContainer | FAIL | childOutput=[]
+cloud | C4a MEASUREMENT: inheritable non-standard handles in the container child with the original launcher (bInheritHandles=true, no handle list) | INFO | nonStd= list=[]
+cloud | C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST the child inherits only its three standard handles | FAIL | nonStd= list=[] launchRaw=ok|2408|2|3762504530|0|0
+cloud | C5a MEASUREMENT: original launcher leaves the container child running after its wait expires | INFO | waitResult=0 childAliveAfterResponse=False
+cloud | C5b with killOnTimeout the container child is gone when the wait expires | FAIL | waitResult=0 killed=False alive=False
+cloud | C6a control: with a job that has no process limit the container program can start a child | FAIL | success=True childExit= launch=ok|5964|2|0|0|0
+cloud | C6b with ActiveProcessLimit=1 the container program cannot start a child process | PASS | success=False error=Win32Exception msg=An error occurred trying to start process 'C:\Windows\System32\whoami.exe' with working directory 'C:\Windows\System32'. launch=ok|4884|2|1|0|0
+cloud | C6c the same limit also stops the cmd.exe route | PASS | success=False msg=An error occurred trying to start process 'C:\Windows\System32\cmd.exe' with working directory 'C:\Windows\System32'. No
+cloud | C7 100 consecutive launches: all succeeded, no leftover processes, launcher handles stable | PASS | failed=0 leftoverProcesses=0 launcherHandles before=539 after=539 (criterion chosen by me: growth <= 30)
+cloud | C7 MEASUREMENT: request-to-response latency incl. 100 ms launcher polling and PowerShell host (ms), n=100, runner VM, not a performance target | INFO | min=208 p50=214 p95=224 max=246
+cloud | C8 whoami inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[USER INFORMATION ---------------- User Name SID ========================= ============================================= runnervm4wwbs\runner]
+cloud | C8 hostname inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[runnervm4wwbs]
+cloud | C8 ipconfig inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[Windows IP Configuration Ethernet adapter Ethernet 3: Connection-specific DNS Suffix . : 0iejxyvsmblehp13ozwseuomph.dx.internal.cloudapp.net]
+cloud | C8 ping-loopback inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=1 out=[Unable to contact IP driver. General failure.]
+cloud | C8 curl-http inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=23 out=[200]
+cloud | C8 cmd inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[Microsoft Windows [Version 10.0.20348.6019]]
+cloud | C8 powershell inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[2]
+cloud | C8 findstr inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[Searches for strings in files. FINDSTR [/B] [/E] [/L] [/R] [/S] [/I] [/X] [/V] [/N] [/M] [/O] [/P] [/F:file] [/C:string] [/G:file] [/D:dir l]
+cloud | C8 tasklist inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=1 out=[ERROR: The user name or password is incorrect.]
+cloud | C8 where inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=1 out=[INFO: Could not find files for the given pattern(s).]
+cloud | C8 notepad.exe (GUI) inside AppContainer, 4 s then killed by timeout | INFO | launchOk=True step= win32= exit=4294967295 waitResult=258 (waitResult 258 = still running after 4 s = it started and stayed up)
+cloud | C9 launcher killed while a container child runs: with KILL_ON_JOB_CLOSE the child dies with it | FAIL | pingProcessesBefore=0 after=0
+cloud | C9b launcher can be started again after the crash and serves requests | PASS | restarted=True launchOk=True
+cloud | C10 untested | NOT TESTED | launcher running as a non-admin interactive user (CI user is an elevated admin), UAC split token, sandboxed Store/UWP programs, Electron/Chromium inside AppContainer, GPU/DirectX apps, file-open broker (PickerHost), COM activation from AppContainer, Windows 10
+cloud | S7 scheduled task and AppContainer profile removed | PASS | mappingPresent=False
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=616 filters_with_id=616 filters_ours=0 keyhash=82099F34FB943C9C clean=True
+cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
+cloud | S3 loopback exemptions unchanged | PASS | 
+cloud | S4 firewall rule count unchanged | PASS | before=314 after=314
+cloud | S5 temp dirs removed | PASS | root=False wroot=False
+cloud | S6 no leftover test processes | PASS | left=0

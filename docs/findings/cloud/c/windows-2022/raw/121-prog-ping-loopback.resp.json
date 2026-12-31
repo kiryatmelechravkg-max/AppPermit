@@ -1,0 +1,16 @@
+﻿{
+    "id":  "121-prog-ping-loopback",
+    "raw":  "ok|2180|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:39:43.2900718Z",
+    "endedUtc":  "2026-12-31T06:39:43.3056698Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  2180,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

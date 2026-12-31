@@ -1,0 +1,13 @@
+﻿{
+    "id":  "002-bad-cap-sid",
+    "raw":  "ERR|CapSid not-a-sid|1337",
+    "startedUtc":  "2026-12-31T06:39:14.4122115Z",
+    "endedUtc":  "2026-12-31T06:39:14.4122115Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  false,
+    "step":  "CapSid not-a-sid",
+    "win32":  "1337"
+}

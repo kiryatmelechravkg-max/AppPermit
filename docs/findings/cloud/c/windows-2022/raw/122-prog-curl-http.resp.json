@@ -1,0 +1,16 @@
+﻿{
+    "id":  "122-prog-curl-http",
+    "raw":  "ok|6024|2|23|0|0",
+    "startedUtc":  "2026-12-31T06:39:43.4151664Z",
+    "endedUtc":  "2026-12-31T06:39:43.5401521Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6024,
+    "childSession":  2,
+    "exitCode":  23,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

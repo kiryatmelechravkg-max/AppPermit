@@ -1,0 +1,13 @@
+﻿{
+    "id":  "003-missing-exe",
+    "raw":  "ERR|CreateProcessW|2",
+    "startedUtc":  "2026-12-31T06:39:14.5215180Z",
+    "endedUtc":  "2026-12-31T06:39:14.5215180Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  false,
+    "step":  "CreateProcessW",
+    "win32":  "2"
+}

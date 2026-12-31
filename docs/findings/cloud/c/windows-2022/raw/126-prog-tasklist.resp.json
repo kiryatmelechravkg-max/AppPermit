@@ -1,0 +1,16 @@
+﻿{
+    "id":  "126-prog-tasklist",
+    "raw":  "ok|4492|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:39:44.1353468Z",
+    "endedUtc":  "2026-12-31T06:39:44.1665686Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  4492,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -1,0 +1,16 @@
+﻿{
+    "id":  "057-rep39",
+    "raw":  "ok|7988|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:39:29.4182538Z",
+    "endedUtc":  "2026-12-31T06:39:29.5119830Z",
+    "launcherPid":  2320,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7988,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}
