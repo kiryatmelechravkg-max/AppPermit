@@ -1,0 +1,8 @@
+﻿{
+    "created":  false,
+    "error":  "MethodInvocationException: Exception calling \".ctor\" with \"5\" argument(s): \"Access to the path is denied.\"",
+    "served":  0,
+    "dacl":  "default",
+    "mode":  "squat",
+    "user":  "runnervm8z2it\\mgpoc_user"
+}
