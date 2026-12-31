@@ -1,1 +1,1 @@
-{"op":"regx.write","target":"HKLM\\SOFTWARE\\MgCloudTest","success":false,"win32Error":5,"errorName":"UnauthorizedAccessException","message":"Access to the registry key \u0027HKEY_LOCAL_MACHINE\\SOFTWARE\\MgCloudTest\u0027 is denied.","elapsedMs":2,"pid":5812}
+{"op":"regx.write","target":"HKLM\\SOFTWARE\\MgCloudTest","success":false,"win32Error":5,"errorName":"UnauthorizedAccessException","message":"Access to the registry key \u0027HKEY_LOCAL_MACHINE\\SOFTWARE\\MgCloudTest\u0027 is denied.","elapsedMs":2,"pid":8036}

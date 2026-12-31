@@ -1,1 +1,1 @@
-{"op":"dev.open","target":"\\\\.\\C:","success":false,"win32Error":5,"errorName":"AccessDenied","message":"CreateFile(read) failed","elapsedMs":0,"pid":8540}
+{"op":"dev.open","target":"\\\\.\\C:","success":false,"win32Error":5,"errorName":"AccessDenied","message":"CreateFile(read) failed","elapsedMs":0,"pid":5572}
