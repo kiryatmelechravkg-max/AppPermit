@@ -1,278 +1,268 @@
-2026-12-31T06:28:02.0414127Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:28:19.7543141Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.2719713Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.2777739Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.2814004Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:20.2829079Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.2848411Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:20.2904595Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:20.6048761Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.6081593Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.6099782Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.6115830Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:20.9331062Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.9395310Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:20.9430055Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.9446399Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.9490624Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.9557075Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:20.9579357Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:21.2707983Z DENIED remove-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:21.9005103Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:22.0690902Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:22.0737943Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:22.8348552Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:23.4672473Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:23.9623164Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:23.9686028Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:23.9710973Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:23.9724646Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:23.9737389Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:23.9751476Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:23.9784575Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:24.9831699Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:24.9860991Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:24.9899934Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:25.3043237Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:25.6212953Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:25.8366362Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:25.8425983Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:25.8438750Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:25.8466950Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1594460Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:26.1639851Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1657654Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1670757Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:26.1685029Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1698419Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1713430Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:26.1785448Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1799772Z DENIED remove-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
-2026-12-31T06:28:26.1813526Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:26.1842114Z bad json from runnervm8z2it\mgpoc_user
-2026-12-31T06:28:27.5262511Z handler: System.Security.SecurityException: Unknown error (0x80070543)
+2026-12-31T06:32:21.5650235Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:32:41.3180188Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:41.7937756Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:41.8002906Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:41.8047056Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:41.8065425Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:41.8083081Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:41.8142877Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:42.1248749Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.1281145Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.1297511Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.1312610Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:42.4520276Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.4578570Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:42.4608768Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.4624792Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.4671259Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.4725769Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.4748212Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:42.8005587Z DENIED remove-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:43.4176602Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:44.3975818Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:44.4017185Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:44.8214868Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:45.4551850Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:45.7735891Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:45.7795593Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:45.7819287Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:45.7830988Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:45.7842338Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:45.7856191Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:45.7888195Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.0618614Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.0646577Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.0683524Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.3852407Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.7324457Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.8229093Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.8293348Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:47.8308237Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.8337043Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:47.8369321Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:48.1467795Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:48.1485015Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:48.1500001Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:48.1515512Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:48.1529641Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:48.1543532Z DENIED set-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:48.1612020Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:48.1625390Z DENIED remove-rule from runnervm8z2it\mgpoc_user (S-1-5-21-1326781838-1725453237-3268527573-1003)
+2026-12-31T06:32:48.1637602Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:48.1665118Z bad json from runnervm8z2it\mgpoc_user
+2026-12-31T06:32:49.5288493Z handler: System.Security.SecurityException: Unknown error (0x80070543)
    at Worker.<>c__DisplayClass12_0.<Handle>b__0()
    at System.IO.Pipes.NamedPipeServerStream.RunAsClient(PipeStreamImpersonationWorker impersonationWorker)
    at Worker.Handle(NamedPipeServerStream s)
-2026-12-31T06:28:28.2260022Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.2353654Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3223688Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:92; engine READY pid=1244 id=79519
-2026-12-31T06:28:28.3259553Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3277018Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3308804Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3324874Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3339967Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3421580Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3444328Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3462473Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3481169Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3539964Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.3556590Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.6640433Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.6658056Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.6678502Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.6693715Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.6751729Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.9965527Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:28.9993893Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0032775Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0055481Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0087753Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0140425Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0155721Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0259890Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:28:29.0640660Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.3755234Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:29.6928110Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:30.1203113Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:30.1250260Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:30.4279204Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:31.6698160Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:31.6828984Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:31.6880361Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:31.6892048Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.1336703Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:44; engine READY pid=6816 id=79520
-2026-12-31T06:28:32.1356462Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.1374569Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.1389970Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.1419189Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.1431362Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.1445125Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.4650706Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:32.4665051Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.4118099Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7525739Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7540001Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7552815Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7579079Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7628301Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7640574Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7658841Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:33.7672519Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.3641671Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.3665637Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.3680103Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.3740754Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.3752937Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.3764855Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:34.6793967Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:35.1479988Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:35.4326789Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:36.0515030Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:36.1139547Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:36.4290159Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:36.4309558Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:36.7784438Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.3811859Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.3859020Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.3873118Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.3885686Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.3916517Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.3928265Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.4007477Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:28:37.4022593Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.7099252Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.7113489Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.7127253Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.7140754Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:37.7152802Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.1081509Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:94; engine READY pid=2268 id=79521
-2026-12-31T06:28:38.1466259Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.4369864Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.4594354Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.4690459Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.4703594Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.7883932Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:38.7899152Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.1187199Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4550938Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4563387Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4581031Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4607837Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4639095Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4670426Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4683007Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.4695853Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.7907420Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.7969969Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.8076044Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:28:39.8091439Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:39.8123374Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:40.1309292Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:40.4193868Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:40.7332729Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:40.7361621Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:40.7381681Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:41.7927003Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4258258Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4898099Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4934242Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4947929Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4970154Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4983203Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.4996364Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.5009823Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.5022433Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:42.5729520Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:1; engine READY pid=5800 id=79522
-2026-12-31T06:28:42.8171857Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:43.1387046Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:43.7411244Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:43.7603282Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:43.7626930Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:43.7640277Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.0712115Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.0727450Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.0740510Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.0780192Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.0793679Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.3809487Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:28:44.4893130Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:28:44.8161652Z bad json from runnervm8z2it\runneradmin
-2026-12-31T06:29:52.6752837Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=8164 id=79523
-2026-12-31T06:29:54.0381618Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:29:54.2507297Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1268 id=79524
-2026-12-31T06:29:55.4563015Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:29:55.7388111Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=3480 id=79525
-2026-12-31T06:29:56.9448248Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:29:57.2304923Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=8612 id=79526
-2026-12-31T06:29:58.4228275Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:29:58.7366644Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1204 id=79527
-2026-12-31T06:29:59.9343735Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:30:00.2204565Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=9856 id=79528
-2026-12-31T06:30:01.4169579Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:30:01.7050884Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=6648 id=79529
-2026-12-31T06:30:05.2205022Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:30:06.0825357Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=2008 id=79530
-2026-12-31T06:30:06.0930081Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:06.1823451Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=6128 id=79531
-2026-12-31T06:30:06.1901509Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:07.7126589Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=7524 id=79532
-2026-12-31T06:30:07.7191570Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:07.7825524Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=8320 id=79533
-2026-12-31T06:30:07.7881939Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:07.8527309Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1912 id=79534
-2026-12-31T06:30:07.8589777Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:07.9259327Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=7300 id=79535
-2026-12-31T06:30:07.9320657Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:07.9977127Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=6856 id=79536
-2026-12-31T06:30:08.0033061Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:08.7379882Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=6368 id=79537
-2026-12-31T06:30:08.7477904Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:08.8106507Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=9852 id=79538
-2026-12-31T06:30:08.8161284Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:08.8777938Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=952 id=79539
-2026-12-31T06:30:08.8839911Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:08.9457393Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=2224 id=79540
-2026-12-31T06:30:08.9528804Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.0221289Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=3628 id=79541
-2026-12-31T06:30:09.0287108Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.0908200Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=9300 id=79542
-2026-12-31T06:30:09.0966111Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.1594936Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1156 id=79543
-2026-12-31T06:30:09.1649447Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.2264199Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=8920 id=79544
-2026-12-31T06:30:09.2355342Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.2986572Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1256 id=79545
-2026-12-31T06:30:09.3051895Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.3749561Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=8960 id=79546
-2026-12-31T06:30:09.3821536Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.4522509Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=4092 id=79547
-2026-12-31T06:30:09.4588154Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.5240707Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=9960 id=79548
-2026-12-31T06:30:09.5309842Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.5943734Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=5540 id=79549
-2026-12-31T06:30:09.6012486Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.6861590Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1796 id=79550
-2026-12-31T06:30:09.6935684Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.7584583Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=6248 id=79551
-2026-12-31T06:30:09.7644554Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.8361331Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=5040 id=79552
-2026-12-31T06:30:09.8431359Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.9101543Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=10104 id=79553
-2026-12-31T06:30:09.9169462Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:09.9881848Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=2496 id=79554
-2026-12-31T06:30:09.9943523Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.0564692Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=2772 id=79555
-2026-12-31T06:30:10.0628674Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.1281230Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=7236 id=79556
-2026-12-31T06:30:10.1390105Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.2007530Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=1112 id=79557
-2026-12-31T06:30:10.2094213Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.2705811Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=3476 id=79558
-2026-12-31T06:30:10.2769395Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.3419971Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=5472 id=79559
-2026-12-31T06:30:10.3486494Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.4128697Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=7752 id=79560
-2026-12-31T06:30:10.4192557Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.4832823Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=9100 id=79561
-2026-12-31T06:30:10.4902182Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.5624049Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=8056 id=79562
-2026-12-31T06:30:10.5700771Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:10.6376651Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:65217; engine READY pid=2388 id=79563
-2026-12-31T06:30:10.8975804Z rule removed by runnervm8z2it\runneradmin
-2026-12-31T06:30:16.7417218Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:30:16.7441240Z pipe create failed: UnauthorizedAccessException: Access to the path is denied.
-2026-12-31T06:30:28.9659527Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:30:28.9684105Z pipe create failed: UnauthorizedAccessException: Access to the path is denied.
-2026-12-31T06:30:38.7817839Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-31T06:30:43.6272367Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:32:50.2071385Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.2166479Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.2957018Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:92; engine READY pid=1652 id=79851
+2026-12-31T06:32:50.2992575Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3007905Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3034779Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3048755Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3062019Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3139529Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3156359Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3174073Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3192110Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3246984Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.3264919Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.6442628Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.6459638Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.6477498Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.6491670Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.6540677Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9761641Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9788209Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9824976Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9845933Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9875272Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9922170Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:50.9934972Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:51.0027211Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:32:51.0405196Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:51.3549794Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:51.6716540Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:52.0958316Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:52.0994748Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:52.4015261Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:53.6389934Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.0474521Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.0523430Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.0535455Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.1215441Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:44; engine READY pid=6388 id=79852
+2026-12-31T06:32:54.1236628Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.1254136Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.1267504Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.1294885Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.1306486Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.1319693Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.4598083Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:54.4610019Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.4184971Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7309275Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7321945Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7334781Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7359400Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7409502Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7421889Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7439067Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:55.7451487Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.3331596Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.3354359Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.3370062Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.3425781Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.3437283Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.3448194Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:56.6523074Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:57.1359939Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:57.4299482Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:58.0751007Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:58.1094226Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:58.4238921Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:58.4255133Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:58.7713929Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1029942Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1074992Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1088299Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1100092Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1129667Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1140826Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1207735Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:32:59.1226063Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.4316889Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.4331457Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.4342943Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.4355507Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.4367106Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:32:59.8099975Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:94; engine READY pid=9324 id=79853
+2026-12-31T06:33:00.1048896Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:00.4186982Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:00.4275238Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:00.4287381Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:00.4333745Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:00.7463406Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:00.7475813Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.0611541Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.3798901Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6747464Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6769060Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6804500Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6843045Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6873878Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6887119Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:01.6900234Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.0114969Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.0168738Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.0261837Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:33:02.0279807Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.0303055Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.3399722Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.3440690Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.6525173Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.6553501Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:02.6575417Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:03.5876288Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.2179240Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.2195886Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.2229589Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.2242523Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.2263792Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.2275193Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.5511836Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.7101122Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.7116261Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:04.7787263Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:1; engine READY pid=5168 id=79854
+2026-12-31T06:33:04.7808588Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.0887836Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.4030376Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.4092502Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.4116258Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.4129544Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.7385350Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.7398932Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.7409882Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.7448678Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:05.7462771Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:06.0674663Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:33:06.0764969Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:33:06.3855728Z bad json from runnervm8z2it\runneradmin
+2026-12-31T06:34:14.7472096Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=828 id=79855
+2026-12-31T06:34:16.1186567Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:16.3388572Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9632 id=79856
+2026-12-31T06:34:17.5326101Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:17.9003464Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=3996 id=79857
+2026-12-31T06:34:19.0995844Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:19.3908766Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=7336 id=79858
+2026-12-31T06:34:20.5857056Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:20.8795504Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=4020 id=79859
+2026-12-31T06:34:22.0738475Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:22.3666086Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=2900 id=79860
+2026-12-31T06:34:23.5611984Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:23.8569987Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9948 id=79861
+2026-12-31T06:34:27.3714062Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:28.1354732Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=8032 id=79862
+2026-12-31T06:34:28.1758510Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.2787543Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=6108 id=79863
+2026-12-31T06:34:28.2859035Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.3770423Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=2780 id=79864
+2026-12-31T06:34:28.3837789Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.4705400Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=6904 id=79865
+2026-12-31T06:34:28.4770837Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.5461107Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=3588 id=79866
+2026-12-31T06:34:28.5528928Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.6228776Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=4364 id=79867
+2026-12-31T06:34:28.6288494Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.7007982Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=640 id=79868
+2026-12-31T06:34:28.7070758Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.7730532Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=1264 id=79869
+2026-12-31T06:34:28.7795142Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.8463055Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9700 id=79870
+2026-12-31T06:34:28.8520754Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.9186871Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=10088 id=79871
+2026-12-31T06:34:28.9247846Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:28.9992443Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=8544 id=79872
+2026-12-31T06:34:29.0055798Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:29.0722501Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=8496 id=79873
+2026-12-31T06:34:29.0827187Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:29.1733104Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=8484 id=79874
+2026-12-31T06:34:29.1795728Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:29.8707869Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=4044 id=79875
+2026-12-31T06:34:29.8776631Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:29.9430615Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=1604 id=79876
+2026-12-31T06:34:29.9493442Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.0142556Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=2624 id=79877
+2026-12-31T06:34:30.0202984Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.0865690Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=1728 id=79878
+2026-12-31T06:34:30.0934597Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.1637964Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=744 id=79879
+2026-12-31T06:34:30.1726533Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.2380140Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9536 id=79880
+2026-12-31T06:34:30.2524987Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.3408149Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=6200 id=79881
+2026-12-31T06:34:30.3476909Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.4153000Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=2060 id=79882
+2026-12-31T06:34:30.4223721Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.5113837Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=396 id=79883
+2026-12-31T06:34:30.5177539Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.5957634Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=4576 id=79884
+2026-12-31T06:34:30.6027216Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.6686259Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9448 id=79885
+2026-12-31T06:34:30.6747516Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.7431980Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=5364 id=79886
+2026-12-31T06:34:30.7493536Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.8174928Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9580 id=79887
+2026-12-31T06:34:30.8240909Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.8901879Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=1068 id=79888
+2026-12-31T06:34:30.8961297Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:30.9613705Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=8244 id=79889
+2026-12-31T06:34:30.9677981Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:31.0373785Z rule set by runnervm8z2it\runneradmin: block C:\mg-test-wfp-cloud\blocked\ProbeApp.exe -> 127.0.0.1:50480; engine READY pid=9392 id=79890
+2026-12-31T06:34:31.0481452Z rule removed by runnervm8z2it\runneradmin
+2026-12-31T06:34:37.2433028Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:37.2459154Z pipe create failed: UnauthorizedAccessException: Access to the path is denied.
+2026-12-31T06:34:49.6277845Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:34:49.6303389Z pipe create failed: UnauthorizedAccessException: Access to the path is denied.
+2026-12-31T06:34:59.6100929Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:35:04.6453938Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
