@@ -1,1 +1,1 @@
-{"op":"net.handles","target":"handles","success":true,"elapsedMs":24,"pid":2764,"extra":{"inheritable":"8:File,12:File,16:File,468:Event,472:Event,948:File,1900:File,2140:Section,2228:File:std,2308:File,2324:File,2348:File,2368:Section,2376:File:std","nonStdInheritable":12}}
+{"op":"net.handles","target":"handles","success":true,"elapsedMs":33,"pid":5888,"extra":{"inheritable":"8:File,12:File,16:File,460:Event,492:Event,964:File,1984:File,2148:Section,2252:File,2280:File,2300:Section,2316:File:std,2332:File,2340:File:std","nonStdInheritable":12}}
