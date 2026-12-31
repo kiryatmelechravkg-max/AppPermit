@@ -27,6 +27,21 @@ static class Trust
 {
     [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool GetNamedPipeServerProcessId(IntPtr pipe, out uint pid);
     [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern bool ProcessIdToSessionId(uint pid, out uint session);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] static extern Microsoft.Win32.SafeHandles.SafePipeHandle CreateFileW(string name, uint access, uint share, IntPtr sa, uint disp, uint flags, IntPtr tmpl);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)] static extern bool WaitNamedPipeW(string name, uint ms);
+    public static NamedPipeClientStream Open(string pipe)
+    {
+        var name = @"\\.\pipe\" + pipe; var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            // 0x1 FILE_READ_DATA | 0x2 FILE_WRITE_DATA | 0x100000 SYNCHRONIZE ; flags: SECURITY_SQOS_PRESENT|SECURITY_IDENTIFICATION
+            var h = CreateFileW(name, 0x100003, 0, IntPtr.Zero, 3, 0x110000, IntPtr.Zero);
+            if (!h.IsInvalid) return new NamedPipeClientStream(PipeDirection.InOut, false, true, h);
+            var err = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+            if ((err == 231 || err == 2) && sw.ElapsedMilliseconds < 5000) { WaitNamedPipeW(name, 500); Thread.Sleep(50); continue; }  // 231 = all instances busy
+            throw new System.ComponentModel.Win32Exception(err);
+        }
+    }
     // Returns null when the pipe server looks like the real service, otherwise the reason it is rejected.
     // Rule: services run in session 0; a standard user cannot place a process there.
     public static string? Verify(NamedPipeClientStream c)
@@ -44,8 +59,8 @@ static class Client
     {
         try
         {
-            using var c = new NamedPipeClientStream(".", pipe, PipeAccessRights.ReadData | PipeAccessRights.WriteData | PipeAccessRights.Synchronize, PipeOptions.None, TokenImpersonationLevel.Identification, HandleInheritability.None) /* no AppendData: that bit means CreatePipeInstance and is not granted to users */;
-            c.Connect(5000);
+            // Open with explicit access ReadData|WriteData|Synchronize (no AppendData = CreatePipeInstance, which the service DACL does not grant to users).
+            using var c = Trust.Open(pipe);
             var vr = Trust.Verify(c);
             if (vr != null) { Console.WriteLine("{\"clientError\":\"untrusted server: " + vr.Replace("\\", "/").Replace("\"", "'") + "\"}"); return 3; }
             var req = a.Length > 0 ? a[0] : "{\"op\":\"ping\"}";
