@@ -1,0 +1,1 @@
+{"op":"dev.open","target":"\\\\.\\PhysicalDrive0","success":false,"win32Error":5,"errorName":"AccessDenied","message":"CreateFile(read) failed","elapsedMs":0,"pid":6352}

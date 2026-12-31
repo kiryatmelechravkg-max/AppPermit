@@ -1,0 +1,16 @@
+﻿{
+    "id":  "015-p",
+    "raw":  "ok|3708|2|1|0|0",
+    "startedUtc":  "2026-12-31T06:48:21.9940253Z",
+    "endedUtc":  "2026-12-31T06:48:22.1033951Z",
+    "launcherPid":  6576,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  3708,
+    "childSession":  2,
+    "exitCode":  1,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

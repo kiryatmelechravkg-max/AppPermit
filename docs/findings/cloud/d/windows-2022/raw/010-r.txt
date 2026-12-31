@@ -1,0 +1,1 @@
+{"op":"regx.read","target":"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion","success":true,"elapsedMs":1,"pid":6288,"extra":{"value":"Windows Server 2022 Datacenter"}}
