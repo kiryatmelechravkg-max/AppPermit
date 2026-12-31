@@ -24,7 +24,8 @@ jobs:
           dotnet build tools/MgWfp -c Release -o C:\mgwfp-bin -nologo -v q
           if ($LASTEXITCODE -ne 0) { exit 1 }
           foreach ($p in @(@('ProbeApp','tests/ProbeApp'), @('NetServer','tests/NetServer'), @('TokenDump','tools/research/TokenDump'), @('MgSvc','tools/MgSvc'))) {
-            dotnet publish $p[1] -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o "C:\mg-pub\$($p[0])" -nologo -v q
+            $single = if ($p[0] -eq 'MgSvc') { 'false' } else { 'true' }  # MgSvc single-file lacked System.Text.Encodings.Web at runtime
+            dotnet publish $p[1] -c Release -r win-x64 --self-contained -p:PublishSingleFile=$single -o "C:\mg-pub\$($p[0])" -nologo -v q
             if ($LASTEXITCODE -ne 0) { Write-Host "PUBLISH FAILED $($p[0])"; exit 1 }
           }
       - name: Run round

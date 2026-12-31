@@ -1,0 +1,10 @@
+﻿{
+    "requested":  300,
+    "user":  "runnervm4wwbs\\runneradmin",
+    "pingAfterRelease":  "{\"ok\":true,\"who\":\"runnervm4wwbs\\\\runneradmin\",\"sid\":\"S-1-5-21-1415638094-3867127699-1520483032-500\",\"elevatedAdmin\":true,\"service\":\"NT AUTHORITY\\\\SYSTEM\"}",
+    "mode":  "dos",
+    "openMs":  15014,
+    "opened":  296,
+    "failedToOpen":  4,
+    "pingWhileFlooded":  "{\"ok\":true,\"who\":\"runnervm4wwbs\\\\runneradmin\",\"sid\":\"S-1-5-21-1415638094-3867127699-1520483032-500\",\"elevatedAdmin\":true,\"service\":\"NT AUTHORITY\\\\SYSTEM\"}"
+}

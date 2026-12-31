@@ -1,0 +1,31 @@
+﻿{
+    "replies":  [
+                    "remove-rule =\u003e {\"ok\":true}",
+                    "status =\u003e {\"ok\":true,\"ruleActive\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\"}",
+                    "remove-rule =\u003e {\"ok\":false,\"error\":\"no rule\"}",
+                    "remove-rule =\u003e {\"ok\":false,\"error\":\"no rule\"}",
+                    "remove-rule =\u003e {\"ok\":true}",
+                    "remove-rule =\u003e {\"ok\":false,\"error\":\"no rule\"}",
+                    "status =\u003e {\"ok\":true,\"ruleActive\":false,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\"}",
+                    "status =\u003e {\"ok\":true,\"ruleActive\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\"}",
+                    "set-rule =\u003e {\"ok\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\",\"engine\":\"READY pid=7408 id=83027\"}",
+                    "status =\u003e {\"ok\":true,\"ruleActive\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\"}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "set-rule =\u003e {\"ok\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\",\"engine\":\"READY pid=3648 id=83029\"}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "status =\u003e {\"ok\":true,\"ruleActive\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\"}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "remove-rule =\u003e {\"ok\":true}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "remove-rule =\u003e {\"ok\":false,\"error\":\"no rule\"}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "set-rule =\u003e {\"ok\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\",\"engine\":\"READY pid=96 id=83041\"}",
+                    "remove-rule =\u003e {\"ok\":false,\"error\":\"no rule\"}",
+                    "set-rule =\u003e {\"ok\":false,\"error\":\"a rule is already active (POC supports one)\"}",
+                    "set-rule =\u003e {\"ok\":true,\"rule\":\"block C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe -\u003e 127.0.0.1:49963\",\"engine\":\"READY pid=3108 id=83043\"}",
+                    "remove-rule =\u003e {\"ok\":true}"
+                ],
+    "user":  "runnervm4wwbs\\runneradmin",
+    "mode":  "raceworker"
+}
