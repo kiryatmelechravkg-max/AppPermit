@@ -1,2 +1,2 @@
-﻿{"op":"net.child","target":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe","success":true,"elapsedMs":267,"pid":8308,"extra":{"childPid":2968,"childExit":0,"childOutput":"connected"}}
+﻿{"op":"net.child","target":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe","success":true,"elapsedMs":272,"pid":9432,"extra":{"childPid":9572,"childExit":0,"childOutput":"connected"}}
 
