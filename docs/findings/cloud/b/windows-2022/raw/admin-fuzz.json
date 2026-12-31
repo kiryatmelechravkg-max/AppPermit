@@ -18,10 +18,10 @@
     "user":  "runnervm4wwbs\\runneradmin",
     "stats":  {
                   "nonJsonReply":  0,
-                  "replyOkFalse":  223,
+                  "replyOkFalse":  222,
                   "sent":  300,
                   "clientErr":  0,
-                  "noReply":  40,
+                  "noReply":  41,
                   "replyOkTrue":  37
               },
     "mode":  "fuzz"
