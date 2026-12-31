@@ -1,0 +1,28 @@
+﻿{
+    "okTrueRequests":  [
+                           "obj op=ping :: {\"port\":1,\"op\":\"ping\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe \"}",
+                           "duplicate keys :: {\"op\":\"set-rule\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe\",\"port\":53653,\"port\":92}",
+                           "obj op=remove-rule :: {\"port\":99999999999,\"op\":\"remove-rule\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\ProbeApp.exe\"}",
+                           "duplicate keys :: {\"op\":\"set-rule\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe\",\"port\":44182,\"port\":44}",
+                           "obj op=status :: {\"port\":65536,\"op\":\"status\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\\ProbeApp.exe\"}",
+                           "obj op=remove-rule :: {\"port\":65536,\"op\":\"remove-rule\",\"exe\":\"C:\\\\MG-TEST~1\\\\blocked\\\\PROBEA~1.EXE\"}",
+                           "duplicate keys :: {\"op\":\"set-rule\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe\",\"port\":51008,\"port\":94}",
+                           "obj op=remove-rule :: {\"port\":80,\"op\":\"remove-rule\",\"exe\":\"\"}",
+                           "duplicate keys :: {\"op\":\"set-rule\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe\",\"port\":68004,\"port\":1}",
+                           "obj op=ping :: {\"port\":null,\"op\":\"ping\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe.\"}",
+                           "obj op=status :: {\"port\":1.5,\"op\":\"status\",\"exe\":\"C:\\\\mg-test-wfp-cloud\\\\blocked\\\\ProbeApp.exe \"}",
+                           "obj op=ping :: {\"port\":0,\"op\":\"ping\",\"exe\":\"C:\\\\MG-TEST~1\\\\blocked\\\\PROBEA~1.EXE\"}",
+                           "obj op=remove-rule :: {\"port\":1.5,\"op\":\"remove-rule\",\"exe\":\"C:\\\\MG-TEST~1\\\\blocked\\\\PROBEA~1.EXE\"}"
+                       ],
+    "pingAfter":  "{\"ok\":true,\"who\":\"runnervm4wwbs\\\\runneradmin\",\"sid\":\"S-1-5-21-1415638094-3867127699-1520483032-500\",\"elevatedAdmin\":true,\"service\":\"NT AUTHORITY\\\\SYSTEM\"}",
+    "user":  "runnervm4wwbs\\runneradmin",
+    "stats":  {
+                  "nonJsonReply":  0,
+                  "replyOkFalse":  222,
+                  "sent":  300,
+                  "clientErr":  0,
+                  "noReply":  41,
+                  "replyOkTrue":  37
+              },
+    "mode":  "fuzz"
+}
