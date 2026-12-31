@@ -102,7 +102,10 @@ sealed class Worker : BackgroundService
         }
     }
 
-    static string Err(string m) => JsonSerializer.Serialize(new { ok = false, error = m });
+    // Minimal JSON writer: avoids System.Text.Json serializer (its encoder dependency failed to load in the service host).
+    static string Q(string? v) { if (v == null) return "null"; var sb = new StringBuilder("\""); foreach (var c in v) { if (c == '"' || c == '\\') sb.Append('\\').Append(c); else if (c < 0x20 || c > 0x7e) sb.Append("\\u").Append(((int)c).ToString("x4")); else sb.Append(c); } return sb.Append('"').ToString(); }
+    static string B(bool v) => v ? "true" : "false";
+    static string Err(string m) => "{\"ok\":false,\"error\":" + Q(m) + "}";
 
     string Dispatch(string json, string who, string sid, bool admin)
     {
@@ -114,8 +117,8 @@ sealed class Worker : BackgroundService
             var op = opEl.GetString();
             switch (op)
             {
-                case "ping": return JsonSerializer.Serialize(new { ok = true, who, sid, elevatedAdmin = admin, service = WindowsIdentity.GetCurrent().Name });
-                case "status": lock (_lock) return JsonSerializer.Serialize(new { ok = true, ruleActive = _rule != null && !_rule.HasExited, rule = _ruleDesc });
+                case "ping": return "{\"ok\":true,\"who\":" + Q(who) + ",\"sid\":" + Q(sid) + ",\"elevatedAdmin\":" + B(admin) + ",\"service\":" + Q(WindowsIdentity.GetCurrent().Name) + "}";
+                case "status": lock (_lock) return "{\"ok\":true,\"ruleActive\":" + B(_rule != null && !_rule.HasExited) + ",\"rule\":" + Q(_ruleDesc) + "}";
                 case "set-rule":
                 case "remove-rule":
                     if (!admin) { Log($"DENIED {op} from {who} ({sid})"); return Err("not authorized: elevated administrator required"); }
@@ -143,11 +146,11 @@ sealed class Worker : BackgroundService
             var pr = System.Diagnostics.Process.Start(psi)!; Job.Assign(_job, pr);
             var rd = pr.StandardOutput.ReadLineAsync(); if (!rd.Wait(20000) || rd.Result == null || !rd.Result.StartsWith("READY")) { try { pr.Kill(true); } catch { } return Err("engine did not confirm the rule"); }
             _rule = pr; _ruleDesc = $"block {exe} -> 127.0.0.1:{port}"; Log($"rule set by {who}: {_ruleDesc}; engine {rd.Result}");
-            return JsonSerializer.Serialize(new { ok = true, rule = _ruleDesc, engine = rd.Result });
+            return "{\"ok\":true,\"rule\":" + Q(_ruleDesc) + ",\"engine\":" + Q(rd.Result) + "}";
         }
     }
 
-    string RemoveRule(string who) { lock (_lock) { if (_rule == null) return Err("no rule"); try { _rule.Kill(true); _rule.WaitForExit(10000); } catch { } _rule = null; Log($"rule removed by {who}"); return JsonSerializer.Serialize(new { ok = true }); } }
+    string RemoveRule(string who) { lock (_lock) { if (_rule == null) return Err("no rule"); try { _rule.Kill(true); _rule.WaitForExit(10000); } catch { } _rule = null; Log($"rule removed by {who}"); return "{\"ok\":true}"; } }
 }
 
 static class Job
