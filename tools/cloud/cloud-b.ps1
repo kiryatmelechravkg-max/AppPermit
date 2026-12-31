@@ -35,7 +35,7 @@ try {
   if ($base.ours -ne 0) { throw 'baseline not clean' }
   Layout
   foreach ($d in $svcDir, "$root\uout", "$root\scripts") { New-Item -ItemType Directory -Force $d | Out-Null }
-  Copy-Item "$Pub\MgSvc\MgSvc.exe" $svcDir -Force; @{ wfpExe = $MgWfp } | ConvertTo-Json | Set-Content "$svcDir\mgsvc.json"
+  Copy-Item "$Pub\MgSvc\*" $svcDir -Recurse -Force; @{ wfpExe = $MgWfp } | ConvertTo-Json | Set-Content "$svcDir\mgsvc.json"
   Copy-Item "$PSScriptRoot\pipe-client.ps1" "$root\scripts" -Force
   & icacls.exe "$root\uout" /grant 'Users:(OI)(CI)M' | Out-Null
   & net.exe user $user $pw /add /y | Out-Null
