@@ -87,28 +87,28 @@ try {
 
   # ---------------- C3 child inheritance
   $c3 = AcReq 'child-of-ac' @() $pa "net child --exe $td" 25000
-  $co = [string]$c3.J.childOutput
+  $co = [string]$c3.J.extra.childOutput
   Say 'C3 a program started by the container program is itself in the same AppContainer' $(if ($co -match '"isAppContainer":1' -and $co -match [regex]::Escape($acSid)) { 'PASS' } else { 'FAIL' }) "childOutput=[$(Short $co 300)]"
 
   # ---------------- C4 handle leakage into the container child (current launcher behaviour vs. handle list)
   $h0 = AcReq 'handles-default' @() $pa 'net handles' 20000 0
   $h1 = AcReq 'handles-handlelist' @() $pa 'net handles' 20000 1
-  Say 'C4a MEASUREMENT: inheritable non-standard handles in the container child with the original launcher (bInheritHandles=true, no handle list)' 'INFO' "nonStd=$($h0.J.nonStdInheritable) list=[$($h0.J.inheritable)]"
-  Say 'C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST the child inherits only its three standard handles' $(if ($h1.Ok -and $h1.J.nonStdInheritable -eq 0) { 'PASS' } else { 'FAIL' }) "nonStd=$($h1.J.nonStdInheritable) list=[$($h1.J.inheritable)] launchRaw=$($h1.Resp.raw)"
+  Say 'C4a MEASUREMENT: inheritable non-standard handles in the container child with the original launcher (bInheritHandles=true, no handle list)' 'INFO' "nonStd=$($h0.J.extra.nonStdInheritable) list=[$($h0.J.extra.inheritable)]"
+  Say 'C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST the child inherits only its three standard handles' $(if ($h1.Ok -and $h1.J.extra.nonStdInheritable -eq 0) { 'PASS' } else { 'FAIL' }) "nonStd=$($h1.J.extra.nonStdInheritable) list=[$($h1.J.extra.inheritable)] launchRaw=$($h1.Resp.raw)"
 
   # ---------------- C5 timeout cleanup
-  $w0 = AcReq 'timeout-keep' @() 'C:\Windows\System32\ping.exe' '-n 40 127.0.0.1' 2000 0
+  $w0 = AcReq 'timeout-keep' @() 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' '-NoProfile -Command Start-Sleep 60' 2000 0
   $alive0 = PAlive $w0.Resp.childPid
   Say 'C5a MEASUREMENT: original launcher leaves the container child running after its wait expires' 'INFO' "waitResult=$($w0.Resp.waitResult) childAliveAfterResponse=$alive0"
   if ($alive0) { Stop-Process -Id $w0.Resp.childPid -Force -ErrorAction SilentlyContinue }
-  $w1 = AcReq 'timeout-kill' @() 'C:\Windows\System32\ping.exe' '-n 40 127.0.0.1' 2000 2
+  $w1 = AcReq 'timeout-kill' @() 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' '-NoProfile -Command Start-Sleep 60' 2000 2
   Say 'C5b with killOnTimeout the container child is gone when the wait expires' $(if ($w1.Ok -and $w1.Resp.killedOnTimeout -and -not (PAlive $w1.Resp.childPid)) { 'PASS' } else { 'FAIL' }) "waitResult=$($w1.Resp.waitResult) killed=$($w1.Resp.killedOnTimeout) alive=$(PAlive $w1.Resp.childPid)"
 
   # ---------------- C6 job-based child blocking (policy: "this program may not start other programs")
   $j0 = AcReq 'jobblock-control' @() $pa "net child --exe C:\Windows\System32\whoami.exe" 20000 4 0
   $j1 = AcReq 'jobblock-limit1' @() $pa "net child --exe C:\Windows\System32\whoami.exe" 20000 12 1
-  Say 'C6a control: with a job that has no process limit the container program can start a child' $(if ($j0.J.success -eq $true -and $j0.J.childExit -eq 0) { 'PASS' } else { 'FAIL' }) "success=$($j0.J.success) childExit=$($j0.J.childExit) launch=$($j0.Resp.raw)"
-  Say 'C6b with ActiveProcessLimit=1 the container program cannot start a child process' $(if ($j1.Ok -and $j1.J.success -eq $false -and $null -eq $j1.J.childExit) { 'PASS' } else { 'FAIL' }) "success=$($j1.J.success) error=$($j1.J.errorName) msg=$(Short $j1.J.message 120) launch=$($j1.Resp.raw)"
+  Say 'C6a control: with a job that has no process limit the container program can start a child' $(if ($j0.J.success -eq $true -and $j0.J.extra.childExit -eq 0) { 'PASS' } else { 'FAIL' }) "success=$($j0.J.success) childExit=$($j0.J.extra.childExit) launch=$($j0.Resp.raw)"
+  Say 'C6b with ActiveProcessLimit=1 the container program cannot start a child process' $(if ($j1.Ok -and $j1.J.success -eq $false -and $null -eq $j1.J.extra.childExit) { 'PASS' } else { 'FAIL' }) "success=$($j1.J.success) error=$($j1.J.errorName) msg=$(Short $j1.J.message 120) launch=$($j1.Resp.raw)"
   $j2 = AcReq 'jobblock-no-cmd' @() $pa "net child --exe C:\Windows\System32\cmd.exe --args `"/c echo x`"" 20000 12 1
   Say 'C6c the same limit also stops the cmd.exe route' $(if ($j2.Ok -and $j2.J.success -eq $false) { 'PASS' } else { 'FAIL' }) "success=$($j2.J.success) msg=$(Short $j2.J.message 120)"
 
@@ -131,13 +131,13 @@ try {
 
   # ---------------- C9 launcher crash: container child must not survive its launcher when KILL_ON_JOB_CLOSE is requested
   $script:seq++; $id = ('{0:D3}-crash' -f $script:seq)
-  $req = [ordered]@{ id = $id; sid = $acSid; caps = @(); cmd = 'C:\Windows\System32\ping.exe -n 120 127.0.0.1'; waitMs = 90000; stdout = "$root\out\$id.txt"; flags = 0x08000000; opts = 5; jobLimit = 0 }
+  $req = [ordered]@{ id = $id; sid = $acSid; caps = @(); cmd = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command Start-Sleep 118'; waitMs = 90000; stdout = "$root\out\$id.txt"; flags = 0x08000000; opts = 5; jobLimit = 0 }
   ($req | ConvertTo-Json) | Out-File "$root\req\$id.tmp" -Encoding ascii; Move-Item "$root\req\$id.tmp" "$root\req\$id.req.json" -Force
-  Start-Sleep -Seconds 4; $pingBefore = @(Get-Process ping -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $exSess }).Count
+  Start-Sleep -Seconds 4; $pingBefore = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Start-Sleep 118*' }).Count
   Stop-Process -Id $script:launcherPid -Force; Start-Sleep -Seconds 3
-  $pingAfter = @(Get-Process ping -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $exSess }).Count
-  Say 'C9 launcher killed while a container child runs: with KILL_ON_JOB_CLOSE the child dies with it' $(if ($pingBefore -ge 1 -and $pingAfter -eq 0) { 'PASS' } else { 'FAIL' }) "pingProcessesBefore=$pingBefore after=$pingAfter"
-  Get-Process ping -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  $pingAfter = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Start-Sleep 118*' }).Count
+  Say 'C9 launcher killed while a container child runs: with KILL_ON_JOB_CLOSE the child dies with it' $(if ($pingBefore -ge 1 -and $pingAfter -eq 0) { 'PASS' } else { 'FAIL' }) "sleepProcessesBefore=$pingBefore after=$pingAfter"
+  Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like '*Start-Sleep 118*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   $re = StartLauncher; $r = if ($re) { AcReq 'after-crash' @() $td '' } else { $null }
   Say 'C9b launcher can be started again after the crash and serves requests' $(if ($re -and $r.Ok) { 'PASS' } else { 'FAIL' }) "restarted=$re launchOk=$($r.Ok)"
   Say 'C10 untested' 'NOT TESTED' 'launcher running as a non-admin interactive user (CI user is an elevated admin), UAC split token, sandboxed Store/UWP programs, Electron/Chromium inside AppContainer, GPU/DirectX apps, file-open broker (PickerHost), COM activation from AppContainer, Windows 10'

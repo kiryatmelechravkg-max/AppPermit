@@ -319,7 +319,9 @@ internal static class Program
         for (long v = 4; v <= 16384; v += 4)
         {
             var h = (IntPtr)v;
-            if (GetHandleInformation(h, out var f) && (f & 1) != 0)
+            uint f; bool valid;
+            try { valid = GetHandleInformation(h, out f); } catch (Exception) { continue; } // invalid handle values can raise a structured exception under strict handle checks
+            if (valid && (f & 1) != 0)
             {
                 var isStd = Array.IndexOf(std, h) >= 0; if (!isStd) extraN++;
                 list.Add($"{v}:type{GetFileType(h)}{(isStd ? ":std" : "")}");
