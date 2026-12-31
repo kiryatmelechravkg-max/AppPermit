@@ -79,6 +79,12 @@ internal static class Program
                 return RunSpawn(op, opts);
             case "reg":
                 return RunReg(op);
+            case "regx": // cloud round D: generic registry probe (read/write/delete under an explicit hive+path)
+                return Emit(RegX(op, opts));
+            case "proc": // cloud round D: can this process open another process?
+                return Emit(ProcOpen(op, opts));
+            case "dev": // cloud round D: can this process open a device/path with CreateFile?
+                return Emit(DevOpen(op, opts));
             default:
                 return Refuse(group, null, "UsageError", $"unknown command '{group}'");
         }
@@ -336,6 +342,50 @@ internal static class Program
             }
         }
         return Success(opName, "handles", sw, new Dictionary<string, object?> { ["inheritable"] = string.Join(",", list), ["nonStdInheritable"] = extraN });
+    }
+
+    private static ProbeResult RegX(string op, Dictionary<string, string> o)
+    {
+        var sw = Stopwatch.StartNew(); var hive = o["hive"]; var path = o["path"]; var target = hive + "\\" + path;
+        try
+        {
+            var root = hive.Equals("HKLM", StringComparison.OrdinalIgnoreCase) ? Microsoft.Win32.Registry.LocalMachine : Microsoft.Win32.Registry.CurrentUser;
+            switch (op)
+            {
+                case "read":
+                {
+                    using var k = root.OpenSubKey(path, false) ?? throw new KeyNotFoundException("key not found");
+                    var name = o.TryGetValue("name", out var n) ? n : null;
+                    return Success("regx.read", target, sw, new() { ["value"] = name == null ? string.Join(",", k.GetValueNames().Take(5)) : k.GetValue(name)?.ToString() });
+                }
+                case "write":
+                {
+                    using var k = root.CreateSubKey(path, true) ?? throw new UnauthorizedAccessException("CreateSubKey returned null");
+                    k.SetValue(o.TryGetValue("name", out var n) ? n : "v", o.TryGetValue("value", out var v) ? v : "x");
+                    return Success("regx.write", target, sw, new() { ["written"] = true });
+                }
+                default: return new ProbeResult("regx." + op, target, false, null, "UsageError", "unknown op", sw.ElapsedMilliseconds, Environment.ProcessId, null);
+            }
+        }
+        catch (Exception e) { return Failure("regx." + op, target, sw, e); }
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+    [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+    private static ProbeResult ProcOpen(string op, Dictionary<string, string> o)
+    {
+        var sw = Stopwatch.StartNew(); var pid = uint.Parse(o["pid"]); var rights = Convert.ToUInt32(o.TryGetValue("rights", out var r) ? r : "1000", 16);
+        var h = OpenProcess(rights, false, pid); var err = Marshal.GetLastWin32Error();
+        if (h == IntPtr.Zero) return new ProbeResult("proc.open", pid.ToString(), false, err, err == 5 ? "AccessDenied" : "Win32Error", $"OpenProcess(0x{rights:X}) failed", sw.ElapsedMilliseconds, Environment.ProcessId, null);
+        CloseHandle(h); return Success("proc.open", pid.ToString(), sw, new() { ["rights"] = $"0x{rights:X}" });
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern IntPtr CreateFileW(string f, uint access, uint share, IntPtr sa, uint disp, uint flags, IntPtr t);
+    private static ProbeResult DevOpen(string op, Dictionary<string, string> o)
+    {
+        var sw = Stopwatch.StartNew(); var path = o["path"]; var h = CreateFileW(path, 0x80000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero); var err = Marshal.GetLastWin32Error();
+        if (h == (IntPtr)(-1)) return new ProbeResult("dev.open", path, false, err, err == 5 ? "AccessDenied" : "Win32Error", "CreateFile(read) failed", sw.ElapsedMilliseconds, Environment.ProcessId, null);
+        CloseHandle(h); return Success("dev.open", path, sw, null);
     }
 
     private static ProbeResult NetChild(string opName, Dictionary<string, string> o)

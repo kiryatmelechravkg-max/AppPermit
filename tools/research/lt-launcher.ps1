@@ -80,6 +80,7 @@ while (-not (Test-Path "$Root\stop")) {
   foreach ($f in Get-ChildItem "$Root\req" -Filter *.req.json -ErrorAction SilentlyContinue) {
     $r = Get-Content $f.FullName -Raw | ConvertFrom-Json; Remove-Item $f.FullName -Force
     $t0 = [DateTime]::UtcNow
+    if ($r.mgRoots) { $env:MG_TEST_ROOTS = [string]$r.mgRoots }  # test-tool guard roots; the child inherits the launcher environment
     $res = try { [LtAC]::LaunchEx($r.sid, @($r.caps), $r.cmd, [uint32]$r.waitMs, [string]$r.stdout, [uint32]$r.flags, [uint32]$r.opts, [uint32]$r.jobLimit) } catch { "ERR|exception|" + $_.Exception.Message }
     $p = $res -split '\|'
     $o = [ordered]@{ id = $r.id; raw = $res; startedUtc = $t0.ToString('o'); endedUtc = [DateTime]::UtcNow.ToString('o')
