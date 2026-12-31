@@ -1,6 +1,6 @@
-2026-12-30T07:11:15.5040611Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
-2026-12-30T07:11:35.7333180Z bad json from runnervm4wwbs\runneradmin
-2026-12-30T07:11:35.7342720Z handler: System.TypeInitializationException: The type initializer for 'System.Text.Json.JsonSerializer' threw an exception.
+2026-12-31T06:12:19.7453519Z service started as NT AUTHORITY\SYSTEM; wfpExe=C:\mgwfp-bin\MgWfp.exe
+2026-12-31T06:12:39.9446997Z bad json from runnervm4wwbs\runneradmin
+2026-12-31T06:12:39.9456683Z handler: System.TypeInitializationException: The type initializer for 'System.Text.Json.JsonSerializer' threw an exception.
  ---> System.IO.FileNotFoundException: 
 File name: 'System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51'
    at System.Text.Json.JsonEncodedText.EncodeHelper

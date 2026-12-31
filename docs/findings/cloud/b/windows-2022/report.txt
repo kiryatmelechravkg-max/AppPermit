@@ -1,17 +1,17 @@
 ﻿
 cloud | env | INFO | os=Microsoft Windows Server 2022 Datacenter build=20348 user=runnervm4wwbs\runneradmin session=2
-cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=311 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=314 loopbackExempt=[List Loopback Exempted AppContainers OK.]
 cloud | I0 test user is a standard user | PASS | mgpoc_user
 cloud | I0 service installed (LocalSystem), pipe up, ping answered by the real service | FAIL | startToPingMs=-1 state=4 RUNNING
 cloud | I0 diag raw ping | INFO | 
 cloud | I0 diag MgSvc.exe client | INFO |  
 cloud | I0 diag streamreader ping | INFO | 
-cloud | I0 diag pipe/proc/log | INFO | pipeUp=True proc=5868 log=[   --- End of inner exception stack trace --- //    at System.Text.Json.JsonSerializerOptions.GetOrCreateDefaultOptionsInstance() //    at System.Text.Json.JsonSerializerOptions.get_Default() //    at Worker.Err(String m) //    at Worker.Dispatch(String json, String who, String sid, Boolean admin) //    at Worker.Handle(NamedPipeServerStream s)] files=MgSvc.exe,mgsvc.json,mgsvc.log
+cloud | I0 diag pipe/proc/log | INFO | pipeUp=True proc=6368 log=[   --- End of inner exception stack trace --- //    at System.Text.Json.JsonSerializerOptions.GetOrCreateDefaultOptionsInstance() //    at System.Text.Json.JsonSerializerOptions.get_Default() //    at Worker.Err(String m) //    at Worker.Dispatch(String json, String who, String sid, Boolean admin) //    at Worker.Handle(NamedPipeServerStream s)] files=MgSvc.exe,mgsvc.json,mgsvc.log
 cloud | EXCEPTION | FAIL | service did not come up @ line 55
 cloud | S7 service and test user removed | PASS | 
-cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=616 filters_with_id=616 filters_ours=0 keyhash=93670D8DB8028E78 clean=True
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=616 filters_with_id=616 filters_ours=0 keyhash=10D1ADEB7E071A75 clean=True
 cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
 cloud | S3 loopback exemptions unchanged | PASS | 
-cloud | S4 firewall rule count unchanged | PASS | before=311 after=311
+cloud | S4 firewall rule count unchanged | PASS | before=314 after=314
 cloud | S5 temp dirs removed | PASS | root=False wroot=False
 cloud | S6 no leftover test processes | PASS | left=0
