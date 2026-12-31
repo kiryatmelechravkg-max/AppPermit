@@ -1,0 +1,1 @@
+{"op":"file.read","target":"C:\\mg-cloud\\ro\\r.txt","success":true,"elapsedMs":2,"pid":4536,"extra":{"bytes":7,"sha256":"AFE95856F764F9914353D089133CAA3EFBAB822269C910BE1041946D7F5398FB"}}

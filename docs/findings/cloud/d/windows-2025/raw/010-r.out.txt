@@ -1,0 +1,1 @@
+{"op":"regx.read","target":"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion","success":true,"elapsedMs":0,"pid":2044,"extra":{"value":"Windows Server 2025 Datacenter"}}

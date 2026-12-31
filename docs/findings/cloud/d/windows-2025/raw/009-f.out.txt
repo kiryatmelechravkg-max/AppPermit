@@ -1,0 +1,1 @@
+{"op":"file.create","target":"C:\\Windows\\Temp\\mg-d-probe\\new.txt","success":false,"win32Error":5,"errorName":"UnauthorizedAccessException","message":"Access to the path \u0027C:\\Windows\\Temp\\mg-d-probe\\new.txt\u0027 is denied.","elapsedMs":3,"pid":3104}

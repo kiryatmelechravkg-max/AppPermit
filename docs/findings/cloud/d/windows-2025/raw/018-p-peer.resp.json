@@ -1,0 +1,16 @@
+﻿{
+    "id":  "018-p-peer",
+    "raw":  "ok|3180|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:48:16.3297114Z",
+    "endedUtc":  "2026-12-31T06:48:16.4086703Z",
+    "launcherPid":  8780,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  3180,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}
