@@ -32,10 +32,12 @@ public static class LtAC {
   // opts bits: 1 = restrict inherited handles to the std handles (PROC_THREAD_ATTRIBUTE_HANDLE_LIST); 2 = kill the child when waitMs expires;
   //            4 = put the child in a job (created suspended-free via PROC_THREAD_ATTRIBUTE_JOB_LIST) with KILL_ON_JOB_CLOSE; 8 = also ActiveProcessLimit = jobLimit (blocks child processes)
   public static string LaunchEx(string acSid, string[] caps, string cmd, uint waitMs, string stdoutPath, uint extraFlags, uint opts, uint jobLimit) {
-    IntPtr sid; if (!ConvertStringSidToSid(acSid, out sid)) return "ERR|ConvertStringSidToSid|" + Marshal.GetLastWin32Error();
-    bool wantHl = (opts & 1) != 0 && !string.IsNullOrEmpty(stdoutPath); bool wantJob = (opts & 12) != 0; int nAttr = 1 + (wantHl ? 1 : 0) + (wantJob ? 1 : 0);
+    bool wantAc = (opts & 16) == 0; // opts bit 16 = NO container (plain process via the same code path; for overhead comparison only)
+    IntPtr sid = IntPtr.Zero; if (wantAc && !ConvertStringSidToSid(acSid, out sid)) return "ERR|ConvertStringSidToSid|" + Marshal.GetLastWin32Error();
+    bool wantHl = (opts & 1) != 0 && !string.IsNullOrEmpty(stdoutPath); bool wantJob = (opts & 12) != 0; int nAttr = 3;
     IntPtr size = IntPtr.Zero; InitializeProcThreadAttributeList(IntPtr.Zero, nAttr, 0, ref size); IntPtr list = Marshal.AllocHGlobal(size);
     if (!InitializeProcThreadAttributeList(list, nAttr, 0, ref size)) return "ERR|InitList|" + Marshal.GetLastWin32Error();
+    if (wantAc) {
     SECCAP sc = new SECCAP(); sc.sid = sid;
     if (caps != null && caps.Length > 0) {
       int sz = Marshal.SizeOf(typeof(SIDATTR)); IntPtr arr = Marshal.AllocHGlobal(sz * caps.Length);
@@ -44,6 +46,7 @@ public static class LtAC {
     }
     IntPtr scp = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(SECCAP))); Marshal.StructureToPtr(sc, scp, false);
     if (!UpdateProcThreadAttribute(list, 0, (IntPtr)0x20009, scp, (IntPtr)Marshal.SizeOf(typeof(SECCAP)), IntPtr.Zero, IntPtr.Zero)) return "ERR|UpdateAttr|" + Marshal.GetLastWin32Error();
+    }
     SIEX si = new SIEX(); si.si.cb = Marshal.SizeOf(typeof(SIEX)); si.attrs = list; PI pi; bool inh = false; IntPtr hO = IntPtr.Zero, hI = IntPtr.Zero;
     if (!string.IsNullOrEmpty(stdoutPath)) {
       SA sa = new SA(); sa.len = Marshal.SizeOf(typeof(SA)); sa.inh = true;
