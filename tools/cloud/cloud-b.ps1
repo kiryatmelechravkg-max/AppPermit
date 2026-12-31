@@ -6,7 +6,7 @@ $root = 'C:\mg-cloud'; $wroot = 'C:\mg-test-wfp-cloud'; $svcDir = 'C:\mg-cloud-s
 $blocked = "$wroot\blocked\ProbeApp.exe"; $pw = 'Pocw0rd!' + (Get-Random -Maximum 99999)
 $script:cred = $null
 function PipeCall([string]$json, [string]$level = 'Identification', [int]$connectMs = 3000, [int]$readMs = 6000) {
-  $c = New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeDirection]::InOut, [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::$level)
+  $c = New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeAccessRights]'ReadData,WriteData,Synchronize', [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::$level, [IO.HandleInheritability]::None)
   try { $c.Connect($connectMs); $b = [Text.Encoding]::UTF8.GetBytes($json + "`n"); $c.Write($b, 0, $b.Length); $c.Flush()
     $buf = New-Object byte[] 4096; $t = $c.ReadAsync($buf, 0, 4096); if (-not $t.Wait($readMs)) { return 'NOREPLY(timeout)' }; return [Text.Encoding]::UTF8.GetString($buf, 0, $t.Result).Trim()
   } catch { return 'CLIENTERR: ' + $_.Exception.GetType().Name } finally { $c.Dispose() }
@@ -49,7 +49,7 @@ try {
   if ($ms -lt 0) {
     Say 'I0 diag raw ping' 'INFO' (PipeCall '{"op":"ping"}' 'Identification' 3000 5000)
     Say 'I0 diag MgSvc.exe client' 'INFO' ((& "$svcDir\MgSvc.exe" client '{"op":"ping"}' 2>&1 | Out-String) -replace '\s+', ' ')
-    try { $c = New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeDirection]::InOut, [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::Identification); $c.Connect(3000); $w = New-Object IO.StreamWriter($c); $w.NewLine = "`n"; $w.WriteLine('{"op":"ping"}'); $w.Flush(); $rd = New-Object IO.StreamReader($c); Say 'I0 diag streamreader ping' 'INFO' ($rd.ReadLine()); $c.Dispose() } catch { Say 'I0 diag streamreader ping' 'INFO' ('ERR ' + $_.Exception.Message) }
+    try { $c = New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeAccessRights]'ReadData,WriteData,Synchronize', [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::Identification, [IO.HandleInheritability]::None); $c.Connect(3000); $w = New-Object IO.StreamWriter($c); $w.NewLine = "`n"; $w.WriteLine('{"op":"ping"}'); $w.Flush(); $rd = New-Object IO.StreamReader($c); Say 'I0 diag streamreader ping' 'INFO' ($rd.ReadLine()); $c.Dispose() } catch { Say 'I0 diag streamreader ping' 'INFO' ('ERR ' + $_.Exception.Message) }
     Say 'I0 diag pipe/proc/log' 'INFO' "pipeUp=$(PipeUp) proc=$(Get-Process MgSvc -ErrorAction SilentlyContinue | ForEach-Object { $_.Id }) log=[$(SvcLogTail)] files=$((Get-ChildItem $svcDir | ForEach-Object { $_.Name }) -join ',')"
     Copy-Item "$svcDir\mgsvc.log" "$OutDir\raw\mgsvc.log" -ErrorAction SilentlyContinue
     throw 'service did not come up' }
@@ -75,10 +75,10 @@ try {
   $m1 = Metrics; $f = "$root\uout\admin-fuzz.json"
   $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$root\scripts\pipe-client.ps1`" -Mode fuzz -Out `"$f`" -Count 300 -Seed 4242" -PassThru -WindowStyle Hidden
   if (-not $p.WaitForExit(900000)) { & taskkill.exe /F /T /PID $p.Id | Out-Null }
-  $r = Res $f; $m2 = Metrics; [void](PipeCall '{"op":"remove-rule"}'); Start-Sleep -Seconds 12; $m3 = Metrics
+  $r = Res $f; $m2 = Metrics; [void](PipeCall '{"op":"remove-rule"}'); Start-Sleep -Seconds 12; $m3 = Metrics; [void](PipeCall '{"op":"gc"}'); Start-Sleep -Seconds 2; $m4 = Metrics
   Say 'I1a admin: 300 fuzzed requests, service answers afterwards' $(if ($r -and $r.stats.sent -ge 290 -and $r.pingAfter -like '*"ok":true*' -and $m2 -and $m2.pid -eq $m1.pid) { 'PASS' } else { 'FAIL' }) "stats=$($r.stats | ConvertTo-Json -Compress) servicePidSame=$($m2.pid -eq $m1.pid) pingAfter=$($r.pingAfter)"
   Say 'I1b admin fuzz: only valid requests produced ok=true' 'INFO' "okTrue(obj/dup)=$(@($r.okTrueRequests).Count): $((@($r.okTrueRequests) | Select-Object -First 3) -join ' | ')"
-  Say 'I1c resource growth after fuzz and 12 s settle (criteria chosen by me: handles +50, threads +10, private +50MB vs. before)' $(if ($m3 -and ($m3.handles - $m1.handles) -le 50 -and ($m3.threads - $m1.threads) -le 10 -and ($m3.privMB - $m1.privMB) -le 50) { 'PASS' } else { 'FAIL' }) "before=$($m1 | ConvertTo-Json -Compress) justAfter=$($m2 | ConvertTo-Json -Compress) settled=$($m3 | ConvertTo-Json -Compress)"
+  Say 'I1c resource growth after fuzz and 12 s settle (criteria chosen by me: handles +50, threads +10, private +50MB vs. before)' $(if ($m3 -and ($m3.handles - $m1.handles) -le 50 -and ($m3.threads - $m1.threads) -le 10 -and ($m3.privMB - $m1.privMB) -le 50) { 'PASS' } else { 'FAIL' }) "before=$($m1 | ConvertTo-Json -Compress) justAfter=$($m2 | ConvertTo-Json -Compress) settled=$($m3 | ConvertTo-Json -Compress) afterForcedGC=$($m4 | ConvertTo-Json -Compress)"
   $st = GetState; Say 'I1d fuzz left no stray WFP rule/processes' $(if ($st.ours -eq 0 -and (MgChildren) -eq 0) { 'PASS' } else { 'FAIL' }) "ours=$($st.ours) mgwfpProcesses=$(MgChildren)"
 
   # ---- I1e connection flood (availability). Admin first, then a STANDARD user.

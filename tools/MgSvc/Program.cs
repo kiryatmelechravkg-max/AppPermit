@@ -44,7 +44,7 @@ static class Client
     {
         try
         {
-            using var c = new NamedPipeClientStream(".", pipe, PipeDirection.InOut, PipeOptions.None, TokenImpersonationLevel.Identification);
+            using var c = new NamedPipeClientStream(".", pipe, PipeAccessRights.ReadData | PipeAccessRights.WriteData | PipeAccessRights.Synchronize, PipeOptions.None, TokenImpersonationLevel.Identification, HandleInheritability.None) /* no AppendData: that bit means CreatePipeInstance and is not granted to users */;
             c.Connect(5000);
             var vr = Trust.Verify(c);
             if (vr != null) { Console.WriteLine("{\"clientError\":\"untrusted server: " + vr.Replace("\\", "/").Replace("\"", "'") + "\"}"); return 3; }
@@ -147,7 +147,8 @@ sealed class Worker : BackgroundService
             var op = opEl.GetString();
             switch (op)
             {
-                case "ping": return "{\"ok\":true,\"who\":" + Q(who) + ",\"sid\":" + Q(sid) + ",\"elevatedAdmin\":" + B(admin) + ",\"service\":" + Q(WindowsIdentity.GetCurrent().Name) + "}";
+                case "gc": if (!admin) return Err("not authorized"); GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); return "{\"ok\":true}"; // diagnostic: separates finalizer-pending handles from real leaks
+                case "ping": { using var me = WindowsIdentity.GetCurrent(); return "{\"ok\":true,\"who\":" + Q(who) + ",\"sid\":" + Q(sid) + ",\"elevatedAdmin\":" + B(admin) + ",\"service\":" + Q(me.Name) + "}"; }
                 case "status": lock (_lock) return "{\"ok\":true,\"ruleActive\":" + B(_rule != null && !_rule.HasExited) + ",\"rule\":" + Q(_ruleDesc) + "}";
                 case "set-rule":
                 case "remove-rule":

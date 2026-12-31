@@ -2,7 +2,7 @@
 # Modes: fuzz | dos | squat | anon | raceworker. Writes one JSON result file (-Out). Talks only to the pipe "AppPermitPoc". Test only.
 param([Parameter(Mandatory)][string]$Mode, [Parameter(Mandatory)][string]$Out, [int]$Count = 100, [int]$HoldMs = 6000, [int]$Seed = 1234, [string]$Exe = '', [int]$Port = 1, [string]$Dacl = 'default', [int]$DurationMs = 60000)
 $ErrorActionPreference = 'Continue'
-function New-Client([string]$level = 'Identification') { New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeDirection]::InOut, [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::$level) }
+function New-Client([string]$level = 'Identification') { New-Object IO.Pipes.NamedPipeClientStream('.', 'AppPermitPoc', [IO.Pipes.PipeAccessRights]'ReadData,WriteData,Synchronize', [IO.Pipes.PipeOptions]::None, [Security.Principal.TokenImpersonationLevel]::$level, [IO.HandleInheritability]::None) }
 function Send([byte[]]$bytes, [int]$connectMs = 3000, [int]$readMs = 4000, [string]$level = 'Identification') {
   $c = New-Client $level
   try {
