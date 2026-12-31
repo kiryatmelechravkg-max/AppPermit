@@ -4,16 +4,16 @@ Windows IP Configuration
 
 Ethernet adapter Ethernet 3:
 
-   Connection-specific DNS Suffix  . : kajs0ggquhde3gzpd0bbohzbxe.dx.internal.cloudapp.net
-   Link-local IPv6 Address . . . . . : fe80::4378:9b0:829e:576%14
-   IPv4 Address. . . . . . . . . . . : 10.1.0.10
+   Connection-specific DNS Suffix  . : hljp4xdkbaxe1i3bvz4ehn3kzc.cx.internal.cloudapp.net
+   Link-local IPv6 Address . . . . . : fe80::9ac:22b6:dae7:e080%14
+   IPv4 Address. . . . . . . . . . . : 10.1.0.53
    Subnet Mask . . . . . . . . . . . : 255.255.240.0
    Default Gateway . . . . . . . . . : 10.1.0.1
 
 Ethernet adapter vEthernet (nat):
 
    Connection-specific DNS Suffix  . : 
-   Link-local IPv6 Address . . . . . : fe80::104:8e62:1896:703d%11
-   IPv4 Address. . . . . . . . . . . : 172.26.128.1
+   Link-local IPv6 Address . . . . . : fe80::93c7:eb70:e105:ef5b%11
+   IPv4 Address. . . . . . . . . . . : 172.27.144.1
    Subnet Mask . . . . . . . . . . . : 255.255.240.0
    Default Gateway . . . . . . . . . : 

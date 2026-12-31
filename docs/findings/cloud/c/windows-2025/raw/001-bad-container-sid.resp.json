@@ -1,9 +1,9 @@
 ﻿{
     "id":  "001-bad-container-sid",
     "raw":  "ERR|ConvertStringSidToSid|1337",
-    "startedUtc":  "2026-12-31T06:39:20.4463427Z",
-    "endedUtc":  "2026-12-31T06:39:20.4699699Z",
-    "launcherPid":  3868,
+    "startedUtc":  "2026-12-31T06:42:02.5661922Z",
+    "endedUtc":  "2026-12-31T06:42:02.5860272Z",
+    "launcherPid":  7780,
     "launcherUser":  "runnervm8z2it\\runneradmin",
     "launcherSession":  2,
     "launcherInteractive":  true,

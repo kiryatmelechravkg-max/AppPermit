@@ -1,16 +1,16 @@
 ﻿{
     "id":  "011-handles-default",
-    "raw":  "ok|4408|2|3762504530|0|0",
-    "startedUtc":  "2026-12-31T06:39:23.8509732Z",
-    "endedUtc":  "2026-12-31T06:39:25.5135783Z",
-    "launcherPid":  3868,
+    "raw":  "ok|9304|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:42:05.5865718Z",
+    "endedUtc":  "2026-12-31T06:42:05.7111427Z",
+    "launcherPid":  7780,
     "launcherUser":  "runnervm8z2it\\runneradmin",
     "launcherSession":  2,
     "launcherInteractive":  true,
     "ok":  true,
-    "childPid":  4408,
+    "childPid":  9304,
     "childSession":  2,
-    "exitCode":  3762504530,
+    "exitCode":  0,
     "waitResult":  0,
     "killedOnTimeout":  false
 }

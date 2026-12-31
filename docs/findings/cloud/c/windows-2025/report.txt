@@ -13,19 +13,19 @@ cloud | C2a token is an AppContainer token with our SID, Low integrity | PASS | 
 cloud | C2b requested capabilities are exactly those in the token (none / internetClient / internetClient+privateNetwork) | PASS | none=[] inet=[S-1-15-3-1] inet+priv=[S-1-15-3-1,S-1-15-3-3]
 cloud | C2c container process runs in the interactive session, same user SID as the launcher | PASS | processSession=2 explorerSession=2 userSid=S-1-5-21-1326781838-1725453237-3268527573-500
 cloud | C2d MEASUREMENT: the CI user is an elevated admin; token elevated flag and Administrators group attrs inside the container | INFO | elevated=1 administratorsGroupAttrs=0xF (access checks still require the AppContainer SID; for a non-admin product user this is not expected to apply and is NOT TESTED here)
-cloud | C3 a program started by the container program is itself in the same AppContainer | FAIL | childOutput=[]
-cloud | C4a MEASUREMENT: inheritable non-standard handles in the container child with the original launcher (bInheritHandles=true, no handle list) | INFO | nonStd= list=[]
-cloud | C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST the child inherits only its three standard handles | FAIL | nonStd= list=[] launchRaw=ok|6380|2|3762504530|0|0
-cloud | C5a MEASUREMENT: original launcher leaves the container child running after its wait expires | INFO | waitResult=0 childAliveAfterResponse=False
-cloud | C5b with killOnTimeout the container child is gone when the wait expires | FAIL | waitResult=0 killed=False alive=False
-cloud | C6a control: with a job that has no process limit the container program can start a child | FAIL | success=True childExit= launch=ok|748|2|0|0|0
-cloud | C6b with ActiveProcessLimit=1 the container program cannot start a child process | PASS | success=False error=Win32Exception msg=An error occurred trying to start process 'C:\Windows\System32\whoami.exe' with working directory 'C:\Windows\System32'. launch=ok|624|2|1|0|0
+cloud | C3 a program started by the container program is itself in the same AppContainer | PASS | childOutput=[{"ok":true,"pid":7552,"parentPid":1536,"image":"C:\\mg-cloud\\bin\\TokenDump.exe","userName":"runneradmin","userInteractive":true,"userSid":"S-1-5-21-1326781838-1725453237-3268527573-500","tokenSessionId":2,"processSessionId":2,"tokenType":1,"elevated":1,"isAppContainer":1,"appContainerSid":"S-1-15-]
+cloud | C4a MEASUREMENT: inheritable non-standard handles in the container child with the original launcher (bInheritHandles=true, no handle list) | INFO | nonStd=12 list=[8:type2,12:type2,16:type2,464:type0,492:type0,1652:type0,1920:type2,2148:type0,2252:type1:std,2256:type2,2296:type1,2336:type2,2348:type2:std,2364:type1]
+cloud | C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST the child inherits only its three standard handles | FAIL | nonStd=1 list=[448:type0,2252:type1:std,2348:type2:std] launchRaw=ok|6472|2|0|0|0
+cloud | C5a MEASUREMENT: original launcher leaves the container child running after its wait expires | INFO | waitResult=258 childAliveAfterResponse=True
+cloud | C5b with killOnTimeout the container child is gone when the wait expires | PASS | waitResult=258 killed=True alive=False
+cloud | C6a control: with a job that has no process limit the container program can start a child | PASS | success=True childExit=0 launch=ok|6940|2|0|0|0
+cloud | C6b with ActiveProcessLimit=1 the container program cannot start a child process | PASS | success=False error=Win32Exception msg=An error occurred trying to start process 'C:\Windows\System32\whoami.exe' with working directory 'C:\Windows\System32'. launch=ok|860|2|1|0|0
 cloud | C6c the same limit also stops the cmd.exe route | PASS | success=False msg=An error occurred trying to start process 'C:\Windows\System32\cmd.exe' with working directory 'C:\Windows\System32'. No
-cloud | C7 100 consecutive launches: all succeeded, no leftover processes, launcher handles stable | PASS | failed=0 leftoverProcesses=0 launcherHandles before=569 after=555 (criterion chosen by me: growth <= 30)
-cloud | C7 MEASUREMENT: request-to-response latency incl. 100 ms launcher polling and PowerShell host (ms), n=100, runner VM, not a performance target | INFO | min=205 p50=219 p95=330 max=341
+cloud | C7 100 consecutive launches: all succeeded, no leftover processes, launcher handles stable | PASS | failed=0 leftoverProcesses=0 launcherHandles before=569 after=556 (criterion chosen by me: growth <= 30)
+cloud | C7 MEASUREMENT: request-to-response latency incl. 100 ms launcher polling and PowerShell host (ms), n=100, runner VM, not a performance target | INFO | min=121 p50=216 p95=230 max=326
 cloud | C8 whoami inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[USER INFORMATION ---------------- User Name SID ========================= ============================================= runnervm8z2it\runner]
 cloud | C8 hostname inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[runnervm8z2it]
-cloud | C8 ipconfig inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[Windows IP Configuration Ethernet adapter Ethernet 3: Connection-specific DNS Suffix . : kajs0ggquhde3gzpd0bbohzbxe.dx.internal.cloudapp.net]
+cloud | C8 ipconfig inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[Windows IP Configuration Ethernet adapter Ethernet 3: Connection-specific DNS Suffix . : hljp4xdkbaxe1i3bvz4ehn3kzc.cx.internal.cloudapp.net]
 cloud | C8 ping-loopback inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=1 out=[Unable to contact IP driver. General failure.]
 cloud | C8 curl-http inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=23 out=[200]
 cloud | C8 cmd inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=0 out=[Microsoft Windows [Version 10.0.26100.34034]]
@@ -34,11 +34,11 @@ cloud | C8 findstr inside AppContainer (internetClient) | INFO | launchOk=True s
 cloud | C8 tasklist inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=1 out=[ERROR: The user name or password is incorrect.]
 cloud | C8 where inside AppContainer (internetClient) | INFO | launchOk=True step= win32= exit=1 out=[INFO: Could not find files for the given pattern(s).]
 cloud | C8 notepad.exe (GUI) inside AppContainer, 4 s then killed by timeout | INFO | launchOk=True step= win32= exit=4294967295 waitResult=258 (waitResult 258 = still running after 4 s = it started and stayed up)
-cloud | C9 launcher killed while a container child runs: with KILL_ON_JOB_CLOSE the child dies with it | FAIL | pingProcessesBefore=0 after=0
+cloud | C9 launcher killed while a container child runs: with KILL_ON_JOB_CLOSE the child dies with it | PASS | sleepProcessesBefore=1 after=0
 cloud | C9b launcher can be started again after the crash and serves requests | PASS | restarted=True launchOk=True
 cloud | C10 untested | NOT TESTED | launcher running as a non-admin interactive user (CI user is an elevated admin), UAC split token, sandboxed Store/UWP programs, Electron/Chromium inside AppContainer, GPU/DirectX apps, file-open broker (PickerHost), COM activation from AppContainer, Windows 10
 cloud | S7 scheduled task and AppContainer profile removed | PASS | mappingPresent=False
-cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=80AC81F34EB8CD95 clean=True
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=632 filters_with_id=632 filters_ours=0 keyhash=4F745D9571D0D959 clean=True
 cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
 cloud | S3 loopback exemptions unchanged | PASS | 
 cloud | S4 firewall rule count unchanged | PASS | before=341 after=341
