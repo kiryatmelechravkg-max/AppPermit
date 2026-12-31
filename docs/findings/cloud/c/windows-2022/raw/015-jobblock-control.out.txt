@@ -1,1 +1,1 @@
-{"op":"net.child","target":"C:\\Windows\\System32\\whoami.exe","success":true,"elapsedMs":27,"pid":5352,"extra":{"childPid":2400,"childExit":0,"childOutput":"runnervm4wwbs\\runneradmin"}}
+{"op":"net.child","target":"C:\\Windows\\System32\\whoami.exe","success":true,"elapsedMs":43,"pid":5392,"extra":{"childPid":6896,"childExit":0,"childOutput":"runnervm4wwbs\\runneradmin"}}
