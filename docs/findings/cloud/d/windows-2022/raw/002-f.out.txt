@@ -1,1 +1,1 @@
-{"op":"file.create","target":"C:\\mg-cloud\\ro\\new.txt","success":false,"win32Error":5,"errorName":"UnauthorizedAccessException","message":"Access to the path \u0027C:\\mg-cloud\\ro\\new.txt\u0027 is denied.","elapsedMs":4,"pid":4760}
+{"op":"file.create","target":"C:\\mg-cloud\\ro\\new.txt","success":false,"win32Error":5,"errorName":"UnauthorizedAccessException","message":"Access to the path \u0027C:\\mg-cloud\\ro\\new.txt\u0027 is denied.","elapsedMs":3,"pid":1132}

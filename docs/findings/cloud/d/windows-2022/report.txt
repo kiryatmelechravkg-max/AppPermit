@@ -1,7 +1,8 @@
 ﻿
 cloud | env | INFO | os=Microsoft Windows Server 2022 Datacenter build=20348 user=runnervm4wwbs\runneradmin session=2
-cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=314 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+cloud | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=316 loopbackExempt=[List Loopback Exempted AppContainers OK.]
 cloud | container profile | INFO | name=mg.cloud.d sid=S-1-15-2-2317358110-3873066131-4156054374-2869631977-1824093421-4120011154-3406778419
+cloud | acl of C:\Windows\Temp test file (expectation for D1 "read file in C:\Windows\Temp" is derived from it: first run assumed DENY and measured ALLOW; the ACL explains why) | INFO | grantsApplicationPackages=True acl=C:\Windows\Temp\mg-d-probe\w.txt NT AUTHORITY\SYSTEM:(I)(F) BUILTIN\Administrators:(I)(F) BUILTIN\Users:(I)(RX) APPLICATION PACKAGE AUTHORITY\ALL APPLICATION PACKAGES:(I)(RX) APPLICATION PACKAGE AUTHORITY\ALL RESTRICTED APPLICATION PACKAGES:(I)(RX) Successfully processed 1 files; Failed processing 0 files
 cloud | acl layout | INFO | out=AC modify; ro=AC read+execute (inherited from root); secret=user+SYSTEM only; profile dir=C:\Users\runneradmin\mg-d-probe (default user ACL, no AC grant); windows temp dir=C:\Windows\Temp\mg-d-probe (default Temp ACL, no AC grant)
 cloud | D1 file: read granted read-only dir | container expected ALLOW | PASS | container: success=True win32= name= | ordinary process (control): success=True
 cloud | D1 file: create in read-only dir | container expected DENY | PASS | container: success=False win32=5 name=UnauthorizedAccessException | ordinary process (control): success=True
@@ -10,7 +11,7 @@ cloud | D1 file: create in AC-modify dir | container expected ALLOW | PASS | con
 cloud | D1 file: read user-only dir (secret) | container expected DENY | PASS | container: success=False win32=5 name=UnauthorizedAccessException | ordinary process (control): success=True
 cloud | D1 file: read file in user profile | container expected DENY | PASS | container: success=False win32=5 name=UnauthorizedAccessException | ordinary process (control): success=True
 cloud | D1 file: create file in user profile | container expected DENY | PASS | container: success=False win32=5 name=UnauthorizedAccessException | ordinary process (control): success=True
-cloud | D1 file: read file in C:\Windows\Temp | container expected DENY | FAIL | container: success=True win32= name= | ordinary process (control): success=True
+cloud | D1 file: read file in C:\Windows\Temp | container expected ALLOW | PASS | container: success=True win32= name= | ordinary process (control): success=True
 cloud | D1 file: create file in C:\Windows\Temp | container expected DENY | PASS | container: success=False win32=5 name=UnauthorizedAccessException | ordinary process (control): success=True
 cloud | D2 registry: read HKLM CurrentVersion ProductName | INFO | container: success=True win32= name= | ordinary process: success=True
 cloud | D2 registry: write HKCU\Software\MgCloudTest | container expected DENY | PASS | container: success=False win32=5 name=UnauthorizedAccessException | ordinary process (control): success=True
@@ -19,7 +20,7 @@ cloud | D2 registry: read HKCU Run key (user persistence location) | INFO | cont
 cloud | D3 process: container OpenProcess query-limited (0x1000) on explorer.exe (same user, medium integrity, not a container) | expected DENY | PASS | container: success=False win32=5 name=AccessDenied | ordinary process (control): success=True
 cloud | D3 process: container OpenProcess terminate (0x1) on explorer.exe | expected DENY | PASS | container: success=False win32=5 name=AccessDenied | ordinary process (control): success=True
 cloud | D3 process: container OpenProcess read memory (0x10) on the launcher process | expected DENY | PASS | container: success=False win32=5 name=AccessDenied | ordinary process (control): success=True
-cloud | D3 process: container OpenProcess(query-limited) on a PEER process of the same container | INFO | peerPid=2296 success=True win32= name=
+cloud | D3 process: container OpenProcess(query-limited) on a PEER process of the same container | INFO | peerPid=7096 success=True win32= name=
 cloud | D4 device: container open \\.\PhysicalDrive0 (raw disk read) | expected DENY | PASS | container: success=False win32=5 name=AccessDenied | ordinary elevated process (control): success=True win32=
 cloud | D4 device: container open \\.\C: (raw volume read) | expected DENY | PASS | container: success=False win32=5 name=AccessDenied | ordinary elevated process (control): success=True win32=
 cloud | D5 matrix: files, container programs | INFO | ENFORCED natively by the OS for programs launched inside an AppContainer (D1). Granularity = ACL grants to the container SID per folder/file.
@@ -29,9 +30,9 @@ cloud | D5 matrix: devices/raw disk, container programs | INFO | ENFORCED native
 cloud | D5 matrix: files/registry/processes for ORDINARY programs (no container) | INFO | NOT ENFORCED: the control column shows an ordinary process of the same user is allowed everything the user is. Per-program rules would need a driver (file-system minifilter, registry and process callbacks) - NOT TESTED, NOT STARTED.
 cloud | D5 matrix: execution control (AppLocker / WDAC / SRP) | NOT TESTED | Built-in per-program execution rules exist, but enabling them is a machine-wide policy change (not done in CI), AppLocker enforcement depends on the Windows edition, and neither restricts what an allowed program does afterwards.
 cloud | S7 scheduled task, AppContainer profile, test dirs and test registry keys removed | PASS | mappingPresent=False
-cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=616 filters_with_id=616 filters_ours=0 keyhash=9676C938AC919A17 clean=True
+cloud | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=616 filters_with_id=616 filters_ours=0 keyhash=D46A51A271E1DE15 clean=True
 cloud | S2 no WFP capture ETW session left | PASS | before=0 after=0
 cloud | S3 loopback exemptions unchanged | PASS | 
-cloud | S4 firewall rule count unchanged | PASS | before=314 after=314
+cloud | S4 firewall rule count unchanged | PASS | before=316 after=316
 cloud | S5 temp dirs removed | PASS | root=False wroot=False
 cloud | S6 no leftover test processes | PASS | left=0

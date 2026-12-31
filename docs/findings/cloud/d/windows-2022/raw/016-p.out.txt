@@ -1,1 +1,1 @@
-{"op":"proc.open","target":"6576","success":false,"win32Error":5,"errorName":"AccessDenied","message":"OpenProcess(0x10) failed","elapsedMs":3,"pid":6228}
+{"op":"proc.open","target":"3424","success":false,"win32Error":5,"errorName":"AccessDenied","message":"OpenProcess(0x10) failed","elapsedMs":2,"pid":4344}
