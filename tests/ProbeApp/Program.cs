@@ -213,6 +213,8 @@ internal static class Program
                     return Emit(await NetListenAsync(opName, opts));
                 case "udp": // cloud round A: send one datagram, wait for the NetServer --udp echo
                     return Emit(await NetUdpAsync(opName, opts));
+                case "handles": // cloud round C: list inheritable handles in this process (leaked handles from the launcher show up here)
+                    return Emit(NetHandles(opName));
                 case "child": // cloud round A: run another program and report its exit code/output (bypass tests)
                     return Emit(NetChild(opName, opts));
                 default:
@@ -304,6 +306,26 @@ internal static class Program
             return new ProbeResult(opName, target, false, se.NativeErrorCode, se.SocketErrorCode.ToString(), se.Message, sw.ElapsedMilliseconds, Environment.ProcessId, null);
         }
         catch (Exception e) { return Failure(opName, target, sw, e); }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool GetHandleInformation(IntPtr h, out uint flags);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetFileType(IntPtr h);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int n);
+    private static ProbeResult NetHandles(string opName)
+    {
+        var sw = Stopwatch.StartNew();
+        var std = new[] { GetStdHandle(-10), GetStdHandle(-11), GetStdHandle(-12) };
+        var list = new List<string>(); var extraN = 0;
+        for (long v = 4; v <= 16384; v += 4)
+        {
+            var h = (IntPtr)v;
+            if (GetHandleInformation(h, out var f) && (f & 1) != 0)
+            {
+                var isStd = Array.IndexOf(std, h) >= 0; if (!isStd) extraN++;
+                list.Add($"{v}:type{GetFileType(h)}{(isStd ? ":std" : "")}");
+            }
+        }
+        return Success(opName, "handles", sw, new Dictionary<string, object?> { ["inheritable"] = string.Join(",", list), ["nonStdInheritable"] = extraN });
     }
 
     private static ProbeResult NetChild(string opName, Dictionary<string, string> o)
