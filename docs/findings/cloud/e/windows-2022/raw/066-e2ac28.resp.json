@@ -1,0 +1,16 @@
+﻿{
+    "id":  "066-e2ac28",
+    "raw":  "ok|1416|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:53:44.2898558Z",
+    "endedUtc":  "2026-12-31T06:53:44.4148333Z",
+    "launcherPid":  7172,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1416,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -1,0 +1,16 @@
+﻿{
+    "id":  "004-e1-java",
+    "raw":  "ok|7032|2|2|0|0",
+    "startedUtc":  "2026-12-31T06:52:56.7809950Z",
+    "endedUtc":  "2026-12-31T06:52:56.7966953Z",
+    "launcherPid":  7172,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7032,
+    "childSession":  2,
+    "exitCode":  2,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

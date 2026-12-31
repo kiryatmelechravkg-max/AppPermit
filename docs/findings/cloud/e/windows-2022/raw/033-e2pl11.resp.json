@@ -1,0 +1,16 @@
+﻿{
+    "id":  "033-e2pl11",
+    "raw":  "ok|6560|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:53:35.9529095Z",
+    "endedUtc":  "2026-12-31T06:53:36.0811062Z",
+    "launcherPid":  7172,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6560,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}
