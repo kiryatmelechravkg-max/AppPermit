@@ -311,6 +311,14 @@ internal static class Program
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool GetHandleInformation(IntPtr h, out uint flags);
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern uint GetFileType(IntPtr h);
     [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern IntPtr GetStdHandle(int n);
+    [System.Runtime.InteropServices.DllImport("ntdll.dll")] private static extern int NtQueryObject(IntPtr h, int cls, IntPtr buf, int len, out int ret);
+    private static string ObjTypeName(IntPtr h)
+    {
+        var buf = Marshal.AllocHGlobal(1024);
+        try { if (NtQueryObject(h, 2, buf, 1024, out _) != 0) return "?"; var len = Marshal.ReadInt16(buf); return Marshal.PtrToStringUni(Marshal.ReadIntPtr(buf, 8), len / 2) ?? "?"; }
+        catch (Exception) { return "?"; }
+        finally { Marshal.FreeHGlobal(buf); }
+    }
     private static ProbeResult NetHandles(string opName)
     {
         var sw = Stopwatch.StartNew();
@@ -324,7 +332,7 @@ internal static class Program
             if (valid && (f & 1) != 0)
             {
                 var isStd = Array.IndexOf(std, h) >= 0; if (!isStd) extraN++;
-                list.Add($"{v}:type{GetFileType(h)}{(isStd ? ":std" : "")}");
+                list.Add($"{v}:{ObjTypeName(h)}{(isStd ? ":std" : "")}");
             }
         }
         return Success(opName, "handles", sw, new Dictionary<string, object?> { ["inheritable"] = string.Join(",", list), ["nonStdInheritable"] = extraN });

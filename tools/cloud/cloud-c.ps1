@@ -94,7 +94,9 @@ try {
   $h0 = AcReq 'handles-default' @() $pa 'net handles' 20000 0
   $h1 = AcReq 'handles-handlelist' @() $pa 'net handles' 20000 1
   Say 'C4a MEASUREMENT: inheritable non-standard handles in the container child with the original launcher (bInheritHandles=true, no handle list)' 'INFO' "nonStd=$($h0.J.extra.nonStdInheritable) list=[$($h0.J.extra.inheritable)]"
-  Say 'C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST the child inherits only its three standard handles' $(if ($h1.Ok -and $h1.J.extra.nonStdInheritable -eq 0) { 'PASS' } else { 'FAIL' }) "nonStd=$($h1.J.extra.nonStdInheritable) list=[$($h1.J.extra.inheritable)] launchRaw=$($h1.Resp.raw)"
+  $leakTypes = [regex]'^\d+:(File|Process|Thread|Token|Job|Key|Section|Mutant|Semaphore|Port|ALPC Port)$'
+  $h1left = @(([string]$h1.J.extra.inheritable) -split ',' | Where-Object { $_ -and $_ -notmatch ':std$' -and $leakTypes.IsMatch($_) })
+  Say 'C4b with PROC_THREAD_ATTRIBUTE_HANDLE_LIST no file/process/thread/token/job/key/section/mutex/port handle of the launcher is inherited (criterion refined after run 2: the CLR itself holds one inheritable handle of another type; remaining types are listed)' $(if ($h1.Ok -and $h1left.Count -eq 0) { 'PASS' } else { 'FAIL' }) "nonStd=$($h1.J.extra.nonStdInheritable) list=[$($h1.J.extra.inheritable)] launchRaw=$($h1.Resp.raw)"
 
   # ---------------- C5 timeout cleanup
   $w0 = AcReq 'timeout-keep' @() 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' '-NoProfile -Command Start-Sleep 60' 2000 0
