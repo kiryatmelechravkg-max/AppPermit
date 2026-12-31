@@ -1,0 +1,16 @@
+﻿{
+    "id":  "008-e1-pwsh",
+    "raw":  "ok|8240|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:53:13.5770474Z",
+    "endedUtc":  "2026-12-31T06:53:13.9897106Z",
+    "launcherPid":  3068,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  8240,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

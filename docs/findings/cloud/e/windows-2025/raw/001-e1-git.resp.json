@@ -1,0 +1,16 @@
+﻿{
+    "id":  "001-e1-git",
+    "raw":  "ok|6156|2|128|0|0",
+    "startedUtc":  "2026-12-31T06:52:39.5825925Z",
+    "endedUtc":  "2026-12-31T06:52:39.6421912Z",
+    "launcherPid":  3068,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6156,
+    "childSession":  2,
+    "exitCode":  128,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

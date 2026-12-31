@@ -1,0 +1,16 @@
+﻿{
+    "id":  "070-e2ac30",
+    "raw":  "ok|1240|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:53:30.8143635Z",
+    "endedUtc":  "2026-12-31T06:53:30.9539330Z",
+    "launcherPid":  3068,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  1240,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

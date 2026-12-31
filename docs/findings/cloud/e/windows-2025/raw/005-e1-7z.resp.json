@@ -1,0 +1,16 @@
+﻿{
+    "id":  "005-e1-7z",
+    "raw":  "ok|7108|2|4294967295|258|1",
+    "startedUtc":  "2026-12-31T06:52:42.4029349Z",
+    "endedUtc":  "2026-12-31T06:53:12.4118295Z",
+    "launcherPid":  3068,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  7108,
+    "childSession":  2,
+    "exitCode":  4294967295,
+    "waitResult":  258,
+    "killedOnTimeout":  true
+}
