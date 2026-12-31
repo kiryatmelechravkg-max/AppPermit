@@ -1,0 +1,16 @@
+﻿{
+    "id":  "007-e1-curl",
+    "raw":  "ok|6640|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:53:27.7118320Z",
+    "endedUtc":  "2026-12-31T06:53:27.7348239Z",
+    "launcherPid":  7172,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6640,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

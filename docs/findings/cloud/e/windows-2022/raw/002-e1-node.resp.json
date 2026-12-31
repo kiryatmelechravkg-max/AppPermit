@@ -1,0 +1,16 @@
+﻿{
+    "id":  "002-e1-node",
+    "raw":  "ok|5860|2|0|0|0",
+    "startedUtc":  "2026-12-31T06:52:54.5429349Z",
+    "endedUtc":  "2026-12-31T06:52:54.5742155Z",
+    "launcherPid":  7172,
+    "launcherUser":  "runnervm4wwbs\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  5860,
+    "childSession":  2,
+    "exitCode":  0,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}

@@ -1,0 +1,16 @@
+﻿{
+    "id":  "003-e1-python",
+    "raw":  "ok|6808|2|3221225781|0|0",
+    "startedUtc":  "2026-12-31T06:52:40.8206405Z",
+    "endedUtc":  "2026-12-31T06:52:40.8365168Z",
+    "launcherPid":  3068,
+    "launcherUser":  "runnervm8z2it\\runneradmin",
+    "launcherSession":  2,
+    "launcherInteractive":  true,
+    "ok":  true,
+    "childPid":  6808,
+    "childSession":  2,
+    "exitCode":  3221225781,
+    "waitResult":  0,
+    "killedOnTimeout":  false
+}
