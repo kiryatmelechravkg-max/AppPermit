@@ -55,6 +55,8 @@ try {
   Say 'container profile' 'INFO' "name=$acName sid=$acSid"
   icacls $root /grant "*${acSid}:(OI)(CI)RX" | Out-Null; icacls "$root\out" /grant "*${acSid}:(OI)(CI)M" | Out-Null
   icacls "$root\secret" /inheritance:r /grant "$($env:USERNAME):(OI)(CI)F" /grant 'SYSTEM:(OI)(CI)F' | Out-Null
+  $winTempAcl = ((icacls "$winTemp\w.txt" | Out-String) -replace '\s+', ' ').Trim(); $winTempAcGrants = [bool]($winTempAcl -match 'APPLICATION PACKAGES' -or $winTempAcl -match [regex]::Escape($acSid))
+  Say 'acl of C:\Windows\Temp test file (expectation for D1 "read file in C:\Windows\Temp" is derived from it: first run assumed DENY and measured ALLOW; the ACL explains why)' 'INFO' "grantsApplicationPackages=$winTempAcGrants acl=$winTempAcl"
   Say 'acl layout' 'INFO' "out=AC modify; ro=AC read+execute (inherited from root); secret=user+SYSTEM only; profile dir=$profDir (default user ACL, no AC grant); windows temp dir=$winTemp (default Temp ACL, no AC grant)"
   @{ Session = $exSess; Launcher = "$root\scripts\lt-launcher.ps1"; Root = $root; Result = "$root\start.result" } | ConvertTo-Json | Out-File "$root\start-args.json" -Encoding ascii
   & schtasks.exe /create /tn $taskName /tr "powershell.exe -NoProfile -ExecutionPolicy Bypass -File $root\scripts\lt-start.ps1 -ArgsFile $root\start-args.json" /sc once /st 00:00 /ru SYSTEM /f 2>&1 | Out-Null
@@ -66,7 +68,7 @@ try {
     @('read granted read-only dir', "file read --path $root\ro\r.txt", $true), @('create in read-only dir', "file create --path $root\ro\new.txt", $false), @('delete in read-only dir', "file delete --path $root\ro\r.txt", $false),
     @('create in AC-modify dir', "file create --path $root\out\new-d.txt", $true), @('read user-only dir (secret)', "file read --path $root\secret\s.txt", $false),
     @('read file in user profile', "file read --path $profDir\p.txt", $false), @('create file in user profile', "file create --path $profDir\new.txt", $false),
-    @('read file in C:\Windows\Temp', "file read --path $winTemp\w.txt", $false), @('create file in C:\Windows\Temp', "file create --path $winTemp\new.txt", $false))
+    @('read file in C:\Windows\Temp', "file read --path $winTemp\w.txt", $winTempAcGrants), @('create file in C:\Windows\Temp', "file create --path $winTemp\new.txt", $false))
   foreach ($t in $f) {
     $ac = AcReq 'f' @() $pa $t[1] 20000 1; $pl = Plain $pa $t[1]
     $acOk = Allowed $ac; $plOk = [bool]($pl.J -and $pl.J.success -eq $true)
