@@ -1,0 +1,51 @@
+name: poc
+# Research PoCs (PoC-1/2/3/5). Branch poc/<sel>-<n>; sel = all | p1 | p2 | p3 | p5. Not product code. Results are committed back to the same temporary branch only.
+on:
+  push:
+    branches: ['poc/**']
+permissions:
+  contents: write
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build tools
+        shell: pwsh
+        run: |
+          dotnet build tools/MgWfp -c Release -o C:\mgwfp-bin -nologo -v q
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($p in @(@('ProbeApp','tests/ProbeApp'), @('NetServer','tests/NetServer'), @('PocTool','tools/poc/PocTool'))) {
+            dotnet publish $p[1] -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o "C:\mg-pub\$($p[0])" -nologo -v q
+            if ($LASTEXITCODE -ne 0) { Write-Host "PUBLISH FAILED $($p[0])"; exit 1 }
+          }
+      - name: Run PoCs
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $sel = ('${{ github.ref_name }}' -replace '^poc/', '') -replace '-.*$', ''
+          $parts = if ($sel -eq 'all') { @('p1', 'p2', 'p3', 'p5') } else { @($sel) }
+          $out = (New-Item -ItemType Directory -Force "docs/findings/poc/${{ matrix.os }}").FullName
+          $os = Get-CimInstance Win32_OperatingSystem; "os=$($os.Caption) build=$($os.Version) runner=${{ matrix.os }} sha=${{ github.sha }} session=$((Get-Process -Id $PID).SessionId)" | Out-File "$out\env.txt"
+          foreach ($p in $parts) { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\poc\run.ps1 -Part $p -OutDir $out }
+      - name: Commit results to the temporary branch
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add docs/findings/poc
+          git commit -m "poc results (${{ github.ref_name }}): ${{ matrix.os }}" 2>&1
+          for ($i = 0; $i -lt 6; $i++) {
+            git pull --rebase origin ${{ github.ref_name }} 2>&1
+            git push origin HEAD:${{ github.ref_name }} 2>&1
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep (3 + $i * 2)
+          }
