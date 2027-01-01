@@ -1,0 +1,23 @@
+poc | P1-env | INFO | os=Microsoft Windows NT 10.0.20348.0 build=20348 session=2 user=runneradmin inJobAtStart=True
+poc | P1-0 clipboard usable by the harness (set+get roundtrip) | PASS | canary set and read back
+poc | P1-1 control: ordinary process reads clipboard | PASS | createErr=0 assigned=False assignErr=0 jobUiReadback=0x uiSet= exit=0 childJson={"ok":true,"opened":true,"avail":true,"err":0,"text":"CANARY-8ba090f7f5c345cb9e932575d4ebf5a7","attempts":1}
+poc | P1-2 job READCLIPBOARD: process cannot read clipboard | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x2 uiSet=True exit=0 childJson={"ok":false,"opened":true,"avail":true,"err":5,"text":null,"attempts":1}
+poc | P1-3 job WRITECLIPBOARD: process cannot change clipboard | FAIL | createErr=0 assigned=True assignErr=0 jobUiReadback=0x4 uiSet=True exit=0 childJson={"ok":false,"opened":true,"avail":false,"err":5,"text":"set-failed","attempts":1} clipboardAfter=<unreadable>
+poc | P1-4a job WRITE-only: read still works | FAIL | createErr=0 assigned=True assignErr=0 jobUiReadback=0x4 uiSet=True exit=0 childJson={"ok":false,"opened":true,"avail":true,"err":6,"text":null,"attempts":1}
+poc | P1-4b job READ-only: write still works | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x2 uiSet=True exit=0 childJson={"ok":true,"opened":true,"avail":true,"err":0,"text":null,"attempts":1} clipboardAfter=WRITTEN-BY-JOB
+poc | P1-4c job without UI limits: read works | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x0 uiSet=True exit=0 childJson={"ok":true,"opened":true,"avail":true,"err":0,"text":"CANARY-8ba090f7f5c345cb9e932575d4ebf5a7","attempts":1}
+poc | P1-4d job without UI limits: write works | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x0 uiSet=True exit=0 childJson={"ok":true,"opened":true,"avail":true,"err":0,"text":null,"attempts":1} clipboardAfter=WRITTEN-BY-JOB
+poc | P1-5a grandchild (CreateProcess) cannot read | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x6 uiSet=True exit=0 childJson={"grandchildPid":4716,"grandchildExit":0,"grandchild":{"ok":false,"opened":true,"avail":true,"err":5,"text":null,"attempts":1}}
+poc | P1-5b grandchild (CreateProcess) cannot write | FAIL | createErr=0 assigned=True assignErr=0 jobUiReadback=0x6 uiSet=True exit=0 childJson={"grandchildPid":6416,"grandchildExit":0,"grandchild":{"ok":false,"opened":true,"avail":false,"err":5,"text":"set-failed","attempts":1}} clipboardAfter=<unreadable>
+poc | P1-5c control (no job): powershell ole-get reads clipboard | PASS | stdout=TEXT=CANARY-8ba090f7f5c345cb9e932575d4ebf5a7
+ ERR:
+poc | P1-5d in RW job: powershell ole-get (.NET/OLE clipboard API) cannot read | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x6 uiSet=True exit=0 childJson={"kind":"ole-get","exit":0,"stdout":"TEXT=\r\n ERR:","timedOut":false}
+poc | P1-5c control (no job): powershell ps-getclip reads clipboard | PASS | stdout=TEXT=CANARY-8ba090f7f5c345cb9e932575d4ebf5a7
+ ERR:
+poc | P1-5d in RW job: powershell ps-getclip (.NET/OLE clipboard API) cannot read | PASS | createErr=0 assigned=True assignErr=0 jobUiReadback=0x6 uiSet=True exit=0 childJson={"kind":"ps-getclip","exit":0,"stdout":"TEXT=\r\n ERR:","timedOut":false}
+poc | P1-5e control (no job): clip.exe writes clipboard | PASS | clipboardAfter=WRITTEN-BY-CLIPEXE
+
+poc | P1-5f in RW job: clip.exe (Microsoft binary) cannot write | FAIL | createErr=0 assigned=True assignErr=0 jobUiReadback=0x6 uiSet=True exit=0 childJson={"kind":"clip-exe","exit":1,"stdout":" ERR:ERROR: Access is denied.\r\r\n","timedOut":false} clipboardAfter=<unreadable>
+poc | P1-6 failed limit application is detectable (return value + GetLastError) | PASS | wrongLength ok=False err=24 (The program issued a command but the command length is incorrect.); wrongClass ok=False err=87 (The parameter is incorrect.)
+poc | P1-7 QueryInformationJobObject read-back equals requested UI flags | PASS | requested=0x6 readback=0x6 (API-state only; behaviour verified by P1-2..P1-5)
+poc | P1-cleanup | INFO | clipboard cleared by harness; all job handles closed (KILL_ON_JOB_CLOSE)

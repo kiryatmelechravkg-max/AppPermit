@@ -1,0 +1,32 @@
+ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
+At D:\a\AppPermit\AppPermit\tools\poc\poc3.ps1:13 char:33
++ function Parse($t) { try { $t | ConvertFrom-Json } catch { $null } }
++                                 ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.ConvertFrom 
+   JsonCommand
+ 
+ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
+At D:\a\AppPermit\AppPermit\tools\poc\poc3.ps1:13 char:33
++ function Parse($t) { try { $t | ConvertFrom-Json } catch { $null } }
++                                 ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.ConvertFrom 
+   JsonCommand
+ 
+ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
+At D:\a\AppPermit\AppPermit\tools\poc\poc3.ps1:13 char:33
++ function Parse($t) { try { $t | ConvertFrom-Json } catch { $null } }
++                                 ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.ConvertFrom 
+   JsonCommand
+ 
+ConvertFrom-Json : Cannot bind argument to parameter 'InputObject' because it is null.
+At D:\a\AppPermit\AppPermit\tools\poc\poc3.ps1:13 char:33
++ function Parse($t) { try { $t | ConvertFrom-Json } catch { $null } }
++                                 ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidData: (:) [ConvertFrom-Json], ParameterBindingValidationException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.ConvertFrom 
+   JsonCommand
+ 

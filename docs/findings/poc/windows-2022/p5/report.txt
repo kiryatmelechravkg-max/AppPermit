@@ -1,0 +1,14 @@
+﻿
+poc | env | INFO | os=Microsoft Windows Server 2022 Datacenter build=20348 user=runnervm4wwbs\runneradmin session=2
+poc | baseline | INFO | filters_ours=0 wfpEtwSessions=0 fwRules=316 loopbackExempt=[List Loopback Exempted AppContainers OK.]
+poc | servers | INFO | e1=54825 e1b=54826
+poc | E0 baseline without rule: both copies connect | PASS | blocked-copy=True allowed-copy=True
+poc | hold out4 127.0.0.1:54825 | FAIL | engine=FAILED refusing: block filter must target a ProbeApp copy under mg-test-wfp-* 
+poc | E1 | FAIL | could not install rule
+poc | poc5 fatal | FAIL | hold failed
+poc | S1 AppPermit WFP objects removed | PASS | engine=open provider=absent sublayer=absent filters_total=616 filters_with_id=616 filters_ours=0 keyhash=1F6D334C3476F8E9 clean=True
+poc | S2 no WFP capture ETW session left | PASS | before=0 after=0
+poc | S3 loopback exemptions unchanged | PASS | 
+poc | S4 firewall rule count unchanged | PASS | before=316 after=316
+poc | S5 temp dirs removed | PASS | root=False wroot=False
+poc | S6 no leftover test processes | PASS | left=0
